@@ -1,5 +1,14 @@
 {
   "name": "@turbo-atomizer/tools",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@nx/devkit": "catalog:dev",
+    "esbuild": "catalog:dev",
+    "lint-suite": "catalog:dev",
+    "nx": "catalog:dev",
+    "typescript-eslint": "catalog:dev",
+    "vitest": "catalog:dev",
+    "yaml": "catalog:dev"
+  }
 }

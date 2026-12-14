@@ -7,6 +7,7 @@
   "devDependencies": {
     "@nx/devkit": "catalog:dev",
     "@nx/eslint": "catalog:dev",
+    "@nx/eslint-plugin": "catalog:dev",
     "@nx/js": "catalog:dev",
     "@nx/vitest": "catalog:dev",
     "@types/node": "catalog:dev",
@@ -22,5 +23,5 @@
     "vitest": "catalog:dev",
     "yaml": "catalog:dev"
   },
-  "packageManager": "pnpm@12.11.2"
+  "packageManager": "pnpm@12.29.0"
 }

@@ -60,11 +60,11 @@ jobs:
           git merge-base --is-ancestor "refs/tags/$tag" refs/remotes/origin/master
           git checkout --detach "refs/tags/$tag"
 
-      # SHA = pnpm/setup@v2.1.0
+      # SHA = pnpm/setup@v3.2.0
       - name: Setup toolchain and install dependencies
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1
         with:
-          runtime: node@24.20.0
+          runtime: node@24.24.0
           # No shared cache in a job that holds NPM_TOKEN, where a poisoned entry would run with it
           cache: false
           require-lockfile: true
