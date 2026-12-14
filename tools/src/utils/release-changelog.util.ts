@@ -12,7 +12,7 @@ type ChangelogGroupType = {
 
 const CONVENTIONAL_SUBJECT = /^(?<type>\w+)(?:\((?<scope>[^()]+)\))?(?<bang>!)?: (?<description>.+)$/;
 
-const BREAKING_BODY_LINE = /^BREAKING CHANGE:/m;
+const BREAKING_BODY_LINE = /^BREAKING[ -]CHANGE:/m;
 
 const BREAKING_TITLE = '⚠️ Breaking Changes';
 

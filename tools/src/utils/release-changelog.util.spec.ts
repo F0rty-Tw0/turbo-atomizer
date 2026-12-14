@@ -30,6 +30,14 @@ describe('FEATURE: release changelog', (): void => {
 
       expect(commit).toEqual(expected);
     });
+
+    it('WHEN the body has a BREAKING-CHANGE: footer THEN it is breaking', (): void => {
+      const expected: ReleaseCommit = { breaking: true, description: 'move files', scope: null, type: 'refactor' };
+
+      const commit = parseCommit('refactor: move files', 'Moves the files.\n\nBREAKING-CHANGE: paths moved');
+
+      expect(commit).toEqual(expected);
+    });
   });
 
   describe('GIVEN a non-conventional subject', (): void => {
