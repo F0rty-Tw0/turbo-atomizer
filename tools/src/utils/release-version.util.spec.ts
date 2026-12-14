@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bumpVersion, latestReleaseTag, readReleaseVersion } from './release-version.ts';
+import { bumpVersion, latestReleaseTag, readReleaseVersion } from './release-version.util.ts';
 
 describe('FEATURE: release version', (): void => {
   describe('GIVEN an X.Y.Z version', (): void => {

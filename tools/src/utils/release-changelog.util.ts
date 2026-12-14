@@ -1,4 +1,4 @@
-import type { ReleaseCommit } from './common/release.type.ts';
+import type { ReleaseCommit } from '../common/release.type.ts';
 
 type ChangelogGroup = {
   readonly commits: ReleaseCommit[];

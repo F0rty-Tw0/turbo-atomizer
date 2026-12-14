@@ -5,9 +5,9 @@ import type { PackageManifest } from './common/build-package.type.ts';
 import { PUBLIC_PACKAGES } from './common/public-packages.const.ts';
 import type { ReleaseBump, ReleaseCommand, ReleaseCommit } from './common/release.type.ts';
 import { readJson } from './read-json.ts';
-import { parseCommit, renderChangelogSection } from './release-changelog.ts';
-import { bumpVersion, latestReleaseTag, readReleaseVersion } from './release-version.ts';
 import { isPackageManifest } from './utils/package-manifest.util.ts';
+import { parseCommit, renderChangelogSection } from './utils/release-changelog.util.ts';
+import { bumpVersion, latestReleaseTag, readReleaseVersion } from './utils/release-version.util.ts';
 
 type ReleaseChangelog = {
   readonly summary: string;

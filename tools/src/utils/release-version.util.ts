@@ -1,4 +1,4 @@
-import type { ReleaseBump } from './common/release.type.ts';
+import type { ReleaseBump } from '../common/release.type.ts';
 
 const RELEASE_VERSION = /^\d+\.\d+\.\d+$/;
 
