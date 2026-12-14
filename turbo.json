@@ -20,6 +20,10 @@
         "!$TURBO_ROOT$/packages/turbo-atomizer/src/**/tmp/**"
       ]
     },
-    "e2e": { "dependsOn": ["turbo-atomizer#build"], "cache": false }
+    "e2e": {
+      "dependsOn": ["turbo-atomizer#build"],
+      "cache": false,
+      "passThroughEnv": ["CI", "ATOMIZER_E2E_PM", "ATOMIZER_E2E_TURBO_VERSION", "PLAYWRIGHT_BROWSERS_PATH", "XDG_CACHE_HOME"]
+    }
   }
 }

@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-// Named vitest.e2e.config.ts so neither @nx/vitest (no inferred `test` target) nor the root vitest `projects` glob picks it up.
+// Named vitest.e2e.config.ts so the root vitest `projects` glob does not pick it up.
 export default defineConfig({
   test: {
     name: 'turbo-atomizer-e2e',
