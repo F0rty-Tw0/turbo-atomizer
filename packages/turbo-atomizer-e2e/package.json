@@ -2,6 +2,11 @@
   "name": "@turbo-atomizer/e2e",
   "private": true,
   "type": "module",
+  "scripts": {
+    "typecheck": "node ../../node_modules/typescript7/bin/tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "e2e": "vitest run --config vitest.e2e.config.ts"
+  },
   "devDependencies": {
     "lint-suite": "catalog:dev",
     "typescript-eslint": "catalog:dev",

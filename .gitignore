@@ -50,5 +50,6 @@ Thumbs.db
 .claude
 .omc
 .nx/migrate-runs
+.turbo
 # TypeScript build info
 *.tsbuildinfo

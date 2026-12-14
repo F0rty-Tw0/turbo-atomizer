@@ -2,6 +2,11 @@
   "name": "@turbo-atomizer/tools",
   "private": true,
   "type": "module",
+  "scripts": {
+    "typecheck": "node ../node_modules/typescript7/bin/tsc -p tsconfig.lib.json --noEmit && node ../node_modules/typescript7/bin/tsc -p tsconfig.spec.json --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run --config vitest.config.ts"
+  },
   "devDependencies": {
     "@nx/devkit": "catalog:dev",
     "esbuild": "catalog:dev",

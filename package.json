@@ -4,6 +4,13 @@
   "license": "MIT",
   "author": "Artiom Tofan artiomtofancv@gmail.com",
   "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "e2e": "turbo run e2e"
+  },
   "devDependencies": {
     "@nx/devkit": "catalog:dev",
     "@nx/eslint": "catalog:dev",
@@ -17,6 +24,7 @@
     "lint-suite": "catalog:dev",
     "nx": "catalog:dev",
     "prettier": "catalog:dev",
+    "turbo": "catalog:dev",
     "typescript": "catalog:dev",
     "typescript-eslint": "catalog:dev",
     "typescript7": "catalog:dev",
