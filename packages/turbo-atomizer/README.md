@@ -61,7 +61,7 @@ Do these steps once per test package. The examples use a pnpm workspace with an 
     "web": "workspace:*"
   },
   "devDependencies": {
-    "@playwright/test": "1.64.0"
+    "@playwright/test": "1.66.0"
   }
 }
 ```
