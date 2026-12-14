@@ -1,16 +1,17 @@
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, readdir, rm, symlink } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
-import { readJsonFile } from '@nx/devkit';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { buildPackageContext } from './build-package-context.ts';
 import { buildPackage } from './build-package.ts';
 import type { PackageManifest } from './common/build-package.type.ts';
+import { readJson } from './common/read-json.util.ts';
 import {
   binTargets,
   catalogSpecifiers,
@@ -62,7 +63,7 @@ describe('FEATURE: build package', (): void => {
       let manifest: PackageManifest;
 
       beforeAll((): void => {
-        manifest = readJsonFile<PackageManifest>(join(outDir, 'package.json'));
+        manifest = readJson<PackageManifest>(join(outDir, 'package.json'));
       });
 
       it('THEN ./exec is required from a .cjs file', (): void => {
@@ -136,7 +137,7 @@ describe('FEATURE: build package', (): void => {
 
     describe('WHEN cli.js runs with its runtime dependencies installed next to it', (): void => {
       it('THEN --version prints the manifest version', async (): Promise<void> => {
-        const manifest = readJsonFile<PackageManifest>(join(outDir, 'package.json'));
+        const manifest = readJson<PackageManifest>(join(outDir, 'package.json'));
         const cliPath = join(outDir, 'cli.js');
 
         const { stdout } = await execFileAsync(process.execPath, [cliPath, '--version']);
@@ -177,6 +178,25 @@ describe('FEATURE: build package', (): void => {
       const packageReadme = await readFile(join(packageRoot, 'README.md'), 'utf8');
 
       expect(published).toBe(packageReadme);
+    });
+  });
+
+  describe('GIVEN a public package that is not in PUBLIC_PACKAGES', (): void => {
+    let root = '';
+
+    beforeAll(async (): Promise<void> => {
+      root = await mkdtemp(join(tmpdir(), 'unlisted-package-'));
+      await writeFile(join(root, 'package.json'), '{ "name": "unlisted-package", "version": "1.0.0" }\n');
+    });
+
+    afterAll(async (): Promise<void> => {
+      await rm(root, { force: true, recursive: true });
+    });
+
+    it('WHEN its context is built THEN it is refused as not a public release project', (): void => {
+      const build = (): unknown => buildPackageContext(root, join(root, 'out'));
+
+      expect(build).toThrow(`Not a public release project: ${root}`);
     });
   });
 });
