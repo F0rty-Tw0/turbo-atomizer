@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  TURBO_TELEMETRY_DISABLED: '1'
+
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -29,16 +32,16 @@ jobs:
           require-lockfile: true
 
       - name: Typecheck
-        run: pnpm exec nx run-many -t typecheck
+        run: pnpm exec turbo run typecheck
 
       - name: Lint
-        run: pnpm exec nx run-many -t lint
+        run: pnpm exec turbo run lint
 
       - name: Build
-        run: pnpm exec nx run-many -t build
+        run: pnpm exec turbo run build
 
       - name: Test
-        run: pnpm exec nx run-many -t test
+        run: pnpm exec turbo run test
 
   e2e:
     name: e2e (${{ matrix.os }}, ${{ matrix.pm }})
@@ -80,7 +83,7 @@ jobs:
         run: pnpm --filter turbo-atomizer exec playwright install --with-deps --only-shell chromium
 
       - name: E2E
-        run: pnpm exec nx e2e turbo-atomizer-e2e
+        run: pnpm exec turbo run e2e
 
   e2e-turbo-latest:
     name: e2e (turbo@latest, non-blocking)
@@ -113,4 +116,4 @@ jobs:
         run: pnpm --filter turbo-atomizer exec playwright install --with-deps --only-shell chromium
 
       - name: E2E
-        run: pnpm exec nx e2e turbo-atomizer-e2e
+        run: pnpm exec turbo run e2e
