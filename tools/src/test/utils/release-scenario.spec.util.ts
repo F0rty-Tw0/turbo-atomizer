@@ -73,10 +73,10 @@ export const createReleaseScenario = (): ReleaseScenario => {
   const env = { ...process.env, ...scenarioEnv };
   const git = gitIn(workspace);
 
-  const commit = (subject: string, file = FEATURE_FILE): void => {
+  const commit = (subject: string, file = FEATURE_FILE, body = ''): void => {
     appendFileSync(join(workspace, file), `// ${subject}\n`);
     git('add', file);
-    git('commit', '--quiet', '--message', subject);
+    git('commit', '--quiet', '--message', subject, '--message', body);
   };
   const run = (...args: string[]): SpawnSyncReturns<string> => {
     return spawnSync(process.execPath, [script, ...args], { cwd: workspace, encoding: 'utf8', env, timeout: 120_000 });

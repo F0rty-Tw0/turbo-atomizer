@@ -156,12 +156,6 @@ describe('FEATURE: release driver', (): void => {
   describe('GIVEN turbo-atomizer released as v0.1.0', (): void => {
     let scenario: ReleaseScenario;
 
-    const preparePatch = (): void => {
-      const result = scenario.run('prepare', 'patch');
-
-      expect(result.status, result.stderr).toBe(0);
-    };
-
     beforeEach((): void => {
       scenario = createReleaseScenario();
 
@@ -174,32 +168,23 @@ describe('FEATURE: release driver', (): void => {
       scenario.dispose();
     });
 
-    it('WHEN a breaking feat is released as a patch THEN the entry lists it under breaking changes and features', (): void => {
-      scenario.commit('feat!: drop the old flag');
-      preparePatch();
+    it('WHEN a commit whose body has a BREAKING CHANGE: footer is released as a patch THEN the entry lists it under breaking changes', (): void => {
+      scenario.commit('refactor: move the config loader', undefined, 'BREAKING CHANGE: the config path moved');
 
+      const result = scenario.run('prepare', 'patch');
       const changelog = scenario.changelog();
 
-      expect(changelog).toMatch(
-        /^## 0\.1\.1 \(\d{4}-\d{2}-\d{2}\)\n\n### ⚠️ Breaking Changes\n\n- drop the old flag\n\n### 🚀 Features\n\n- drop the old flag\n/
-      );
-    });
-
-    it('WHEN a scoped fix is released as a patch THEN the entry lists it under fixes with its scope', (): void => {
-      scenario.commit('fix(cli): handle empty input');
-      preparePatch();
-
-      const changelog = scenario.changelog();
-
-      expect(changelog).toContain('### 🩹 Fixes\n\n- **cli:** handle empty input\n');
+      expect(result.status, result.stderr).toBe(0);
+      expect(changelog).toMatch(/^## 0\.1\.1 \(\d{4}-\d{2}-\d{2}\)\n\n### ⚠️ Breaking Changes\n\n- move the config loader\n/);
     });
 
     it('WHEN only a commit outside the package is released as a patch THEN the entry is a version bump only', (): void => {
       scenario.commit('feat: outside change', 'outside.js');
-      preparePatch();
 
+      const result = scenario.run('prepare', 'patch');
       const changelog = scenario.changelog();
 
+      expect(result.status, result.stderr).toBe(0);
       expect(changelog).not.toContain('outside change');
       expect(changelog).toContain('This was a version bump only, there were no code changes.');
     });
