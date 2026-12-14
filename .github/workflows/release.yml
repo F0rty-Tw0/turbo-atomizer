@@ -83,7 +83,7 @@ jobs:
 
       # Build and checks run before the push, so a failure leaves the version unused
       - name: Build package
-        run: pnpm exec turbo run build --filter=turbo-atomizer
+        run: pnpm exec turbo run build --filter=turbo-atomizer --force
 
       - name: Typecheck, lint and test
         run: pnpm exec turbo run typecheck lint test
