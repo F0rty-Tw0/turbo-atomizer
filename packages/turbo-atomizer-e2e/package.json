@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "devDependencies": {
+    "lint-suite": "catalog:dev",
+    "typescript-eslint": "catalog:dev",
+    "vitest": "catalog:dev",
     "zod": "catalog:runtime"
   }
 }
