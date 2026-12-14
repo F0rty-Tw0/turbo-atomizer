@@ -32,7 +32,6 @@ const commitLine = (commit: ReleaseCommit): string => {
 
 const renderGroup = (group: ChangelogGroup): string => {
   const lines = group.commits.map(commitLine);
-
   const groupLines = [`### ${group.title}`, '', ...lines];
 
   return groupLines.join('\n');
@@ -52,9 +51,10 @@ export const parseCommit = (subject: string, body: string): ReleaseCommit | null
 
   if (!groups) return null;
 
+  const isBang = groups['bang'] === '!';
   const hasBreakingLine = BREAKING_BODY_LINE.test(body);
   const commit: ReleaseCommit = {
-    breaking: groups['bang'] === '!' || hasBreakingLine,
+    breaking: isBang || hasBreakingLine,
     description: groups['description'] ?? '',
     scope: groups['scope'] ?? null,
     type: groups['type'] ?? ''

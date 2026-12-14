@@ -21,6 +21,8 @@ const COMMIT_FIELD = '\u001F';
 
 const COMMIT_RECORD = '\u001E';
 
+const COMMIT_FORMAT = `--format=%s${COMMIT_FIELD}%b${COMMIT_RECORD}`;
+
 const git = (...args: string[]): string => {
   const output = execFileSync('git', args, { encoding: 'utf8' });
 
@@ -57,7 +59,6 @@ const assertCleanCheckout = (): void => {
 
 const today = (): string => new Date().toISOString().slice(0, 10);
 
-/** Dates the hand-written `## {version} (unreleased)` entry the way generated entries are dated. */
 const datedChangelog = (text: string, version: string): string => {
   const heading = `## ${version} (unreleased)\n`;
   const date = today();
@@ -71,7 +72,6 @@ const datedChangelog = (text: string, version: string): string => {
   return text.replace(heading, `## ${version} (${date})\n`);
 };
 
-/** A generated entry would list every commit since the repository began, so the first release ships the curated one as written. */
 const curatedChangelog = (previous: string, version: string): ReleaseChangelog => {
   const text = datedChangelog(previous, version);
   const summary = `Changelog: curated ${version} entry in ${CHANGELOG_PATH}\n`;
@@ -90,7 +90,7 @@ const recordCommit = (record: string): ReleaseCommit | null => {
 const isCommit = (commit: ReleaseCommit | null): commit is ReleaseCommit => commit !== null;
 
 const commitsSince = (tag: string): ReleaseCommit[] => {
-  const log = git('log', '--format=%s%x1f%b%x1e', `${tag}..HEAD`, '--', PACKAGE_PATH);
+  const log = git('log', COMMIT_FORMAT, `${tag}..HEAD`, '--', PACKAGE_PATH);
   const records = log.split(COMMIT_RECORD);
   const commits = records.map(recordCommit);
 
@@ -133,7 +133,8 @@ const writeRelease = (manifest: PackageManifest, version: string, changelog: str
  * `plan` previews the next version and changelog without writing. `prepare` bumps the manifest,
  * writes the project CHANGELOG.md, commits, and tags `v{version}` locally; the workflow pushes and
  * publishes. The first release (no `v*` tag yet) bumps from the on-disk version and ships the
- * curated entry; later releases generate theirs from the package's commits since the last tag.
+ * curated entry as written, because a generated one would list every commit since the repository
+ * began; later releases generate theirs from the package's commits since the last tag.
  */
 const runRelease = (command: ReleaseCommand, bump: ReleaseBump): void => {
   if (command === 'prepare') assertCleanCheckout();

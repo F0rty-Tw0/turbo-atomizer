@@ -49,6 +49,12 @@ describe('FEATURE: release version', (): void => {
 
       expect(tag).toBe('v10.0.0');
     });
+
+    it('WHEN tags differ only in patch THEN the patch compares numerically', (): void => {
+      const tag = latestReleaseTag(['v1.0.2', 'v1.0.10']);
+
+      expect(tag).toBe('v1.0.10');
+    });
   });
 
   describe('GIVEN no tags', (): void => {
