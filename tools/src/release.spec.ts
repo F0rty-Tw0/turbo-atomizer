@@ -127,7 +127,7 @@ describe('FEATURE: release driver', (): void => {
         expect(result.status, result.stderr).toBe(0);
       });
 
-      it('THEN nx prepends a 0.1.1 entry generated from the commit since v0.1.0', (): void => {
+      it('THEN it prepends a 0.1.1 entry generated from the commit since v0.1.0', (): void => {
         const changelog = scenario.changelog();
 
         expect(changelog).toMatch(/^## 0\.1\.1 \(\d{4}-\d{2}-\d{2}\)\n\n### 🚀 Features\n\n- add a second scenario feature\n/);
@@ -150,6 +150,58 @@ describe('FEATURE: release driver', (): void => {
 
         expect(output).toBe('version=0.1.0\nversion=0.1.1\n');
       });
+    });
+  });
+
+  describe('GIVEN turbo-atomizer released as v0.1.0', (): void => {
+    let scenario: ReleaseScenario;
+
+    const preparePatch = (): void => {
+      const result = scenario.run('prepare', 'patch');
+
+      expect(result.status, result.stderr).toBe(0);
+    };
+
+    beforeEach((): void => {
+      scenario = createReleaseScenario();
+
+      const result = scenario.run('prepare', 'minor');
+
+      expect(result.status, result.stderr).toBe(0);
+    });
+
+    afterEach((): void => {
+      scenario.dispose();
+    });
+
+    it('WHEN a breaking feat is released as a patch THEN the entry lists it under breaking changes and features', (): void => {
+      scenario.commit('feat!: drop the old flag');
+      preparePatch();
+
+      const changelog = scenario.changelog();
+
+      expect(changelog).toMatch(
+        /^## 0\.1\.1 \(\d{4}-\d{2}-\d{2}\)\n\n### ⚠️ Breaking Changes\n\n- drop the old flag\n\n### 🚀 Features\n\n- drop the old flag\n/
+      );
+    });
+
+    it('WHEN a scoped fix is released as a patch THEN the entry lists it under fixes with its scope', (): void => {
+      scenario.commit('fix(cli): handle empty input');
+      preparePatch();
+
+      const changelog = scenario.changelog();
+
+      expect(changelog).toContain('### 🩹 Fixes\n\n- **cli:** handle empty input\n');
+    });
+
+    it('WHEN only a commit outside the package is released as a patch THEN the entry is a version bump only', (): void => {
+      scenario.commit('feat: outside change', 'outside.js');
+      preparePatch();
+
+      const changelog = scenario.changelog();
+
+      expect(changelog).not.toContain('outside change');
+      expect(changelog).toContain('This was a version bump only, there were no code changes.');
     });
   });
 });

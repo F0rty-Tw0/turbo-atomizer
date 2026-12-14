@@ -1,21 +1,48 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 
-import { ReleaseClient } from 'nx/release';
+import { PUBLIC_PACKAGES } from './common/public-packages.const.ts';
+import { readJson } from './common/read-json.util.ts';
+import type { ReleaseBump, ReleaseCommand, ReleaseCommit } from './common/release.type.ts';
+import { parseCommit, renderChangelogSection } from './release-changelog.ts';
+import { bumpVersion, latestReleaseTag, readReleaseVersion } from './release-version.ts';
 
-import type { ReleaseBump, ReleaseChangelogOptions, ReleaseCommand } from './common/release.type.ts';
+type ReleaseChangelog = {
+  readonly summary: string;
+  readonly text: string;
+};
 
-const PROJECT = 'turbo-atomizer';
-
-const CHANGELOG_PATH = 'packages/turbo-atomizer/CHANGELOG.md';
+type ReleaseManifest = {
+  readonly version: string;
+};
 
 const USAGE = 'Usage: node tools/src/release.ts <plan|prepare> [patch|minor|major]';
+
+const COMMIT_FIELD = '\u001F';
+
+const COMMIT_RECORD = '\u001E';
 
 const git = (...args: string[]): string => {
   const output = execFileSync('git', args, { encoding: 'utf8' });
 
   return output.trim();
 };
+
+const readProject = (): string => {
+  const [project] = PUBLIC_PACKAGES;
+
+  if (project === undefined) throw new Error('No public package to release.');
+
+  return project;
+};
+
+const PROJECT = readProject();
+
+const PACKAGE_PATH = `packages/${PROJECT}`;
+
+const CHANGELOG_PATH = `${PACKAGE_PATH}/CHANGELOG.md`;
+
+const MANIFEST_PATH = `${PACKAGE_PATH}/package.json`;
 
 const readCommand = (value: string | undefined): ReleaseCommand => {
   if (value === 'plan' || value === 'prepare') return value;
@@ -37,10 +64,12 @@ const assertCleanCheckout = (): void => {
   if (changes) throw new Error('Release preparation requires a clean checkout.');
 };
 
-/** Dates the hand-written `## {version} (unreleased)` entry the way nx dates the entries it generates. */
+const today = (): string => new Date().toISOString().slice(0, 10);
+
+/** Dates the hand-written `## {version} (unreleased)` entry the way generated entries are dated. */
 const datedChangelog = (text: string, version: string): string => {
   const heading = `## ${version} (unreleased)\n`;
-  const date = new Date().toISOString().slice(0, 10);
+  const date = today();
   const hasHeading = text.includes(heading);
 
   if (!hasHeading)
@@ -51,72 +80,87 @@ const datedChangelog = (text: string, version: string): string => {
   return text.replace(heading, `## ${version} (${date})\n`);
 };
 
-/** nx would replace the curated first entry with every commit subject since the repository began, so it is kept as written. */
-const releaseCuratedEntry = (version: string, dryRun: boolean): void => {
-  const text = readFileSync(CHANGELOG_PATH, 'utf8');
-  const dated = datedChangelog(text, version);
+/** A generated entry would list every commit since the repository began, so the first release ships the curated one as written. */
+const curatedChangelog = (previous: string, version: string): ReleaseChangelog => {
+  const text = datedChangelog(previous, version);
+  const summary = `Changelog: curated ${version} entry in ${CHANGELOG_PATH}\n`;
+  const changelog: ReleaseChangelog = { summary, text };
+
+  return changelog;
+};
+
+const recordCommit = (record: string): ReleaseCommit | null => {
+  const fields = record.trim().split(COMMIT_FIELD);
+  const [subject = '', body = ''] = fields;
+
+  return parseCommit(subject, body);
+};
+
+const isCommit = (commit: ReleaseCommit | null): commit is ReleaseCommit => commit !== null;
+
+const commitsSince = (tag: string): ReleaseCommit[] => {
+  const log = git('log', '--format=%s%x1f%b%x1e', `${tag}..HEAD`, '--', PACKAGE_PATH);
+  const records = log.split(COMMIT_RECORD);
+  const commits = records.map(recordCommit);
+
+  return commits.filter(isCommit);
+};
+
+const generatedChangelog = (previous: string, version: string, tag: string): ReleaseChangelog => {
+  const date = today();
+  const commits = commitsSince(tag);
+  const section = renderChangelogSection(version, date, commits);
+  const changelog: ReleaseChangelog = { summary: section, text: `${section}\n${previous}` };
+
+  return changelog;
+};
+
+const planChangelog = (version: string, tag: string | null): ReleaseChangelog => {
+  const previous = readFileSync(CHANGELOG_PATH, 'utf8');
+
+  if (tag === null) return curatedChangelog(previous, version);
+
+  return generatedChangelog(previous, version, tag);
+};
+
+const writeRelease = (manifest: ReleaseManifest, version: string, changelog: string): void => {
+  const nextManifest: ReleaseManifest = { ...manifest, version };
+  const manifestText = JSON.stringify(nextManifest, null, 2);
   const tag = `v${version}`;
+  const output = process.env['GITHUB_OUTPUT'];
 
-  process.stdout.write(`Changelog: curated ${version} entry in ${CHANGELOG_PATH}\n`);
-
-  if (dryRun) return;
-
-  writeFileSync(CHANGELOG_PATH, dated);
-  git('add', CHANGELOG_PATH);
+  writeFileSync(MANIFEST_PATH, `${manifestText}\n`);
+  writeFileSync(CHANGELOG_PATH, changelog);
+  git('add', MANIFEST_PATH, CHANGELOG_PATH);
   git('commit', '--message', `chore(release): publish ${version}`);
   git('tag', '--annotate', tag, '--message', tag);
+
+  if (output) appendFileSync(output, `version=${version}\n`);
 };
 
 /**
  * `plan` previews the next version and changelog without writing. `prepare` bumps the manifest,
  * writes the project CHANGELOG.md, commits, and tags `v{version}` locally; the workflow pushes and
  * publishes. The first release (no `v*` tag yet) bumps from the on-disk version and ships the
- * curated entry; later releases generate theirs from the commits since the last tag.
+ * curated entry; later releases generate theirs from the package's commits since the last tag.
  */
-const runRelease = async (command: ReleaseCommand, bump: ReleaseBump): Promise<void> => {
-  const dryRun = command === 'plan';
-  const releaseTags = git('tag', '--list', 'v*');
-  const firstRelease = releaseTags === '';
-  const client = new ReleaseClient({});
+const runRelease = (command: ReleaseCommand, bump: ReleaseBump): void => {
+  if (command === 'prepare') assertCleanCheckout();
 
-  if (!dryRun) assertCleanCheckout();
+  const manifest = readJson<ReleaseManifest>(MANIFEST_PATH);
+  const current = readReleaseVersion(manifest.version);
+  const version = bumpVersion(current, bump);
+  const tagListing = git('tag', '--list', 'v*');
+  const tags = tagListing.split('\n');
+  const lastTag = latestReleaseTag(tags);
+  const changelog = planChangelog(version, lastTag);
 
-  const versionResult = await client.releaseVersion({
-    deleteVersionPlans: false,
-    dryRun,
-    firstRelease,
-    gitCommit: false,
-    gitPush: false,
-    gitTag: false,
-    projects: [PROJECT],
-    specifier: bump,
-    stageChanges: true
-  });
-  const versionData = versionResult.projectsVersionData;
-  const nextVersion = versionData[PROJECT]?.newVersion ?? 'none';
-  const changelogOptions: ReleaseChangelogOptions = {
-    createRelease: false,
-    dryRun,
-    gitCommit: true,
-    gitPush: false,
-    gitTag: true,
-    projects: [PROJECT],
-    stageChanges: false,
-    versionData
-  };
+  process.stdout.write(`Project: ${PROJECT}\nNext version: ${version}\n${changelog.summary}`);
 
-  process.stdout.write(`Project: ${PROJECT}\nNext version: ${nextVersion}\n`);
-
-  if (firstRelease) releaseCuratedEntry(nextVersion, dryRun);
-
-  if (!firstRelease) await client.releaseChangelog(changelogOptions);
-
-  const output = process.env['GITHUB_OUTPUT'];
-
-  if (!dryRun && output) appendFileSync(output, `version=${nextVersion}\n`);
+  if (command === 'prepare') writeRelease(manifest, version, changelog.text);
 };
 
-const run = async (): Promise<void> => {
+const run = (): void => {
   const rawArgs = process.argv.slice(2);
   const args = rawArgs.filter((argument: string): boolean => argument !== '--');
   const [commandArg, bumpArg, ...extra] = args;
@@ -126,7 +170,7 @@ const run = async (): Promise<void> => {
   const command = readCommand(commandArg);
   const bump = readBump(bumpArg);
 
-  await runRelease(command, bump);
+  runRelease(command, bump);
 };
 
-await run();
+run();
