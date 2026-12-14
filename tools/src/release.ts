@@ -7,6 +7,7 @@ import type { ReleaseBump, ReleaseCommand, ReleaseCommit } from './common/releas
 import { readJson } from './read-json.ts';
 import { isPackageManifest } from './utils/package-manifest.util.ts';
 import { parseCommit, renderChangelogSection } from './utils/release-changelog.util.ts';
+import { soleReleaseProject } from './utils/release-project.util.ts';
 import { bumpVersion, latestReleaseTag, readReleaseVersion } from './utils/release-version.util.ts';
 
 type ReleaseChangelog = {
@@ -26,15 +27,7 @@ const git = (...args: string[]): string => {
   return output.trim();
 };
 
-const readProject = (): string => {
-  const [project] = PUBLIC_PACKAGES;
-
-  if (project === undefined) throw new Error('No public package to release.');
-
-  return project;
-};
-
-const PROJECT = readProject();
+const PROJECT = soleReleaseProject(PUBLIC_PACKAGES);
 
 const PACKAGE_PATH = `packages/${PROJECT}`;
 
