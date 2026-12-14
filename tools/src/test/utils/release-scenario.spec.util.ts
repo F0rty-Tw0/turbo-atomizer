@@ -4,6 +4,7 @@ import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync }
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { fixtureDirectory } from './fixture-directory.spec.util.ts';
 import type { ReleaseScenario } from '../common/release-scenario.type.ts';
 
 type Git = (...args: string[]) => string;
@@ -27,7 +28,7 @@ const gitIn = (workspace: string): Git => {
  * loses its `(unreleased)` heading once 0.1.0 ships.
  */
 const createWorkspace = (workspace: string, git: Git): void => {
-  const fixture = resolve(import.meta.dirname, '../fixtures/release-workspace');
+  const fixture = fixtureDirectory('release-workspace');
 
   cpSync(fixture, workspace, { recursive: true });
   git('init', '--quiet');

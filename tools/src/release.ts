@@ -1,19 +1,17 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 
+import type { PackageManifest } from './common/build-package.type.ts';
 import { PUBLIC_PACKAGES } from './common/public-packages.const.ts';
-import { readJson } from './common/read-json.util.ts';
 import type { ReleaseBump, ReleaseCommand, ReleaseCommit } from './common/release.type.ts';
+import { readJson } from './read-json.ts';
 import { parseCommit, renderChangelogSection } from './release-changelog.ts';
 import { bumpVersion, latestReleaseTag, readReleaseVersion } from './release-version.ts';
+import { isPackageManifest } from './utils/package-manifest.util.ts';
 
 type ReleaseChangelog = {
   readonly summary: string;
   readonly text: string;
-};
-
-type ReleaseManifest = {
-  readonly version: string;
 };
 
 const USAGE = 'Usage: node tools/src/release.ts <plan|prepare> [patch|minor|major]';
@@ -123,8 +121,8 @@ const planChangelog = (version: string, tag: string | null): ReleaseChangelog =>
   return generatedChangelog(previous, version, tag);
 };
 
-const writeRelease = (manifest: ReleaseManifest, version: string, changelog: string): void => {
-  const nextManifest: ReleaseManifest = { ...manifest, version };
+const writeRelease = (manifest: PackageManifest, version: string, changelog: string): void => {
+  const nextManifest: PackageManifest = { ...manifest, version };
   const manifestText = JSON.stringify(nextManifest, null, 2);
   const tag = `v${version}`;
   const output = process.env['GITHUB_OUTPUT'];
@@ -147,7 +145,10 @@ const writeRelease = (manifest: ReleaseManifest, version: string, changelog: str
 const runRelease = (command: ReleaseCommand, bump: ReleaseBump): void => {
   if (command === 'prepare') assertCleanCheckout();
 
-  const manifest = readJson<ReleaseManifest>(MANIFEST_PATH);
+  const manifest = readJson(MANIFEST_PATH);
+
+  if (!isPackageManifest(manifest)) throw new Error(`${MANIFEST_PATH} is not a package manifest.`);
+
   const current = readReleaseVersion(manifest.version);
   const version = bumpVersion(current, bump);
   const tagListing = git('tag', '--list', 'v*');
