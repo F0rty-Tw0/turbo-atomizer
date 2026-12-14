@@ -1,11 +1,9 @@
 # Add files here to ignore them from prettier formatting
 /dist
 /coverage
-/.nx/cache
-/.nx/workspace-data
 # Expected generator output, compared byte for byte
 /packages/turbo-atomizer/src/sync/test/fixtures
 # Fixtures that are invalid JSON on purpose
 **/test/fixtures/broken-json/
-# Written by nx release, which prepends each new entry in its own layout
+# Written by tools/src/release.ts, which prepends each new entry
 /packages/turbo-atomizer/CHANGELOG.md

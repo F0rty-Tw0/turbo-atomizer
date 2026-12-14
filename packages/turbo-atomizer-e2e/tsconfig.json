@@ -8,8 +8,5 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts", "*.config.ts"],
-  "exclude": ["**/fixtures/**", "**/tmp/**"],
-  "nx": {
-    "addTypecheckTarget": false
-  }
+  "exclude": ["**/fixtures/**", "**/tmp/**"]
 }
