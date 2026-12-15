@@ -178,6 +178,17 @@ describe('FEATURE: release driver', (): void => {
       expect(changelog).toMatch(/^## 0\.1\.1 \(\d{4}-\d{2}-\d{2}\)\n\n### ⚠️ Breaking Changes\n\n- move the config loader\n/);
     });
 
+    it('WHEN two fixes with bodies are released as a patch THEN the entry lists both, newest first', (): void => {
+      scenario.commit('fix: read the config once', undefined, 'The loader cached nothing.');
+      scenario.commit('fix: keep the exit code', undefined, 'A failed server returned 0.');
+
+      const result = scenario.run('prepare', 'patch');
+      const changelog = scenario.changelog();
+
+      expect(result.status, result.stderr).toBe(0);
+      expect(changelog).toMatch(/^## 0\.1\.1 \(\d{4}-\d{2}-\d{2}\)\n\n### 🩹 Fixes\n\n- keep the exit code\n- read the config once\n/);
+    });
+
     it('WHEN only a commit outside the package is released as a patch THEN the entry is a version bump only', (): void => {
       scenario.commit('feat: outside change', 'outside.js');
 
