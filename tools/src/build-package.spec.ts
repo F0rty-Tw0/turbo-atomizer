@@ -179,5 +179,4 @@ describe('FEATURE: build package', (): void => {
       expect(published).toBe(packageReadme);
     });
   });
-
 });
