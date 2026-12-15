@@ -127,7 +127,7 @@ describe('FEATURE: release driver', (): void => {
         expect(result.status, result.stderr).toBe(0);
       });
 
-      it('THEN nx prepends a 0.1.1 entry generated from the commit since v0.1.0', (): void => {
+      it('THEN it prepends a 0.1.1 entry generated from the commit since v0.1.0', (): void => {
         const changelog = scenario.changelog();
 
         expect(changelog).toMatch(/^## 0\.1\.1 \(\d{4}-\d{2}-\d{2}\)\n\n### 🚀 Features\n\n- add a second scenario feature\n/);
@@ -150,6 +150,54 @@ describe('FEATURE: release driver', (): void => {
 
         expect(output).toBe('version=0.1.0\nversion=0.1.1\n');
       });
+    });
+  });
+
+  describe('GIVEN turbo-atomizer released as v0.1.0', (): void => {
+    let scenario: ReleaseScenario;
+
+    beforeEach((): void => {
+      scenario = createReleaseScenario();
+
+      const result = scenario.run('prepare', 'minor');
+
+      expect(result.status, result.stderr).toBe(0);
+    });
+
+    afterEach((): void => {
+      scenario.dispose();
+    });
+
+    it('WHEN a commit whose body has a BREAKING CHANGE: footer is released as a patch THEN the entry lists it under breaking changes', (): void => {
+      scenario.commit('refactor: move the config loader', undefined, 'BREAKING CHANGE: the config path moved');
+
+      const result = scenario.run('prepare', 'patch');
+      const changelog = scenario.changelog();
+
+      expect(result.status, result.stderr).toBe(0);
+      expect(changelog).toMatch(/^## 0\.1\.1 \(\d{4}-\d{2}-\d{2}\)\n\n### ⚠️ Breaking Changes\n\n- move the config loader\n/);
+    });
+
+    it('WHEN two fixes with bodies are released as a patch THEN the entry lists both, newest first', (): void => {
+      scenario.commit('fix: read the config once', undefined, 'The loader cached nothing.');
+      scenario.commit('fix: keep the exit code', undefined, 'A failed server returned 0.');
+
+      const result = scenario.run('prepare', 'patch');
+      const changelog = scenario.changelog();
+
+      expect(result.status, result.stderr).toBe(0);
+      expect(changelog).toMatch(/^## 0\.1\.1 \(\d{4}-\d{2}-\d{2}\)\n\n### 🩹 Fixes\n\n- keep the exit code\n- read the config once\n/);
+    });
+
+    it('WHEN only a commit outside the package is released as a patch THEN the entry is a version bump only', (): void => {
+      scenario.commit('feat: outside change', 'outside.js');
+
+      const result = scenario.run('prepare', 'patch');
+      const changelog = scenario.changelog();
+
+      expect(result.status, result.stderr).toBe(0);
+      expect(changelog).not.toContain('outside change');
+      expect(changelog).toContain('This was a version bump only, there were no code changes.');
     });
   });
 });

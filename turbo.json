@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/turbo/schema.json",
+  "globalDependencies": ["tsconfig.base.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", "package.json", "tools/src/**"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.spec.ts", "!**/test/**", "$TURBO_ROOT$/LICENSE"],
+      "outputs": ["$TURBO_ROOT$/dist/packages/turbo-atomizer/**"]
+    },
+    "typecheck": { "inputs": ["$TURBO_DEFAULT$"] },
+    "lint": { "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint.config.base.ts"] },
+    "test": { "inputs": ["$TURBO_DEFAULT$"] },
+    "@turbo-atomizer/tools#test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/turbo-atomizer/src/**",
+        "$TURBO_ROOT$/packages/turbo-atomizer/*.json",
+        "$TURBO_ROOT$/packages/turbo-atomizer/*.md",
+        "$TURBO_ROOT$/LICENSE",
+        "!$TURBO_ROOT$/packages/turbo-atomizer/src/**/tmp/**"
+      ]
+    },
+    "e2e": {
+      "dependsOn": ["turbo-atomizer#build"],
+      "cache": false,
+      "passThroughEnv": ["*"]
+    }
+  }
+}

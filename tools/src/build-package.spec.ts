@@ -6,7 +6,6 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
-import { readJsonFile } from '@nx/devkit';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildPackage } from './build-package.ts';
@@ -16,6 +15,7 @@ import {
   catalogSpecifiers,
   exportTargets,
   importTargets,
+  readPublishedManifest,
   requireTargets
 } from './test/utils/published-manifest.spec.util.ts';
 
@@ -62,7 +62,7 @@ describe('FEATURE: build package', (): void => {
       let manifest: PackageManifest;
 
       beforeAll((): void => {
-        manifest = readJsonFile<PackageManifest>(join(outDir, 'package.json'));
+        manifest = readPublishedManifest(outDir);
       });
 
       it('THEN ./exec is required from a .cjs file', (): void => {
@@ -136,7 +136,7 @@ describe('FEATURE: build package', (): void => {
 
     describe('WHEN cli.js runs with its runtime dependencies installed next to it', (): void => {
       it('THEN --version prints the manifest version', async (): Promise<void> => {
-        const manifest = readJsonFile<PackageManifest>(join(outDir, 'package.json'));
+        const manifest = readPublishedManifest(outDir);
         const cliPath = join(outDir, 'cli.js');
 
         const { stdout } = await execFileAsync(process.execPath, [cliPath, '--version']);

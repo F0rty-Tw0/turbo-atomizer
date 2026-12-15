@@ -38,7 +38,7 @@ const materializedDependencies = (dependencies: PackageDependencyMap, workspace:
 
 const publishedManifest = (manifest: PackageManifest, workspace: Document): PackageManifest => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- destructured only to drop dev-only fields
-  const { devDependencies, nx, scripts, ...source } = manifest;
+  const { devDependencies, scripts, ...source } = manifest;
   const dependencyFields: Record<string, PackageDependencyMap> = {};
 
   for (const field of DEPENDENCY_FIELDS) {

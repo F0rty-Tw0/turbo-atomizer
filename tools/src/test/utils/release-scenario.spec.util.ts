@@ -1,9 +1,10 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import type { SpawnSyncReturns } from 'node:child_process';
-import { appendFileSync, copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+import { fixtureDirectory } from './fixture-directory.spec.util.ts';
 import type { ReleaseScenario } from '../common/release-scenario.type.ts';
 
 type Git = (...args: string[]) => string;
@@ -23,16 +24,13 @@ const gitIn = (workspace: string): Git => {
 };
 
 /**
- * The fixture plus the repository's real `nx.json`, committed with signing off. The changelog is
- * the fixture's, because the real one loses its `(unreleased)` heading once 0.1.0 ships.
+ * The fixture, committed with signing off. The changelog is the fixture's, because the real one
+ * loses its `(unreleased)` heading once 0.1.0 ships.
  */
 const createWorkspace = (workspace: string, git: Git): void => {
-  const fixture = resolve(import.meta.dirname, '../fixtures/release-workspace');
-  const linkType = process.platform === 'win32' ? 'junction' : 'dir';
+  const fixture = fixtureDirectory('release-workspace');
 
   cpSync(fixture, workspace, { recursive: true });
-  copyFileSync(join(repository, 'nx.json'), join(workspace, 'nx.json'));
-  symlinkSync(join(repository, 'node_modules'), join(workspace, 'node_modules'), linkType);
   git('init', '--quiet');
   git('config', 'user.name', 'Release Scenario');
   git('config', 'user.email', 'release-scenario@example.com');
@@ -62,28 +60,23 @@ const readOutput = (outputFile: string): string => {
 
 /**
  * A temp workspace with an unreleased `turbo-atomizer` at 0.0.0 and a git repository with no
- * release tags whose last commit is a `feat:` in the package, so nx has a commit subject it could
- * write into a changelog. `GITHUB_OUTPUT` points outside the workspace, so the checkout stays clean.
+ * release tags whose last commit is a `feat:` in the package, so a first release has a commit
+ * subject it must keep out of the curated changelog. `GITHUB_OUTPUT` points outside the workspace,
+ * so the checkout stays clean.
  */
 export const createReleaseScenario = (): ReleaseScenario => {
   const script = join(repository, 'tools/src/release.ts');
-  const root = mkdtempSync(join(tmpdir(), 'nx-release-scenario-'));
+  const root = mkdtempSync(join(tmpdir(), 'release-scenario-'));
   const workspace = join(root, 'workspace');
   const outputFile = join(root, 'github-output');
-  const scenarioEnv = Object.fromEntries([
-    ['CI', 'true'],
-    ['GITHUB_OUTPUT', outputFile],
-    ['NX_DAEMON', 'false'],
-    ['NX_NO_CLOUD', 'true'],
-    ['NX_TUI', 'false']
-  ]);
+  const scenarioEnv = Object.fromEntries([['GITHUB_OUTPUT', outputFile]]);
   const env = { ...process.env, ...scenarioEnv };
   const git = gitIn(workspace);
 
-  const commit = (subject: string): void => {
-    appendFileSync(join(workspace, FEATURE_FILE), `// ${subject}\n`);
-    git('add', FEATURE_FILE);
-    git('commit', '--quiet', '--message', subject);
+  const commit = (subject: string, file = FEATURE_FILE, body = ''): void => {
+    appendFileSync(join(workspace, file), `// ${subject}\n`);
+    git('add', file);
+    git('commit', '--quiet', '--message', subject, '--message', body);
   };
   const run = (...args: string[]): SpawnSyncReturns<string> => {
     return spawnSync(process.execPath, [script, ...args], { cwd: workspace, encoding: 'utf8', env, timeout: 120_000 });

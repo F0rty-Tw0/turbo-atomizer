@@ -22,7 +22,6 @@ export type PackageManifest = {
   readonly exports?: PackageExportMap;
   readonly files?: string[];
   readonly name: string;
-  readonly nx?: unknown;
   readonly optionalDependencies?: PackageDependencyMap;
   readonly peerDependencies?: PackageDependencyMap;
   readonly private?: boolean;
