@@ -7,13 +7,13 @@ describe('FEATURE: peer versions', (): void => {
     it('WHEN turbo 2.11.17 and Playwright 1.66.1 are checked THEN there are no findings', (): void => {
       const findings = checkPeerVersions('2.11.17', '1.66.1');
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN Playwright is exactly the minimum 1.66.1 THEN there are no findings', (): void => {
       const findings = checkPeerVersions('2.11.17', '1.66.1');
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
   });
 

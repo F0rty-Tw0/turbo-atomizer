@@ -65,7 +65,7 @@ describe('FEATURE: init package', (): void => {
     it('THEN turbo-atomizer.json names the generated package dir', async (): Promise<void> => {
       const config = await readJson(copy, 'apps/web-e2e/turbo-atomizer.json');
 
-      expect(config).toEqual({ generatedPackage: 'tools/web-e2e-atoms' });
+      expect(config).toStrictEqual({ generatedPackage: 'tools/web-e2e-atoms' });
     });
 
     it('THEN the root turbo.jsonc gains both future flags and keeps its comment', async (): Promise<void> => {
@@ -88,7 +88,7 @@ describe('FEATURE: init package', (): void => {
 
       const turboJson = await readJson(copy, 'tools/web-e2e-atoms/turbo.json');
 
-      expect(turboJson).toEqual({ extends: ['//'], tags: ['atomizer:definitions'], tasks });
+      expect(turboJson).toStrictEqual({ extends: ['//'], tags: ['atomizer:definitions'], tasks });
     });
 
     it('THEN the test package turbo.json extends the generated package and its e2e-ci depends on e2e-ci--all', async (): Promise<void> => {
@@ -97,7 +97,7 @@ describe('FEATURE: init package', (): void => {
 
       const turboJson = await readJson(copy, 'apps/web-e2e/turbo.json');
 
-      expect(turboJson).toEqual({ extends: ['//', '@acme/web-e2e-atoms'], tasks });
+      expect(turboJson).toStrictEqual({ extends: ['//', '@acme/web-e2e-atoms'], tasks });
     });
 
     it('THEN .gitignore gains the output dir and the merge config', async (): Promise<void> => {
@@ -113,7 +113,7 @@ describe('FEATURE: init package', (): void => {
     });
 
     it('THEN the install runs once, in the workspace root, with pnpm', (): void => {
-      expect(installs).toEqual([[copy.directory, 'pnpm']]);
+      expect(installs).toStrictEqual([[copy.directory, 'pnpm']]);
     });
 
     it('THEN sync is skipped because the config is not wrapped, and the report lists the next steps', (): void => {
@@ -138,12 +138,12 @@ describe('FEATURE: init package', (): void => {
       it('THEN no file changes', async (): Promise<void> => {
         const after = await readFixtureTree(copy.directory);
 
-        expect(rerun.changes).toEqual([]);
-        expect(after).toEqual(before);
+        expect(rerun.changes).toStrictEqual([]);
+        expect(after).toStrictEqual(before);
       });
 
       it('THEN the install is not called again', (): void => {
-        expect(rerunInstalls).toEqual([]);
+        expect(rerunInstalls).toStrictEqual([]);
       });
     });
   });
@@ -197,7 +197,7 @@ describe('FEATURE: init package', (): void => {
       const running = initPackage(optionsFor(copy), deps);
 
       await expect(running).rejects.toBeInstanceOf(PeerVersionException);
-      await expect(readFixtureTree(copy.directory)).resolves.toEqual(before);
+      await expect(readFixtureTree(copy.directory)).resolves.toStrictEqual(before);
     });
   });
 
@@ -219,7 +219,7 @@ describe('FEATURE: init package', (): void => {
       const running = initPackage(optionsFor(copy), initDepsMock());
 
       await expect(running).rejects.toBeInstanceOf(InitConflictException);
-      await expect(readFixtureTree(copy.directory)).resolves.toEqual(before);
+      await expect(readFixtureTree(copy.directory)).resolves.toStrictEqual(before);
     });
   });
 
@@ -268,7 +268,7 @@ describe('FEATURE: init package', (): void => {
     });
 
     it('WHEN init has run THEN npm installs and the report names package-lock.json', (): void => {
-      expect(installs).toEqual([[copy.directory, 'npm']]);
+      expect(installs).toStrictEqual([[copy.directory, 'npm']]);
       expect(report.lockfile).toBe('package-lock.json');
     });
   });

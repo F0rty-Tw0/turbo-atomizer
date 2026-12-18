@@ -59,7 +59,7 @@ describe('FEATURE: affected package', (): void => {
       const code = await affectedPackage(PACKAGE_DIR, [], probe.deps);
 
       expect(code).toBe(0);
-      expect(probe.calls).toEqual([queryCall]);
+      expect(probe.calls).toStrictEqual([queryCall]);
       expect(stdoutSpy).toHaveBeenCalledWith('no affected file tasks in e2e\n');
     });
   });
@@ -81,7 +81,7 @@ describe('FEATURE: affected package', (): void => {
       const code = await affectedPackage(PACKAGE_DIR, ['--concurrency=2'], probe.deps);
 
       expect(code).toBe(0);
-      expect(probe.calls[1]).toEqual(runCall);
+      expect(probe.calls[1]).toStrictEqual(runCall);
     });
 
     it('WHEN turbo exits non-zero THEN that code is returned', async (): Promise<void> => {
@@ -111,7 +111,7 @@ describe('FEATURE: affected package', (): void => {
       const code = await affectedPackage(directory, [], probe.deps);
 
       expect(code).toBe(1);
-      expect(probe.calls).toEqual([]);
+      expect(probe.calls).toStrictEqual([]);
       expect(stderrSpy).toHaveBeenCalledWith(`turbo-atomizer affected: ${join(directory, 'package.json')} has no name\n`);
     });
   });

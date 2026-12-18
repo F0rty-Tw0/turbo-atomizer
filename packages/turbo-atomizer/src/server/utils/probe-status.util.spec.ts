@@ -9,7 +9,7 @@ describe('FEATURE: probe status', () => {
 
       const ready = statuses.map(isReadyStatus);
 
-      expect(ready).toEqual([true, true, true]);
+      expect(ready).toStrictEqual([true, true, true]);
     });
   });
 
@@ -19,7 +19,7 @@ describe('FEATURE: probe status', () => {
 
       const ready = statuses.map(isReadyStatus);
 
-      expect(ready).toEqual([false, false, false]);
+      expect(ready).toStrictEqual([false, false, false]);
     });
   });
 });

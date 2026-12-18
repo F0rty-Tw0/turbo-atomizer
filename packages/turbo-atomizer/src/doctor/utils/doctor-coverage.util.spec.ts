@@ -19,7 +19,7 @@ describe('FEATURE: doctor coverage checks', (): void => {
     it('WHEN dependsOn is ^build THEN there are no findings', (): void => {
       const findings = checkCoverage(serverFacts);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN dependsOn names the dependency task THEN there are no findings', (): void => {
@@ -27,7 +27,7 @@ describe('FEATURE: doctor coverage checks', (): void => {
 
       const findings = checkCoverage(facts);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN dependsOn names another package task THEN an app-dependency-missing error is returned', (): void => {
@@ -63,7 +63,7 @@ describe('FEATURE: doctor coverage checks', (): void => {
 
       const findings = checkCoverage(covered);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN a package-relative extraInputs entry reaches outside the test package THEN there are no findings', (): void => {
@@ -71,7 +71,7 @@ describe('FEATURE: doctor coverage checks', (): void => {
 
       const findings = checkCoverage(covered);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN every extraInputs entry stays inside the test package THEN an app-dependency-missing error is returned', (): void => {
@@ -97,7 +97,7 @@ describe('FEATURE: doctor coverage checks', (): void => {
 
       const findings = checkCoverage(facts);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
   });
 
@@ -107,7 +107,7 @@ describe('FEATURE: doctor coverage checks', (): void => {
 
       const findings = checkCoverage(facts);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
   });
 
@@ -125,7 +125,7 @@ describe('FEATURE: doctor coverage checks', (): void => {
 
       const findings = checkCoverage(facts);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN the file is in a workspace dependency without a task matched by dependsOn THEN an outside-import error is returned', (): void => {
@@ -152,7 +152,7 @@ describe('FEATURE: doctor coverage checks', (): void => {
 
       const findings = checkCoverage(facts);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN a package-relative extraInputs glob covers it THEN there are no findings', (): void => {
@@ -160,7 +160,7 @@ describe('FEATURE: doctor coverage checks', (): void => {
 
       const findings = checkCoverage(facts);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN only a negated extraInputs glob matches it THEN an outside-import error is returned', (): void => {
@@ -184,7 +184,7 @@ describe('FEATURE: doctor coverage checks', (): void => {
 
       const findings = checkCoverage(facts);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
   });
 });

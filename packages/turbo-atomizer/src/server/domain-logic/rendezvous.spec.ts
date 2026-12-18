@@ -189,7 +189,7 @@ describe('FEATURE: rendezvous', (): void => {
       client.destroy();
       squatter.close();
       expect(isRefused).toBe(true);
-      expect(messages).toEqual([]);
+      expect(messages).toStrictEqual([]);
     });
   });
 });

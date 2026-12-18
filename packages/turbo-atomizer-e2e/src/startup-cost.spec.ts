@@ -28,7 +28,7 @@ describe('FEATURE: per-file start-up cost', (): void => {
       expect(cached.result, outputOf(cached.result)).toMatchObject({ exitCode: 0 });
       expect(missedFileTaskIds(cold.tasks)).toHaveLength(PNPM_BASIC_SPECS.length);
       expect(fileTaskIds(cached.tasks)).toHaveLength(PNPM_BASIC_SPECS.length);
-      expect(missedFileTaskIds(cached.tasks)).toEqual([]);
+      expect(missedFileTaskIds(cached.tasks)).toStrictEqual([]);
     });
   });
 });

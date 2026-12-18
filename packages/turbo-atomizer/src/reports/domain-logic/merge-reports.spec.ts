@@ -81,7 +81,7 @@ describe('FEATURE: merge reports', (): void => {
       it('THEN the merged report holds the tests of both blobs', async (): Promise<void> => {
         const files = await readMergedFiles(packageDir);
 
-        expect(files.toSorted()).toEqual(['a.spec.ts', 'b.spec.ts']);
+        expect(files.toSorted()).toStrictEqual(['a.spec.ts', 'b.spec.ts']);
       });
 
       it('THEN the temporary merge config is removed', (): void => {
@@ -202,7 +202,7 @@ describe('FEATURE: merge reports', (): void => {
       it('THEN the merged report still holds the tests of the blob it found', async (): Promise<void> => {
         const files = await readMergedFiles(packageDir);
 
-        expect(files).toEqual(['a.spec.ts']);
+        expect(files).toStrictEqual(['a.spec.ts']);
       });
     });
   });

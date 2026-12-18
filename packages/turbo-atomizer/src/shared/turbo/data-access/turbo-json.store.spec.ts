@@ -21,7 +21,7 @@ describe('FEATURE: turbo.json store', (): void => {
 
       const doc = await readTurboJson(directory);
 
-      expect(doc).toEqual(expected);
+      expect(doc).toStrictEqual(expected);
     });
   });
 
@@ -56,7 +56,7 @@ describe('FEATURE: turbo.json store', (): void => {
         const doc = await readTurboJson(workspace.directory);
 
         expect(text).toContain('// keep: workspace-wide task defaults');
-        expect(doc?.content.futureFlags).toEqual({ experimentalTaskCommand: true });
+        expect(doc?.content.futureFlags).toStrictEqual({ experimentalTaskCommand: true });
       });
     });
 
@@ -109,7 +109,7 @@ describe('FEATURE: turbo.json store', (): void => {
     it('WHEN it is read THEN the tags are returned', async (): Promise<void> => {
       const doc = await readTurboJson(turboFixtureDir('tagged-package'));
 
-      expect(doc?.content.tags).toEqual(['atomizer:definitions']);
+      expect(doc?.content.tags).toStrictEqual(['atomizer:definitions']);
     });
   });
 

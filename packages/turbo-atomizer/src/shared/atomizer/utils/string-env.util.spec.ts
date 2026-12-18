@@ -15,7 +15,7 @@ describe('FEATURE: string env', (): void => {
     it('WHEN it is converted THEN the input still holds the undefined key', (): void => {
       toStringEnv(processEnv);
 
-      expect(Object.keys(processEnv)).toEqual(['HOME', 'UNSET']);
+      expect(Object.keys(processEnv)).toStrictEqual(['HOME', 'UNSET']);
     });
   });
 

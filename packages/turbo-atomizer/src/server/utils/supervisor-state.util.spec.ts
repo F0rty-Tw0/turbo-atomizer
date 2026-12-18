@@ -35,7 +35,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, connect);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
 
     it('WHEN the servers become ready THEN it broadcasts ready and schedules the idle stop', () => {
@@ -44,7 +44,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, serversReady);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
 
     it('WHEN a server fails THEN it broadcasts failed and stops the servers, without scheduling its exit yet', () => {
@@ -53,7 +53,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, serverFailed);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
 
     it('WHEN the servers exit THEN nothing changes', () => {
@@ -61,7 +61,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, serversExited);
 
-      expect(transition).toEqual(unchanged);
+      expect(transition).toStrictEqual(unchanged);
     });
   });
 
@@ -71,7 +71,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, serversReady);
 
-      expect(transition.effects).toEqual([broadcastReady]);
+      expect(transition.effects).toStrictEqual([broadcastReady]);
     });
   });
 
@@ -84,7 +84,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, disconnect);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
 
     it('WHEN another client connects THEN the idle stop is cancelled and the client is told the servers are ready', () => {
@@ -93,7 +93,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, connect);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
 
     it('WHEN a stale idle timer fires THEN nothing changes', () => {
@@ -101,7 +101,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, idleTimeout);
 
-      expect(transition).toEqual(unchanged);
+      expect(transition).toStrictEqual(unchanged);
     });
 
     it('WHEN the servers report ready again THEN nothing changes', () => {
@@ -109,7 +109,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, serversReady);
 
-      expect(transition).toEqual(unchanged);
+      expect(transition).toStrictEqual(unchanged);
     });
 
     it('WHEN a server fails THEN the supervisor is failed', () => {
@@ -121,7 +121,7 @@ describe('FEATURE: supervisor state', () => {
     it('WHEN a server fails THEN a pending idle stop is cancelled before the servers are stopped', () => {
       const transition = reduceSupervisor(state, serverFailed);
 
-      expect(transition.effects).toEqual([broadcastFailed, cancelIdle, stopServers]);
+      expect(transition.effects).toStrictEqual([broadcastFailed, cancelIdle, stopServers]);
     });
   });
 
@@ -133,7 +133,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, disconnect);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
   });
 
@@ -145,7 +145,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, idleTimeout);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
   });
 
@@ -158,7 +158,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, connect);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
 
     it('WHEN the servers exit THEN it is stopped and exits', () => {
@@ -167,7 +167,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, serversExited);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
 
     it('WHEN a server fails THEN nothing changes', () => {
@@ -175,7 +175,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, serverFailed);
 
-      expect(transition).toEqual(unchanged);
+      expect(transition).toStrictEqual(unchanged);
     });
   });
 
@@ -188,7 +188,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, serversExited);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
 
     it('WHEN the waiting client disconnects THEN it keeps stopping without leases', () => {
@@ -197,7 +197,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, disconnect);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
   });
 
@@ -207,7 +207,7 @@ describe('FEATURE: supervisor state', () => {
     it('WHEN a client connects THEN the client is told the failure', () => {
       const transition = reduceSupervisor(state, connect);
 
-      expect(transition.effects).toEqual([replyFailed]);
+      expect(transition.effects).toStrictEqual([replyFailed]);
     });
 
     it('WHEN its servers have exited THEN it keeps answering failed and schedules its exit', () => {
@@ -215,7 +215,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, serversExited);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
 
     it('WHEN the idle timer fires THEN it is stopped and exits', () => {
@@ -224,7 +224,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, idleTimeout);
 
-      expect(transition).toEqual(expected);
+      expect(transition).toStrictEqual(expected);
     });
   });
 
@@ -235,7 +235,7 @@ describe('FEATURE: supervisor state', () => {
 
       const transition = reduceSupervisor(state, connect);
 
-      expect(transition).toEqual(unchanged);
+      expect(transition).toStrictEqual(unchanged);
     });
   });
 });

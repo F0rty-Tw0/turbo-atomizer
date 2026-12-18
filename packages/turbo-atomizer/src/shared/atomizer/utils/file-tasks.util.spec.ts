@@ -28,13 +28,13 @@ describe('FEATURE: file tasks', (): void => {
     it('WHEN the paths for the task are taken THEN only tasks tagged atomizer:<task> are returned, without the task prefix', (): void => {
       const paths = toFileTaskPaths(generatedTasks, 'e2e-ci');
 
-      expect(paths).toEqual(['tests/a.spec.ts', 'tests/my spec.spec.ts', 'tests/live.spec.ts']);
+      expect(paths).toStrictEqual(['tests/a.spec.ts', 'tests/my spec.spec.ts', 'tests/live.spec.ts']);
     });
 
     it('WHEN the paths for a group without file tasks are taken THEN none is returned', (): void => {
       const paths = toFileTaskPaths(generatedTasks, 'e2e');
 
-      expect(paths).toEqual([]);
+      expect(paths).toStrictEqual([]);
     });
   });
 
@@ -45,7 +45,7 @@ describe('FEATURE: file tasks', (): void => {
     it('WHEN the paths are taken THEN they are skipped, since selection is by tag only', (): void => {
       const paths = toFileTaskPaths(tasks, 'e2e-ci');
 
-      expect(paths).toEqual([]);
+      expect(paths).toStrictEqual([]);
     });
   });
 
@@ -53,7 +53,7 @@ describe('FEATURE: file tasks', (): void => {
     it('WHEN the paths are taken THEN none is returned', (): void => {
       const paths = toFileTaskPaths({}, 'e2e-ci');
 
-      expect(paths).toEqual([]);
+      expect(paths).toStrictEqual([]);
     });
   });
 
@@ -61,7 +61,7 @@ describe('FEATURE: file tasks', (): void => {
     it('WHEN the file task paths are read THEN the tagged file task paths are returned', (): void => {
       const paths = readFileTaskPaths(generatedText, 'e2e-ci');
 
-      expect(paths).toEqual(['tests/a.spec.ts', 'tests/my spec.spec.ts', 'tests/live.spec.ts']);
+      expect(paths).toStrictEqual(['tests/a.spec.ts', 'tests/my spec.spec.ts', 'tests/live.spec.ts']);
     });
   });
 
@@ -69,13 +69,13 @@ describe('FEATURE: file tasks', (): void => {
     it('WHEN the file is missing THEN no paths are returned', (): void => {
       const paths = readFileTaskPaths(undefined, 'e2e-ci');
 
-      expect(paths).toEqual([]);
+      expect(paths).toStrictEqual([]);
     });
 
     it('WHEN it has no tasks object THEN no paths are returned', (): void => {
       const paths = readFileTaskPaths('{ "extends": ["//"] }', 'e2e-ci');
 
-      expect(paths).toEqual([]);
+      expect(paths).toStrictEqual([]);
     });
   });
 

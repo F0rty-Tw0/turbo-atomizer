@@ -41,7 +41,7 @@ describe('FEATURE: atomizer config loading', (): void => {
 
         const loaded = await loadAtomizerConfig(configFixtureDir('file-config'));
 
-        expect(loaded.config).toEqual(expected);
+        expect(loaded.config).toStrictEqual(expected);
       });
     });
   });
@@ -104,7 +104,7 @@ describe('FEATURE: atomizer config loading', (): void => {
 
         const loaded = await loadAtomizerConfig(configFixtureDir('no-config'));
 
-        expect(loaded.config).toEqual(expected);
+        expect(loaded.config).toStrictEqual(expected);
       });
     });
   });

@@ -33,7 +33,7 @@ describe('FEATURE: count file store', (): void => {
 
       const count = await readCountFile(countFile);
 
-      expect(count).toEqual({ selected: 0 });
+      expect(count).toStrictEqual({ selected: 0 });
     });
   });
 

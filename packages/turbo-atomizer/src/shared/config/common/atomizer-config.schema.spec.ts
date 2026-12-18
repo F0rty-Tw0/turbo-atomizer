@@ -10,7 +10,7 @@ describe('FEATURE: atomizer config schema', (): void => {
       const result = atomizerConfigSchema.safeParse({ task });
       const paths = result.error?.issues.map((issue) => issue.path);
 
-      expect(paths).toEqual([['task']]);
+      expect(paths).toStrictEqual([['task']]);
     });
 
     it('WHEN { task: "web#e2e" } is parsed THEN the message says turbo reads "#" as package#task', (): void => {

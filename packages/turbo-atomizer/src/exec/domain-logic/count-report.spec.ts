@@ -26,7 +26,7 @@ describe('FEATURE: count report', (): void => {
 
       const count = await readCountFile(countFile);
 
-      expect(count).toEqual({ selected: 3 });
+      expect(count).toStrictEqual({ selected: 3 });
     });
   });
 });

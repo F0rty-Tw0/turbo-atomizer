@@ -11,6 +11,6 @@ describe('FEATURE: read JSON', (): void => {
 
     const value = readJson(path);
 
-    expect(value).toEqual({ name: 'unlisted-package', version: '1.0.0' });
+    expect(value).toStrictEqual({ name: 'unlisted-package', version: '1.0.0' });
   });
 });

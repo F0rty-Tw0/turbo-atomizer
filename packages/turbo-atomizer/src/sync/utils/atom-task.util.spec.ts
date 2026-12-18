@@ -43,13 +43,13 @@ describe('FEATURE: atom task', () => {
 
         const { file } = buildAtomTask(ATOM_TASK_INPUT_STUB);
 
-        expect(file.definition.command).toEqual(command);
+        expect(file.definition.command).toStrictEqual(command);
       });
 
       it('THEN the file task depends on the configured tasks and then its carrier', () => {
         const { file } = buildAtomTask(ATOM_TASK_INPUT_STUB);
 
-        expect(file.definition.dependsOn).toEqual(['^build', 'e2e-ci-src--tests/login.spec.ts']);
+        expect(file.definition.dependsOn).toStrictEqual(['^build', 'e2e-ci-src--tests/login.spec.ts']);
       });
 
       it('THEN the inputs exclude every spec, every snapshot dir and the config file, never listing the own spec', () => {
@@ -57,7 +57,7 @@ describe('FEATURE: atom task', () => {
 
         const { file } = buildAtomTask(ATOM_TASK_INPUT_STUB);
 
-        expect(file.definition.inputs).toEqual(inputs);
+        expect(file.definition.inputs).toStrictEqual(inputs);
       });
 
       it('THEN the outputs are the slug dir without its test-results', () => {
@@ -65,20 +65,20 @@ describe('FEATURE: atom task', () => {
 
         const { file } = buildAtomTask(ATOM_TASK_INPUT_STUB);
 
-        expect(file.definition.outputs).toEqual(outputs);
+        expect(file.definition.outputs).toStrictEqual(outputs);
       });
 
       it('THEN the env hashes only TURBO_ATOMIZER_ARGS', () => {
         const { file } = buildAtomTask(ATOM_TASK_INPUT_STUB);
 
-        expect(file.definition.env).toEqual(['TURBO_ATOMIZER_ARGS']);
+        expect(file.definition.env).toStrictEqual(['TURBO_ATOMIZER_ARGS']);
       });
 
       it('THEN the file task stays cached and carries only the group tag', () => {
         const { file } = buildAtomTask(ATOM_TASK_INPUT_STUB);
 
         expect(file.definition.cache).toBe(true);
-        expect(file.definition.tags).toEqual(['atomizer:e2e-ci']);
+        expect(file.definition.tags).toStrictEqual(['atomizer:e2e-ci']);
       });
 
       it('THEN the carrier hashes the own spec and its snapshots, with no other keys', () => {
@@ -91,7 +91,7 @@ describe('FEATURE: atom task', () => {
 
         const atomTask = buildAtomTask(ATOM_TASK_INPUT_STUB);
 
-        expect(atomTask.carrier).toEqual(carrier);
+        expect(atomTask.carrier).toStrictEqual(carrier);
       });
     });
   });
@@ -104,7 +104,7 @@ describe('FEATURE: atom task', () => {
 
       const { file } = buildAtomTask(input);
 
-      expect(file.definition.command?.slice(5)).toEqual(flags);
+      expect(file.definition.command?.slice(5)).toStrictEqual(flags);
     });
   });
 
@@ -116,7 +116,7 @@ describe('FEATURE: atom task', () => {
 
       expect(file.name).toBe('smoke--tests/login.spec.ts');
       expect(carrier.name).toBe('smoke-src--tests/login.spec.ts');
-      expect(file.definition.tags).toEqual(['atomizer:smoke']);
+      expect(file.definition.tags).toStrictEqual(['atomizer:smoke']);
     });
   });
 
@@ -125,7 +125,7 @@ describe('FEATURE: atom task', () => {
       const { file } = buildAtomTask(LIVE_INPUT);
 
       expect(file.definition.cache).toBe(false);
-      expect(file.definition.tags).toEqual(['atomizer:e2e-ci', 'atomizer:live']);
+      expect(file.definition.tags).toStrictEqual(['atomizer:e2e-ci', 'atomizer:live']);
     });
 
     it('WHEN its task is built THEN the carrier stays cached', () => {
@@ -138,7 +138,7 @@ describe('FEATURE: atom task', () => {
       const { file } = buildAtomTask(inputWithConfig(LIVE_CONFIG));
 
       expect(file.definition.cache).toBe(true);
-      expect(file.definition.tags).toEqual(['atomizer:e2e-ci']);
+      expect(file.definition.tags).toStrictEqual(['atomizer:e2e-ci']);
     });
   });
 
@@ -146,14 +146,14 @@ describe('FEATURE: atom task', () => {
     it('WHEN its task is built THEN commitEnv precedes TURBO_ATOMIZER_ARGS in env', () => {
       const { file } = buildAtomTask(COMMITTED_LIVE_INPUT);
 
-      expect(file.definition.env).toEqual(['GIT_SHA', 'TURBO_ATOMIZER_ARGS']);
+      expect(file.definition.env).toStrictEqual(['GIT_SHA', 'TURBO_ATOMIZER_ARGS']);
     });
 
     it('WHEN its task is built THEN it stays cached and still carries the live tag', () => {
       const { file } = buildAtomTask(COMMITTED_LIVE_INPUT);
 
       expect(file.definition.cache).toBe(true);
-      expect(file.definition.tags).toEqual(['atomizer:e2e-ci', 'atomizer:live']);
+      expect(file.definition.tags).toStrictEqual(['atomizer:e2e-ci', 'atomizer:live']);
     });
   });
 
@@ -161,7 +161,7 @@ describe('FEATURE: atom task', () => {
     it('WHEN its task is built THEN commitEnv is not hashed', () => {
       const { file } = buildAtomTask(inputWithConfig(COMMITTED_LIVE_CONFIG));
 
-      expect(file.definition.env).toEqual(['TURBO_ATOMIZER_ARGS']);
+      expect(file.definition.env).toStrictEqual(['TURBO_ATOMIZER_ARGS']);
     });
   });
 
@@ -171,7 +171,7 @@ describe('FEATURE: atom task', () => {
 
       const { file } = buildAtomTask(input);
 
-      expect(file.definition.inputs).toEqual(['$TURBO_DEFAULT$', SPEC_GLOB_EXCLUSION, '!**/*-snapshots/**']);
+      expect(file.definition.inputs).toStrictEqual(['$TURBO_DEFAULT$', SPEC_GLOB_EXCLUSION, '!**/*-snapshots/**']);
     });
   });
 
@@ -181,13 +181,13 @@ describe('FEATURE: atom task', () => {
     it('WHEN its task is built THEN the file task keeps snapshots as an input', () => {
       const { file } = buildAtomTask(input);
 
-      expect(file.definition.inputs).toEqual(['$TURBO_DEFAULT$', SPEC_GLOB_EXCLUSION, '!turbo-atomizer.json']);
+      expect(file.definition.inputs).toStrictEqual(['$TURBO_DEFAULT$', SPEC_GLOB_EXCLUSION, '!turbo-atomizer.json']);
     });
 
     it('WHEN its task is built THEN the carrier hashes only the own spec', () => {
       const { carrier } = buildAtomTask(input);
 
-      expect(carrier.definition.inputs).toEqual(['tests/login.spec.ts']);
+      expect(carrier.definition.inputs).toStrictEqual(['tests/login.spec.ts']);
     });
   });
 
@@ -203,7 +203,7 @@ describe('FEATURE: atom task', () => {
     it('WHEN its task is built THEN dependsOn lists them verbatim before the carrier', () => {
       const { file } = buildAtomTask(inputWithConfig(config));
 
-      expect(file.definition.dependsOn).toEqual(['^build', 'web#build', 'e2e-ci-src--tests/login.spec.ts']);
+      expect(file.definition.dependsOn).toStrictEqual(['^build', 'web#build', 'e2e-ci-src--tests/login.spec.ts']);
     });
 
     it('WHEN its task is built THEN extraInputs come last in inputs', () => {
@@ -215,8 +215,8 @@ describe('FEATURE: atom task', () => {
     it('WHEN its task is built THEN env lists them before TURBO_ATOMIZER_ARGS and passThroughEnv verbatim', () => {
       const { file } = buildAtomTask(inputWithConfig(config));
 
-      expect(file.definition.env).toEqual(['BASE_URL', 'TURBO_ATOMIZER_ARGS']);
-      expect(file.definition.passThroughEnv).toEqual(['HOME']);
+      expect(file.definition.env).toStrictEqual(['BASE_URL', 'TURBO_ATOMIZER_ARGS']);
+      expect(file.definition.passThroughEnv).toStrictEqual(['HOME']);
     });
   });
 
@@ -226,7 +226,7 @@ describe('FEATURE: atom task', () => {
 
       const { file } = buildAtomTask(inputWithConfig(config));
 
-      expect(file.definition.env).toEqual(['TURBO_ATOMIZER_ARGS', 'BASE_URL']);
+      expect(file.definition.env).toStrictEqual(['TURBO_ATOMIZER_ARGS', 'BASE_URL']);
     });
 
     it('WHEN it already lists commitEnv THEN env keeps one copy in its first position', () => {
@@ -235,7 +235,7 @@ describe('FEATURE: atom task', () => {
 
       const { file } = buildAtomTask(input);
 
-      expect(file.definition.env).toEqual(['BASE_URL', 'GIT_SHA', 'TURBO_ATOMIZER_ARGS']);
+      expect(file.definition.env).toStrictEqual(['BASE_URL', 'GIT_SHA', 'TURBO_ATOMIZER_ARGS']);
     });
   });
 });

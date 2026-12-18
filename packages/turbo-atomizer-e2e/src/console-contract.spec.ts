@@ -73,22 +73,22 @@ describe('FEATURE: console contract', (): void => {
     });
 
     it('WHEN turbo query lists the test package THEN every file task carries atomizer:e2e-ci and only the uncached one atomizer:live', (): void => {
-      expect(tasksTagged(testPackage, FILE_TASK_TAG)).toEqual(PNPM_BASIC_SPECS.map(fileTaskName));
-      expect(tasksTagged(testPackage, LIVE_TAG)).toEqual([fileTaskName(LIVE_SPEC)]);
+      expect(tasksTagged(testPackage, FILE_TASK_TAG)).toStrictEqual(PNPM_BASIC_SPECS.map(fileTaskName));
+      expect(tasksTagged(testPackage, LIVE_TAG)).toStrictEqual([fileTaskName(LIVE_SPEC)]);
     });
 
     it('WHEN turbo query lists the test package THEN every carrier carries atomizer:carrier and never atomizer:e2e-ci', (): void => {
       const carriers = tasksTagged(testPackage, CARRIER_TAG);
       const fileTasks = new Set(tasksTagged(testPackage, FILE_TASK_TAG));
 
-      expect(carriers).toEqual(PNPM_BASIC_SPECS.map(carrierName));
-      expect(carriers.filter((name): boolean => fileTasks.has(name))).toEqual([]);
+      expect(carriers).toStrictEqual(PNPM_BASIC_SPECS.map(carrierName));
+      expect(carriers.filter((name): boolean => fileTasks.has(name))).toStrictEqual([]);
     });
 
     it('WHEN the file task names are read THEN each is e2e-ci-- plus a posix path relative to the test package', (): void => {
       const names = tasksTagged(testPackage, FILE_TASK_TAG);
 
-      expect(names.filter((name): boolean => !isFileTaskName(name))).toEqual([]);
+      expect(names.filter((name): boolean => !isFileTaskName(name))).toStrictEqual([]);
     });
 
     it('WHEN turbo query lists the packages THEN the generated package carries atomizer:definitions and the test package does not', (): void => {
@@ -105,7 +105,7 @@ describe('FEATURE: console contract', (): void => {
       const statuses = taskIds.map((taskId): string | undefined => cacheStatusOf(tasks, taskId));
 
       expect(taskIds).toHaveLength(PNPM_BASIC_SPECS.length * 2);
-      expect(statuses).toEqual(taskIds.map((): string => 'MISS'));
+      expect(statuses).toStrictEqual(taskIds.map((): string => 'MISS'));
     });
   });
 });

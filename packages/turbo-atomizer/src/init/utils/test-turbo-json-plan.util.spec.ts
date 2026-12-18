@@ -20,7 +20,7 @@ describe('FEATURE: test package turbo.json plan', (): void => {
 
     const plan = planTestTurboJson(undefined, GENERATED, 'e2e-ci', false);
 
-    expect(plan).toEqual(expected);
+    expect(plan).toStrictEqual(expected);
   });
 
   describe('GIVEN a turbo.json whose extends lacks the generated name', (): void => {
@@ -33,7 +33,7 @@ describe('FEATURE: test package turbo.json plan', (): void => {
 
       const plan = planTestTurboJson(existing, GENERATED, 'e2e-ci', false);
 
-      expect(plan).toEqual(expected);
+      expect(plan).toStrictEqual(expected);
     });
 
     it('WHEN the umbrella task is already correct THEN only the name is appended', (): void => {
@@ -44,7 +44,7 @@ describe('FEATURE: test package turbo.json plan', (): void => {
 
       const plan = planTestTurboJson(existing, GENERATED, 'e2e-ci', false);
 
-      expect(plan).toEqual(expected);
+      expect(plan).toStrictEqual(expected);
     });
 
     it('WHEN extends is missing entirely THEN it is set to the root and the generated name', (): void => {
@@ -55,7 +55,7 @@ describe('FEATURE: test package turbo.json plan', (): void => {
 
       const plan = planTestTurboJson(existing, GENERATED, 'e2e-ci', false);
 
-      expect(plan).toEqual(expected);
+      expect(plan).toStrictEqual(expected);
     });
   });
 
@@ -67,7 +67,7 @@ describe('FEATURE: test package turbo.json plan', (): void => {
 
     const plan = planTestTurboJson(existing, GENERATED, 'e2e-ci', false);
 
-    expect(plan).toEqual({ kind: 'unchanged' });
+    expect(plan).toStrictEqual({ kind: 'unchanged' });
   });
 
   describe('GIVEN an umbrella task with other content', (): void => {
@@ -82,7 +82,7 @@ describe('FEATURE: test package turbo.json plan', (): void => {
 
       const plan = planTestTurboJson(existing, GENERATED, 'e2e-ci', false);
 
-      expect(plan).toEqual({ kind: 'conflict', message });
+      expect(plan).toStrictEqual({ kind: 'conflict', message });
     });
 
     it('WHEN the task is not an object THEN it is a conflict too', (): void => {
@@ -103,6 +103,6 @@ describe('FEATURE: test package turbo.json plan', (): void => {
 
     const plan = planTestTurboJson(undefined, GENERATED, 'e2e-ci', true);
 
-    expect(plan).toEqual({ kind: 'conflict', message });
+    expect(plan).toStrictEqual({ kind: 'conflict', message });
   });
 });

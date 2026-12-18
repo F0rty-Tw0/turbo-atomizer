@@ -150,7 +150,7 @@ describe('FEATURE: exec', (): void => {
     });
 
     it('WHEN exec runs THEN the server is ensured for the package and config, then released', (): void => {
-      expect(probe.calls).toEqual([['ensureServer', packageDir, 'playwright.config.ts'], ['release']]);
+      expect(probe.calls).toStrictEqual([['ensureServer', packageDir, 'playwright.config.ts'], ['release']]);
     });
   });
 
@@ -223,7 +223,7 @@ describe('FEATURE: exec', (): void => {
 
         expect(exitCode).toBe(1);
         expect(stderr).not.toContain('no tests selected');
-        expect(probe.calls.at(-1)).toEqual(['release']);
+        expect(probe.calls.at(-1)).toStrictEqual(['release']);
       },
       RUN_TIMEOUT_MS
     );
@@ -254,7 +254,7 @@ describe('FEATURE: exec', (): void => {
       const pending = runExec([...A_ARGV, CONFIG_ARG], brokenDir, probe.deps);
 
       await expect(pending).rejects.toThrow('bin');
-      expect(probe.calls.at(-1)).toEqual(['release']);
+      expect(probe.calls.at(-1)).toStrictEqual(['release']);
     });
   });
 
@@ -268,7 +268,7 @@ describe('FEATURE: exec', (): void => {
 
       expect(exitCode).toBe(1);
       expect(stderr).toContain(`${commaPath} contains a comma`);
-      expect(probe.calls).toEqual([]);
+      expect(probe.calls).toStrictEqual([]);
     });
   });
 
@@ -281,7 +281,7 @@ describe('FEATURE: exec', (): void => {
 
       expect(exitCode).toBe(1);
       expect(stderr).toContain('TURBO_ATOMIZER_ARGS is not a JSON array of strings');
-      expect(probe.calls).toEqual([]);
+      expect(probe.calls).toStrictEqual([]);
     });
   });
 
@@ -294,7 +294,7 @@ describe('FEATURE: exec', (): void => {
 
       expect(exitCode).toBe(1);
       expect(stderr).toContain('run turbo-atomizer sync');
-      expect(probe.calls).toEqual([]);
+      expect(probe.calls).toStrictEqual([]);
     });
 
     it('WHEN no --config arg is given THEN the default config is found and sync is asked for', async (): Promise<void> => {
@@ -325,8 +325,8 @@ describe('FEATURE: exec', (): void => {
 
       expect(exitCode).toBe(0);
       expect(stdoutChunks.join('')).toBe(SKIP_NOTICE);
-      expect(entries).toEqual(['turbo.json']);
-      expect(probe.calls).toEqual([]);
+      expect(entries).toStrictEqual(['turbo.json']);
+      expect(probe.calls).toStrictEqual([]);
     });
   });
 

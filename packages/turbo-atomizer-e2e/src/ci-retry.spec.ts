@@ -57,14 +57,14 @@ describe('FEATURE: CI retry with a shared turbo cache', (): void => {
 
       it('WHEN attempt 1 runs with the fail toggle on THEN only the toggled file task fails and the run exits non-zero', (): void => {
         expect(firstAttempt.result.exitCode, outputOf(firstAttempt.result)).not.toBe(0);
-        expect(missedFileTaskIds(firstAttempt.tasks)).toEqual(ALL_FILE_TASKS);
-        expect(failedFileTaskIds(firstAttempt.tasks)).toEqual([FAILING_TASK]);
+        expect(missedFileTaskIds(firstAttempt.tasks)).toStrictEqual(ALL_FILE_TASKS);
+        expect(failedFileTaskIds(firstAttempt.tasks)).toStrictEqual([FAILING_TASK]);
       });
 
       it('WHEN attempt 2 runs with the toggle off THEN exactly the failed file task executes and every other task is a cache hit', (): void => {
         expect(secondAttempt.result, outputOf(secondAttempt.result)).toMatchObject({ exitCode: 0 });
-        expect(fileTaskIds(secondAttempt.tasks)).toEqual(ALL_FILE_TASKS);
-        expect(missedTaskIds(secondAttempt.tasks)).toEqual([FAILING_TASK]);
+        expect(fileTaskIds(secondAttempt.tasks)).toStrictEqual(ALL_FILE_TASKS);
+        expect(missedTaskIds(secondAttempt.tasks)).toStrictEqual([FAILING_TASK]);
       });
     }
   );

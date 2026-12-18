@@ -17,7 +17,7 @@ describe('FEATURE: init summary', (): void => {
 
       const steps = initNextSteps('playwright.config.ts', '@acme/web-e2e');
 
-      expect(steps).toEqual(expected);
+      expect(steps).toStrictEqual(expected);
     });
   });
 

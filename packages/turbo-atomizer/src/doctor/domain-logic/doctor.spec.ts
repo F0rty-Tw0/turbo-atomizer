@@ -41,7 +41,7 @@ describe('FEATURE: doctor one test package', (): void => {
 
         const findings = await doctorPackage(packageDir, realPackageQueryDeps());
 
-        expect(findings).toEqual([]);
+        expect(findings).toStrictEqual([]);
       },
       RUN_TIMEOUT_MS
     );

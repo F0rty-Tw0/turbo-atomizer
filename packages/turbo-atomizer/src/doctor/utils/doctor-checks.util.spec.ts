@@ -10,7 +10,7 @@ describe('FEATURE: doctor checks', (): void => {
     it('WHEN the checks run THEN there are no findings', (): void => {
       const findings = runDoctorChecks(DOCTOR_FACTS_STUB);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
   });
 

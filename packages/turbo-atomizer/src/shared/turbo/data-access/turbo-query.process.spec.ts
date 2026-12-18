@@ -24,7 +24,7 @@ describe('FEATURE: turbo query process', (): void => {
     it('WHEN the spec file dependencies are queried THEN only workspace files are returned', async (): Promise<void> => {
       const files = await turboQueryFileDeps(workspace.directory, 'apps/web-e2e/tests/a.spec.ts');
 
-      expect(files).toEqual(['apps/web-e2e/helpers/h.ts', 'shared/x.ts']);
+      expect(files).toStrictEqual(['apps/web-e2e/helpers/h.ts', 'shared/x.ts']);
     });
 
     it('WHEN a missing file is queried THEN a turbo query exception is thrown', async (): Promise<void> => {
@@ -38,13 +38,13 @@ describe('FEATURE: turbo query process', (): void => {
 
       const dependencies = await turboQueryPackageTasks(workspace.directory, 'web-e2e');
 
-      expect(dependencies).toEqual([web]);
+      expect(dependencies).toStrictEqual([web]);
     });
 
     it('WHEN a package without workspace dependencies is queried THEN the root package is not listed', async (): Promise<void> => {
       const dependencies = await turboQueryPackageTasks(workspace.directory, 'lone');
 
-      expect(dependencies).toEqual([]);
+      expect(dependencies).toStrictEqual([]);
     });
 
     it('WHEN an unknown package is queried THEN a turbo query exception is thrown', async (): Promise<void> => {
@@ -71,7 +71,7 @@ describe('FEATURE: turbo query process', (): void => {
     it('WHEN nothing changed THEN no affected task is returned', async (): Promise<void> => {
       const tasks = await turboQueryAffectedTasks(workspace.directory, 'e2e-ci');
 
-      expect(tasks).toEqual([]);
+      expect(tasks).toStrictEqual([]);
     });
 
     it('WHEN one spec changed THEN only its file task and the carrier it depends on are returned by full name', async (): Promise<void> => {
@@ -81,7 +81,7 @@ describe('FEATURE: turbo query process', (): void => {
 
       const tasks = await turboQueryAffectedTasks(workspace.directory, 'e2e-ci');
 
-      expect(tasks).toEqual(expect.arrayContaining(fileAndCarrier));
+      expect(tasks).toStrictEqual(expect.arrayContaining(fileAndCarrier));
       expect(tasks).toHaveLength(2);
     });
 
@@ -90,7 +90,7 @@ describe('FEATURE: turbo query process', (): void => {
 
       const carriers = await turboQueryAffectedTasks(workspace.directory, 'carrier');
 
-      expect(carriers).toEqual(['web-e2e#e2e-ci-src--tests/a.spec.ts']);
+      expect(carriers).toStrictEqual(['web-e2e#e2e-ci-src--tests/a.spec.ts']);
     });
 
     it('WHEN a spec changed but another task group is queried THEN no task is returned', async (): Promise<void> => {
@@ -98,7 +98,7 @@ describe('FEATURE: turbo query process', (): void => {
 
       const tasks = await turboQueryAffectedTasks(workspace.directory, 'smoke');
 
-      expect(tasks).toEqual([]);
+      expect(tasks).toStrictEqual([]);
     });
   });
 });

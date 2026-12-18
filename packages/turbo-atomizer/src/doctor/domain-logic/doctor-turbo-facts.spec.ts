@@ -16,7 +16,7 @@ describe('FEATURE: query turbo facts', (): void => {
 
       const facts = await queryTurboFacts(TURBO_SCAN_STUB, deps);
 
-      expect(facts).toEqual({ dependencyTasks: [], outsideImports: [], turboQueryFailure: failure.message });
+      expect(facts).toStrictEqual({ dependencyTasks: [], outsideImports: [], turboQueryFailure: failure.message });
     });
 
     it('WHEN the query fails with any other error THEN that error is thrown', async (): Promise<void> => {
@@ -35,7 +35,7 @@ describe('FEATURE: query turbo facts', (): void => {
 
       const facts = await queryTurboFacts(scan, deps);
 
-      expect(facts).toEqual({ dependencyTasks: [WEB_PACKAGE_TASKS_STUB], outsideImports: [], turboQueryFailure: undefined });
+      expect(facts).toStrictEqual({ dependencyTasks: [WEB_PACKAGE_TASKS_STUB], outsideImports: [], turboQueryFailure: undefined });
       expect(deps.queryFileDeps).not.toHaveBeenCalled();
     });
   });
@@ -47,7 +47,7 @@ describe('FEATURE: query turbo facts', (): void => {
 
       const facts = await queryTurboFacts(scan, deps);
 
-      expect(facts).toEqual({ dependencyTasks: [], outsideImports: [], turboQueryFailure: undefined });
+      expect(facts).toStrictEqual({ dependencyTasks: [], outsideImports: [], turboQueryFailure: undefined });
       expect(deps.queryPackageTasks).not.toHaveBeenCalled();
     });
   });

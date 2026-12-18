@@ -14,13 +14,13 @@ describe('FEATURE: affected tasks', (): void => {
     it('WHEN selected for the scoped test package THEN its task names are stripped, deduped and sorted', (): void => {
       const names = selectPackageTasks(fullNames, '@acme/web-e2e');
 
-      expect(names).toEqual(['e2e-ci--tests/a.spec.ts', 'e2e-ci--tests/b.spec.ts']);
+      expect(names).toStrictEqual(['e2e-ci--tests/a.spec.ts', 'e2e-ci--tests/b.spec.ts']);
     });
 
     it('WHEN selected for a package with no affected task THEN the list is empty', (): void => {
       const names = selectPackageTasks(fullNames, 'admin-e2e');
 
-      expect(names).toEqual([]);
+      expect(names).toStrictEqual([]);
     });
   });
 
@@ -28,7 +28,7 @@ describe('FEATURE: affected tasks', (): void => {
     it('WHEN selected THEN the list is empty', (): void => {
       const names = selectPackageTasks([], '@acme/web-e2e');
 
-      expect(names).toEqual([]);
+      expect(names).toStrictEqual([]);
     });
   });
 
@@ -38,7 +38,7 @@ describe('FEATURE: affected tasks', (): void => {
 
       const args = toTurboRunArgs(names, '@acme/web-e2e', ['--concurrency=2']);
 
-      expect(args).toEqual([
+      expect(args).toStrictEqual([
         'e2e-ci--tests/a.spec.ts',
         'e2e-ci--tests/b.spec.ts',
         '--filter=@acme/web-e2e',

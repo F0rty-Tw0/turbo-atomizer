@@ -12,7 +12,7 @@ describe('FEATURE: release changelog', (): void => {
 
       const commit = parseCommit('fix(cli): handle empty input', '');
 
-      expect(commit).toEqual(expected);
+      expect(commit).toStrictEqual(expected);
     });
 
     it('WHEN an unscoped subject with ! is parsed THEN it is breaking with a null scope', (): void => {
@@ -20,7 +20,7 @@ describe('FEATURE: release changelog', (): void => {
 
       const commit = parseCommit('feat!: drop the old flag', '');
 
-      expect(commit).toEqual(expected);
+      expect(commit).toStrictEqual(expected);
     });
 
     it('WHEN the body has a BREAKING CHANGE: line THEN it is breaking', (): void => {
@@ -28,7 +28,7 @@ describe('FEATURE: release changelog', (): void => {
 
       const commit = parseCommit('refactor: move files', 'BREAKING CHANGE: paths moved');
 
-      expect(commit).toEqual(expected);
+      expect(commit).toStrictEqual(expected);
     });
 
     it('WHEN the body has a BREAKING-CHANGE: footer THEN it is breaking', (): void => {
@@ -36,7 +36,7 @@ describe('FEATURE: release changelog', (): void => {
 
       const commit = parseCommit('refactor: move files', 'Moves the files.\n\nBREAKING-CHANGE: paths moved');
 
-      expect(commit).toEqual(expected);
+      expect(commit).toStrictEqual(expected);
     });
   });
 

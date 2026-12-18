@@ -150,8 +150,8 @@ describe('FEATURE: supervisor loop', (): void => {
 
         client.destroy();
         await loop.done;
-        expect(messages.at(0)).toEqual({ state: 'starting' });
-        expect(messages.at(-1)).toEqual({ state: 'ready', env: {} });
+        expect(messages.at(0)).toStrictEqual({ state: 'starting' });
+        expect(messages.at(-1)).toStrictEqual({ state: 'ready', env: {} });
       },
       LOOP_TIMEOUT_MS
     );
@@ -251,7 +251,7 @@ describe('FEATURE: supervisor loop', (): void => {
       await waitUntil((): boolean => messages.length === 2, MESSAGE_WAIT_MS);
 
       client.destroy();
-      expect(messages).toEqual([STARTING_MESSAGE, STARTING_MESSAGE]);
+      expect(messages).toStrictEqual([STARTING_MESSAGE, STARTING_MESSAGE]);
     });
   });
 
@@ -308,7 +308,7 @@ describe('FEATURE: supervisor loop', (): void => {
         const messages = await messagesUntilAnswer(client);
 
         await loop.done;
-        expect(messages.at(-1)).toEqual({ state: 'failed', message: 'invalid turbo-atomizer.json', logTail: '' });
+        expect(messages.at(-1)).toStrictEqual({ state: 'failed', message: 'invalid turbo-atomizer.json', logTail: '' });
       },
       LOOP_TIMEOUT_MS
     );

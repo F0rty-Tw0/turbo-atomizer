@@ -10,7 +10,7 @@ describe('FEATURE: wait pattern', () => {
     it('WHEN the output matches THEN the named group is captured', () => {
       const groups = matchWaitPattern(pattern, 'vite: ready on 4173\n');
 
-      expect(groups).toEqual({ PORT: '4173' });
+      expect(groups).toStrictEqual({ PORT: '4173' });
     });
 
     it('WHEN the output does not match THEN nothing is captured', () => {
@@ -26,7 +26,7 @@ describe('FEATURE: wait pattern', () => {
 
       const groups = matchWaitPattern(pattern, 'ready\n');
 
-      expect(groups).toEqual({});
+      expect(groups).toStrictEqual({});
     });
   });
 
@@ -36,7 +36,7 @@ describe('FEATURE: wait pattern', () => {
 
       const groups = matchWaitPattern(pattern, 'listening\n');
 
-      expect(groups).toEqual({});
+      expect(groups).toStrictEqual({});
     });
   });
 
@@ -46,7 +46,7 @@ describe('FEATURE: wait pattern', () => {
 
       const groups = matchWaitPattern(pattern, 'ready\n');
 
-      expect(groups).toEqual({});
+      expect(groups).toStrictEqual({});
     });
   });
 
@@ -56,7 +56,7 @@ describe('FEATURE: wait pattern', () => {
 
       const groups = matchWaitPattern(pattern, 'ready on 4173\n');
 
-      expect(groups).toEqual({ ['MY_PORT']: '4173' });
+      expect(groups).toStrictEqual({ ['MY_PORT']: '4173' });
     });
   });
 });

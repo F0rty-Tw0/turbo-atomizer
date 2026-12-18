@@ -53,7 +53,7 @@ describe('FEATURE: generated package store', (): void => {
       const text = await readFile(join(generatedDir, 'turbo.json'), 'utf8');
       const turboJson: unknown = JSON.parse(text);
 
-      expect(turboJson).toEqual(expected);
+      expect(turboJson).toStrictEqual(expected);
     });
 
     it('WHEN the package is written twice THEN the second call reports no change', async (): Promise<void> => {

@@ -126,7 +126,7 @@ describe('FEATURE: root package.json store', (): void => {
     it('WHEN the workspaces are read THEN the packages globs are returned', async (): Promise<void> => {
       const globs = await readPackageJsonWorkspaces(copy.directory);
 
-      expect(globs).toEqual(['apps/*']);
+      expect(globs).toStrictEqual(['apps/*']);
     });
 
     it('WHEN a workspace is appended THEN it is added to packages', async (): Promise<void> => {
@@ -134,7 +134,7 @@ describe('FEATURE: root package.json store', (): void => {
 
       const globs = await readPackageJsonWorkspaces(copy.directory);
 
-      expect(globs).toEqual(['apps/*', 'tools/web-e2e-atoms']);
+      expect(globs).toStrictEqual(['apps/*', 'tools/web-e2e-atoms']);
     });
   });
 
@@ -146,7 +146,7 @@ describe('FEATURE: root package.json store', (): void => {
     it('WHEN the workspaces are read THEN an empty list is returned', async (): Promise<void> => {
       const globs = await readPackageJsonWorkspaces(fixtureDirectory('init-pnpm'));
 
-      expect(globs).toEqual([]);
+      expect(globs).toStrictEqual([]);
     });
 
     it('WHEN a workspace is appended THEN a workspaces array is created', async (): Promise<void> => {
@@ -154,7 +154,7 @@ describe('FEATURE: root package.json store', (): void => {
 
       const globs = await readPackageJsonWorkspaces(copy.directory);
 
-      expect(globs).toEqual(['tools/web-e2e-atoms']);
+      expect(globs).toStrictEqual(['tools/web-e2e-atoms']);
     });
   });
 });

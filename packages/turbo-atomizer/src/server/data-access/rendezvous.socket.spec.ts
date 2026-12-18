@@ -142,7 +142,7 @@ describe('FEATURE: rendezvous socket', (): void => {
       const message = await received;
 
       socket.destroy();
-      expect(message).toEqual(READY_MESSAGE_STUB);
+      expect(message).toStrictEqual(READY_MESSAGE_STUB);
     });
 
     it('WHEN the rendezvous closes THEN its socket file is gone', async (): Promise<void> => {
