@@ -9,7 +9,7 @@ describe('FEATURE: probe schedule', () => {
 
       const delays = attempts.map(nextProbeDelay);
 
-      expect(delays).toEqual([100, 250, 500, 1000, 1000]);
+      expect(delays).toStrictEqual([100, 250, 500, 1000, 1000]);
     });
   });
 });

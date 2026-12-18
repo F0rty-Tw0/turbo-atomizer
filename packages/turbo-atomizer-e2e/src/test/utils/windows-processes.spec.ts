@@ -16,7 +16,7 @@ describe('FEATURE: windows processes', (): void => {
 
       const pids = descendantPids(processes, TURBO.pid);
 
-      expect(pids).toEqual([TASK.pid, BROWSER.pid]);
+      expect(pids).toStrictEqual([TASK.pid, BROWSER.pid]);
     });
 
     it('WHEN an orphan created before turbo.exe names turbo.exe pid as its parent THEN the orphan is not a descendant', (): void => {
@@ -25,7 +25,7 @@ describe('FEATURE: windows processes', (): void => {
 
       const pids = descendantPids(processes, TURBO.pid);
 
-      expect(pids).toEqual([TASK.pid]);
+      expect(pids).toStrictEqual([TASK.pid]);
     });
 
     it('WHEN turbo.exe is not in the listing THEN no descendant is found', (): void => {
@@ -33,7 +33,7 @@ describe('FEATURE: windows processes', (): void => {
 
       const pids = descendantPids(processes, TURBO.pid);
 
-      expect(pids).toEqual([]);
+      expect(pids).toStrictEqual([]);
     });
   });
 });

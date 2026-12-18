@@ -47,7 +47,7 @@ describe('FEATURE: gather doctor facts', (): void => {
     it('THEN the generated file is current and no spec is rejected', (): void => {
       const syncFacts = { stale: facts.stale, rejectedSpecs: facts.rejectedSpecs };
 
-      expect(syncFacts).toEqual({ stale: undefined, rejectedSpecs: [] });
+      expect(syncFacts).toStrictEqual({ stale: undefined, rejectedSpecs: [] });
     });
 
     it('THEN the helper metadata lists the web server', (): void => {
@@ -59,38 +59,38 @@ describe('FEATURE: gather doctor facts', (): void => {
     it('THEN the package dir is posix and relative to the workspace root, with the config task and generated name', (): void => {
       const names = { packageDir: facts.packageDir, task: facts.task, generatedName: facts.generatedName };
 
-      expect(names).toEqual({ packageDir: 'apps/e2e', task: 'e2e-ci', generatedName: 'e2e-atoms' });
+      expect(names).toStrictEqual({ packageDir: 'apps/e2e', task: 'e2e-ci', generatedName: 'e2e-atoms' });
     });
 
     it('THEN both root future flags are read as set', (): void => {
       const flags = { taskCommandFlagSet: facts.taskCommandFlagSet, affectedFlagSet: facts.affectedFlagSet };
 
-      expect(flags).toEqual({ taskCommandFlagSet: true, affectedFlagSet: true });
+      expect(flags).toStrictEqual({ taskCommandFlagSet: true, affectedFlagSet: true });
     });
 
     it('THEN the test turbo.json and the configured dependsOn and extraInputs are read', (): void => {
       const config = { extends: facts.testTurboJson?.content.extends, dependsOn: facts.dependsOn, extraInputs: facts.extraInputs };
 
-      expect(config).toEqual({ extends: ['//', 'e2e-atoms'], dependsOn: ['^build'], extraInputs: [] });
+      expect(config).toStrictEqual({ extends: ['//', 'e2e-atoms'], dependsOn: ['^build'], extraInputs: [] });
     });
 
     it('THEN each file task spec is queried by its path relative to the workspace root', (): void => {
-      expect(fileQueries).toEqual([[copy.directory, 'apps/e2e/tests/a.spec.ts']]);
+      expect(fileQueries).toStrictEqual([[copy.directory, 'apps/e2e/tests/a.spec.ts']]);
     });
 
     it('THEN only the import outside the package is kept', (): void => {
-      expect(facts.outsideImports).toEqual([{ spec: 'tests/a.spec.ts', file: 'shared/x.ts' }]);
+      expect(facts.outsideImports).toStrictEqual([{ spec: 'tests/a.spec.ts', file: 'shared/x.ts' }]);
     });
 
     it('THEN the dependency tasks come from the package query for the test package name', (): void => {
-      expect(packageQueries).toEqual([[copy.directory, 'e2e']]);
-      expect(facts.dependencyTasks).toEqual([WEB_PACKAGE_TASKS_STUB]);
+      expect(packageQueries).toStrictEqual([[copy.directory, 'e2e']]);
+      expect(facts.dependencyTasks).toStrictEqual([WEB_PACKAGE_TASKS_STUB]);
     });
 
     it('THEN the installed turbo and Playwright versions are read', (): void => {
       const versions = [facts.versions.turbo, facts.versions.playwright];
 
-      expect(versions).toEqual([expect.stringMatching(/^\d+\.\d+\.\d+/), expect.stringMatching(/^\d+\.\d+\.\d+/)]);
+      expect(versions).toStrictEqual([expect.stringMatching(/^\d+\.\d+\.\d+/), expect.stringMatching(/^\d+\.\d+\.\d+/)]);
     });
   });
 
@@ -112,7 +112,7 @@ describe('FEATURE: gather doctor facts', (): void => {
       async (): Promise<void> => {
         const facts = await gatherDoctorFacts(packageDir, doctorDepsMock());
 
-        expect(facts.stale).toEqual({ added: ['e2e-ci--tests/a.spec.ts'], removed: [], changed: [] });
+        expect(facts.stale).toStrictEqual({ added: ['e2e-ci--tests/a.spec.ts'], removed: [], changed: [] });
       },
       LIST_TIMEOUT_MS
     );
@@ -139,7 +139,7 @@ describe('FEATURE: gather doctor facts', (): void => {
 
         const facts = await gatherDoctorFacts(packageDir, deps);
 
-        expect(facts.stale).toEqual({ added: [], removed: ['e2e-ci--tests/a.spec.ts'], changed: [] });
+        expect(facts.stale).toStrictEqual({ added: [], removed: ['e2e-ci--tests/a.spec.ts'], changed: [] });
         expect(deps.queryFileDeps).not.toHaveBeenCalled();
       },
       LIST_TIMEOUT_MS
@@ -152,7 +152,7 @@ describe('FEATURE: gather doctor facts', (): void => {
 
         const facts = await gatherDoctorFacts(packageDir, doctorDepsMock());
 
-        expect({ metadata: facts.metadata, stale: facts.stale }).toEqual({ metadata: undefined, stale: undefined });
+        expect({ metadata: facts.metadata, stale: facts.stale }).toStrictEqual({ metadata: undefined, stale: undefined });
       },
       LIST_TIMEOUT_MS
     );
@@ -164,7 +164,7 @@ describe('FEATURE: gather doctor facts', (): void => {
 
         const facts = await gatherDoctorFacts(packageDir, doctorDepsMock());
 
-        expect({ rejectedSpecs: facts.rejectedSpecs, stale: facts.stale }).toEqual({ rejectedSpecs: ['tests/a.spec.ts'], stale: undefined });
+        expect({ rejectedSpecs: facts.rejectedSpecs, stale: facts.stale }).toStrictEqual({ rejectedSpecs: ['tests/a.spec.ts'], stale: undefined });
       },
       LIST_TIMEOUT_MS
     );
@@ -180,7 +180,7 @@ describe('FEATURE: gather doctor facts', (): void => {
         const turboFacts = { dependencyTasks: facts.dependencyTasks, outsideImports: facts.outsideImports };
         const queryCount = vi.mocked(deps.queryPackageTasks).mock.calls.length + vi.mocked(deps.queryFileDeps).mock.calls.length;
 
-        expect({ ...turboFacts, queryCount }).toEqual({ dependencyTasks: [], outsideImports: [], queryCount: 0 });
+        expect({ ...turboFacts, queryCount }).toStrictEqual({ dependencyTasks: [], outsideImports: [], queryCount: 0 });
       },
       LIST_TIMEOUT_MS
     );

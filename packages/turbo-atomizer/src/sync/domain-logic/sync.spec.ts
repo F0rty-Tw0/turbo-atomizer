@@ -67,25 +67,25 @@ describe('FEATURE: sync one test package', (): void => {
       it('THEN the generated turbo.json is written under the workspace root', (): void => {
         const diff: AtomsDiff = { ...NO_DIFF, added: FILE_TASK_NAMES };
 
-        expect(result).toEqual({ written: true, stale: false, diff });
+        expect(result).toStrictEqual({ written: true, stale: false, diff });
       });
 
       it('THEN it holds one file task per spec and none for the setup-only file', (): void => {
         const fileTaskNames = fileTasksOf(tasks).map(([name]): string => name);
 
-        expect(fileTaskNames).toEqual(FILE_TASK_NAMES);
+        expect(fileTaskNames).toStrictEqual(FILE_TASK_NAMES);
       });
 
       it('THEN each spec gets a carrier tagged atomizer:carrier', (): void => {
         const carrierTags = SPEC_PATHS.map((spec): string[] | undefined => tasks[`e2e-ci-src--tests/${spec}`]?.tags);
 
-        expect(carrierTags).toEqual([['atomizer:carrier'], ['atomizer:carrier'], ['atomizer:carrier']]);
+        expect(carrierTags).toStrictEqual([['atomizer:carrier'], ['atomizer:carrier'], ['atomizer:carrier']]);
       });
 
       it('THEN each file task depends on its carrier', (): void => {
         const lastDependencies = fileTasksOf(tasks).map(([, task]): string | undefined => task.dependsOn?.at(-1));
 
-        expect(lastDependencies).toEqual([
+        expect(lastDependencies).toStrictEqual([
           'e2e-ci-src--tests/a.spec.ts',
           'e2e-ci-src--tests/b.spec.ts',
           'e2e-ci-src--tests/nested/c.spec.ts'
@@ -95,27 +95,27 @@ describe('FEATURE: sync one test package', (): void => {
       it('THEN the list lines are relative to the tests directory', (): void => {
         const listLines = fileTasksOf(tasks).map(([, task]): string | undefined => task.command?.[4]);
 
-        expect(listLines).toEqual(SPEC_PATHS);
+        expect(listLines).toStrictEqual(SPEC_PATHS);
       });
 
       it('THEN each command adds a blob reporter because the config has none', (): void => {
-        expect(blobFlagsOf(tasks)).toEqual([true, true, true]);
+        expect(blobFlagsOf(tasks)).toStrictEqual([true, true, true]);
       });
 
       it('THEN each file task excludes the snapshot folders and no config file, since none exists', (): void => {
         const inputs = ['$TURBO_DEFAULT$', SPEC_EXCLUSION, '!**/*-snapshots/**'];
 
-        expect(fileInputsOf(tasks)).toEqual([inputs, inputs, inputs]);
+        expect(fileInputsOf(tasks)).toStrictEqual([inputs, inputs, inputs]);
       });
 
       it('THEN each carrier brings in its spec and its own snapshot folder', (): void => {
         const inputs = SPEC_PATHS.map((spec): string[] => [`tests/${spec}`, `tests/${spec}-snapshots/**`]);
 
-        expect(carrierInputsOf(tasks)).toEqual(inputs);
+        expect(carrierInputsOf(tasks)).toStrictEqual(inputs);
       });
 
       it('THEN the aggregate task depends on the file tasks only', (): void => {
-        expect(tasks['e2e-ci--all']).toEqual({ dependsOn: FILE_TASK_NAMES });
+        expect(tasks['e2e-ci--all']).toStrictEqual({ dependsOn: FILE_TASK_NAMES });
       });
     });
 
@@ -124,7 +124,7 @@ describe('FEATURE: sync one test package', (): void => {
       async (): Promise<void> => {
         const result = await syncPackage(packageDir, { check: false });
 
-        expect(result).toEqual({ written: false, stale: false, diff: NO_DIFF });
+        expect(result).toStrictEqual({ written: false, stale: false, diff: NO_DIFF });
       },
       LIST_TIMEOUT_MS
     );
@@ -161,7 +161,7 @@ describe('FEATURE: sync one test package', (): void => {
       it('THEN the diff lists the added file task only', (): void => {
         const diff: AtomsDiff = { ...NO_DIFF, added: ['e2e-ci--tests/d.spec.ts'] };
 
-        expect(result.diff).toEqual(diff);
+        expect(result.diff).toStrictEqual(diff);
       });
 
       it('THEN the generated turbo.json is unchanged', async (): Promise<void> => {
@@ -192,19 +192,19 @@ describe('FEATURE: sync one test package', (): void => {
 
     describe('WHEN it is synced', (): void => {
       it('THEN no command adds a blob reporter', (): void => {
-        expect(blobFlagsOf(tasks)).toEqual([false, false, false]);
+        expect(blobFlagsOf(tasks)).toStrictEqual([false, false, false]);
       });
 
       it('THEN each file task keeps the snapshots shared and excludes the config file', (): void => {
         const inputs = ['$TURBO_DEFAULT$', SPEC_EXCLUSION, '!turbo-atomizer.json'];
 
-        expect(fileInputsOf(tasks)).toEqual([inputs, inputs, inputs]);
+        expect(fileInputsOf(tasks)).toStrictEqual([inputs, inputs, inputs]);
       });
 
       it('THEN each carrier brings in its spec only', (): void => {
         const inputs = SPEC_PATHS.map((spec): string[] => [`tests/${spec}`]);
 
-        expect(carrierInputsOf(tasks)).toEqual(inputs);
+        expect(carrierInputsOf(tasks)).toStrictEqual(inputs);
       });
     });
   });
@@ -233,7 +233,7 @@ describe('FEATURE: sync one test package', (): void => {
         const tasks = await readGeneratedTasks(join(copy.directory, ATOMS_FILE));
         const fileTaskNames = fileTasksOf(tasks).map(([name]): string => name);
 
-        expect(fileTaskNames).toEqual(FILE_TASK_NAMES);
+        expect(fileTaskNames).toStrictEqual(FILE_TASK_NAMES);
       },
       LIST_TIMEOUT_MS
     );
@@ -308,7 +308,7 @@ describe('FEATURE: sync one test package', (): void => {
 
         const tasks = await readGeneratedTasks(join(copy.directory, ATOMS_FILE));
 
-        expect(tasks).toEqual({ 'e2e-ci--all': {} });
+        expect(tasks).toStrictEqual({ 'e2e-ci--all': {} });
       },
       LIST_TIMEOUT_MS
     );

@@ -96,7 +96,7 @@ describe('FEATURE: build package', (): void => {
       it('THEN no catalog specifier is left', (): void => {
         const specifiers = catalogSpecifiers(manifest);
 
-        expect(specifiers).toEqual([]);
+        expect(specifiers).toStrictEqual([]);
       });
 
       it('THEN every export and bin target exists in the output dir', (): void => {
@@ -106,7 +106,7 @@ describe('FEATURE: build package', (): void => {
 
         const missing = targets.filter((target): boolean => !existsSync(join(outDir, target)));
 
-        expect(missing).toEqual([]);
+        expect(missing).toStrictEqual([]);
       });
 
       it('THEN every require and .cjs export target loads with require() in node', async (): Promise<void> => {
@@ -119,7 +119,7 @@ describe('FEATURE: build package', (): void => {
           { cwd: outDir }
         );
 
-        expect(targets).not.toEqual([]);
+        expect(targets).not.toStrictEqual([]);
         expect(stderr).toBe('');
       });
 
@@ -129,7 +129,7 @@ describe('FEATURE: build package', (): void => {
 
         const { stderr } = await execFileAsync(process.execPath, ['--input-type=module', '-e', IMPORT_SCRIPT, ...urls]);
 
-        expect(targets).not.toEqual([]);
+        expect(targets).not.toStrictEqual([]);
         expect(stderr).toBe('');
       });
     });
@@ -156,7 +156,7 @@ describe('FEATURE: build package', (): void => {
     it('WHEN the output dir is listed THEN every entry file exists', async (): Promise<void> => {
       const files = await readdir(outDir);
 
-      expect(files).toEqual(expect.arrayContaining(ENTRY_FILES));
+      expect(files).toStrictEqual(expect.arrayContaining(ENTRY_FILES));
     });
 
     it('WHEN schema.json is read THEN it describes the task field', async (): Promise<void> => {

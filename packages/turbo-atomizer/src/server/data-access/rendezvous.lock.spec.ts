@@ -56,7 +56,7 @@ describe('FEATURE: rendezvous lock', (): void => {
       const files = await readdir(directory);
 
       expect(isAcquired).toBe(true);
-      expect(files).toEqual(['ta-test.lock']);
+      expect(files).toStrictEqual(['ta-test.lock']);
       await expect(readOwner(lockPath)).resolves.toMatchObject({ pid: process.pid });
     });
   });
@@ -87,7 +87,7 @@ describe('FEATURE: rendezvous lock', (): void => {
 
       await releaseLock(lockPath);
 
-      await expect(readdir(directory)).resolves.toEqual([]);
+      await expect(readdir(directory)).resolves.toStrictEqual([]);
     });
   });
 
@@ -97,7 +97,7 @@ describe('FEATURE: rendezvous lock', (): void => {
 
       await releaseLock(lockPath);
 
-      await expect(readdir(directory)).resolves.toEqual(['ta-test.lock']);
+      await expect(readdir(directory)).resolves.toStrictEqual(['ta-test.lock']);
     });
   });
 });

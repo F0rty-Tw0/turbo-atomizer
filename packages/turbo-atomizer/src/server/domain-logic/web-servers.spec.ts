@@ -71,7 +71,7 @@ describe('FEATURE: web servers', (): void => {
 
         expect(outcome.ok).toBe(false);
         expect(outcome).toHaveProperty('message', expect.stringContaining('neither url nor port'));
-        expect(outcome.servers).toEqual([]);
+        expect(outcome.servers).toStrictEqual([]);
         await expect(startsOf(copy.directory)).resolves.toBe('');
       },
       START_TIMEOUT_MS
@@ -115,7 +115,7 @@ describe('FEATURE: web servers', (): void => {
 
       await stopping.catch((): number => events.push('stop rejected'));
 
-      expect(events).toEqual(['slow server stopped', 'stop rejected']);
+      expect(events).toStrictEqual(['slow server stopped', 'stop rejected']);
     });
 
     it('WHEN they are stopped THEN the rejection names the failed stop', async (): Promise<void> => {

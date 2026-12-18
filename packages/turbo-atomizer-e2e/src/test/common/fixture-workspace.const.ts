@@ -75,6 +75,3 @@ export const QUIET_ENV: CommandEnv = Object.fromEntries([
   ['NO_COLOR', '1'],
   ['TURBO_TELEMETRY_DISABLED', '1']
 ]);
-
-/** How long dispose waits for the supervisor to stop its servers and exit (idle 5 s plus graceful shutdown). */
-export const PROCESS_SETTLE_MS = 20_000;

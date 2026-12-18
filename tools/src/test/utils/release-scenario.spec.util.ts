@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 import { fixtureDirectory } from './fixture-directory.spec.util.ts';
+import type { ReleaseBump } from '../../common/release.type.ts';
 import type { ReleaseScenario } from '../common/release-scenario.type.ts';
 
 type Git = (...args: string[]) => string;
@@ -81,6 +82,11 @@ export const createReleaseScenario = (): ReleaseScenario => {
   const run = (...args: string[]): SpawnSyncReturns<string> => {
     return spawnSync(process.execPath, [script, ...args], { cwd: workspace, encoding: 'utf8', env, timeout: 120_000 });
   };
+  const release = (bump: ReleaseBump): void => {
+    const result = run('prepare', bump);
+
+    if (result.status !== 0) throw new Error(`release prepare ${bump} exited ${String(result.status)}: ${result.stderr}`);
+  };
   const changelog = (): string => readFileSync(join(workspace, CHANGELOG), 'utf8');
   const githubOutput = (): string => readOutput(outputFile);
   const tags = (): string[] => {
@@ -91,7 +97,7 @@ export const createReleaseScenario = (): ReleaseScenario => {
   };
   const version = (): string => readVersion(workspace);
   const dispose = (): void => rmSync(root, { force: true, recursive: true });
-  const scenario: ReleaseScenario = { changelog, commit, dispose, githubOutput, run, tags, version };
+  const scenario: ReleaseScenario = { changelog, commit, dispose, githubOutput, release, run, tags, version };
 
   createWorkspace(workspace, git);
   commit('feat: ship the scenario feature');

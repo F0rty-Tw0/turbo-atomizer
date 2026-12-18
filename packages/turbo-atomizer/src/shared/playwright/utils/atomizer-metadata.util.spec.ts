@@ -24,7 +24,7 @@ describe('FEATURE: atomizer metadata', (): void => {
     it('WHEN it is described with ciDefault THEN the default reporter is dot', (): void => {
       const metadata = describeConfig({}, true);
 
-      expect(metadata.reporters).toEqual([['dot', {}]]);
+      expect(metadata.reporters).toStrictEqual([['dot', {}]]);
     });
 
     it('WHEN it is described with a server env THEN serverEnv is recorded', (): void => {
@@ -32,7 +32,7 @@ describe('FEATURE: atomizer metadata', (): void => {
 
       const metadata = describeConfig({}, false, serverEnv);
 
-      expect(metadata.serverEnv).toEqual({ PORT: '3000' });
+      expect(metadata.serverEnv).toStrictEqual({ PORT: '3000' });
     });
   });
 
@@ -40,7 +40,7 @@ describe('FEATURE: atomizer metadata', (): void => {
     it('WHEN the reporter is a string THEN it becomes one pair with empty options', (): void => {
       const metadata = describeConfig({ reporter: 'html' }, false);
 
-      expect(metadata.reporters).toEqual([['html', {}]]);
+      expect(metadata.reporters).toStrictEqual([['html', {}]]);
     });
 
     it('WHEN the reporters are tuples THEN options are kept and missing options become empty', (): void => {
@@ -49,7 +49,7 @@ describe('FEATURE: atomizer metadata', (): void => {
 
       const metadata = describeConfig(config, true);
 
-      expect(metadata.reporters).toEqual([
+      expect(metadata.reporters).toStrictEqual([
         ['blob', { outputDir: 'blobs' }],
         ['line', {}]
       ]);
@@ -58,9 +58,21 @@ describe('FEATURE: atomizer metadata', (): void => {
 
   describe('GIVEN web servers configured', (): void => {
     it('WHEN a single server is described THEN one fact is recorded', (): void => {
+      const expected: WebServerFact = {
+        command: 'pnpm start',
+        cwd: undefined,
+        env: undefined,
+        gracefulShutdown: undefined,
+        ignoreHTTPSErrors: undefined,
+        port: undefined,
+        timeout: undefined,
+        url: 'http://localhost:3000',
+        wait: undefined
+      };
+
       const metadata = describeConfig({ webServer: PLAYWRIGHT_WEB_SERVER_STUB }, false);
 
-      expect(metadata.webServers).toEqual([{ command: 'pnpm start', url: 'http://localhost:3000' }]);
+      expect(metadata.webServers).toStrictEqual([expected]);
     });
 
     it('WHEN an array of servers is described THEN one fact per server is recorded', (): void => {
@@ -94,12 +106,14 @@ describe('FEATURE: atomizer metadata', (): void => {
         gracefulShutdown,
         ignoreHTTPSErrors: true,
         port: 3000,
-        timeout: 60000
+        timeout: 60000,
+        url: undefined,
+        wait: undefined
       };
 
       const metadata = describeConfig({ webServer: server }, false);
 
-      expect(metadata.webServers).toEqual([expected]);
+      expect(metadata.webServers).toStrictEqual([expected]);
     });
 
     it('WHEN a server waits on stdout and stderr patterns THEN each is recorded as source and flags', (): void => {
@@ -111,7 +125,7 @@ describe('FEATURE: atomizer metadata', (): void => {
 
       const metadata = describeConfig({ webServer: server }, false);
 
-      expect(metadata.webServers[0]?.wait).toEqual({ stderr, stdout });
+      expect(metadata.webServers[0]?.wait).toStrictEqual({ stderr, stdout });
     });
 
     it('WHEN a server waits on stdout only THEN only stdout is recorded', (): void => {
@@ -122,7 +136,7 @@ describe('FEATURE: atomizer metadata', (): void => {
 
       const metadata = describeConfig({ webServer: server }, false);
 
-      expect(metadata.webServers[0]?.wait).toEqual({ stdout });
+      expect(metadata.webServers[0]?.wait).toStrictEqual({ stderr: undefined, stdout });
     });
   });
 
@@ -137,7 +151,7 @@ describe('FEATURE: atomizer metadata', (): void => {
 
       const metadata = describeConfig({ projects }, false);
 
-      expect(metadata.setupProjects).toEqual(['cleanup', 'setup']);
+      expect(metadata.setupProjects).toStrictEqual(['cleanup', 'setup']);
     });
 
     it('WHEN only chromium depends on setup THEN setupProjects is setup', (): void => {
@@ -146,7 +160,7 @@ describe('FEATURE: atomizer metadata', (): void => {
 
       const metadata = describeConfig({ projects }, false);
 
-      expect(metadata.setupProjects).toEqual(['setup']);
+      expect(metadata.setupProjects).toStrictEqual(['setup']);
     });
   });
 
@@ -154,7 +168,7 @@ describe('FEATURE: atomizer metadata', (): void => {
     it('WHEN snapshotDir is set at top level THEN it is recorded', (): void => {
       const metadata = describeConfig({ snapshotDir: 'snaps' }, false);
 
-      expect(metadata.snapshotDirs).toEqual(['snaps']);
+      expect(metadata.snapshotDirs).toStrictEqual(['snaps']);
     });
 
     it('WHEN snapshotDir is set on one project THEN it is recorded after the top-level null', (): void => {
@@ -164,7 +178,7 @@ describe('FEATURE: atomizer metadata', (): void => {
 
       const metadata = describeConfig({ projects }, false);
 
-      expect(metadata.snapshotDirs).toEqual([null, 'mobile-snaps', null]);
+      expect(metadata.snapshotDirs).toStrictEqual([null, 'mobile-snaps', null]);
     });
 
     it('WHEN snapshotPathTemplate is set at top level and on one project THEN both are recorded with null elsewhere', (): void => {
@@ -175,7 +189,7 @@ describe('FEATURE: atomizer metadata', (): void => {
 
       const metadata = describeConfig(config, false);
 
-      expect(metadata.snapshotPathTemplates).toEqual(['{testDir}/{arg}{ext}', '{testDir}/mobile/{arg}{ext}', null]);
+      expect(metadata.snapshotPathTemplates).toStrictEqual(['{testDir}/{arg}{ext}', '{testDir}/mobile/{arg}{ext}', null]);
     });
   });
 });

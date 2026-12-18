@@ -10,7 +10,7 @@ describe('FEATURE: doctor checks', (): void => {
     it('WHEN the checks run THEN there are no findings', (): void => {
       const findings = runDoctorChecks(DOCTOR_FACTS_STUB);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
   });
 
@@ -126,7 +126,7 @@ describe('FEATURE: doctor checks', (): void => {
 
   describe('GIVEN installed peer versions', (): void => {
     it('WHEN Playwright is below the minimum THEN a peer-version error is returned', (): void => {
-      const versions = { turbo: '2.11.7', playwright: '1.55.0' };
+      const versions = { turbo: '2.11.17', playwright: '1.55.0' };
       const facts: DoctorFacts = { ...DOCTOR_FACTS_STUB, versions };
 
       const findings = runDoctorChecks(facts);
@@ -135,7 +135,7 @@ describe('FEATURE: doctor checks', (): void => {
     });
 
     it('WHEN turbo is outside the tested range THEN a turbo-untested warning is returned', (): void => {
-      const versions = { turbo: '2.12.0', playwright: '1.64.0' };
+      const versions = { turbo: '2.12.0', playwright: '1.66.1' };
       const facts: DoctorFacts = { ...DOCTOR_FACTS_STUB, versions };
 
       const findings = runDoctorChecks(facts);

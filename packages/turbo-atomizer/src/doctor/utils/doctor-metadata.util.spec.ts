@@ -9,7 +9,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
     it('WHEN it is checked THEN there are no findings', (): void => {
       const findings = checkMetadata(DOCTOR_METADATA_STUB);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
   });
 
@@ -19,7 +19,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
 
       const findings = checkMetadata(metadata);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN a server has only a port THEN there are no findings', (): void => {
@@ -28,7 +28,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
 
       const findings = checkMetadata(metadata);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN a server has neither url nor port THEN a server-unshareable error names its command', (): void => {
@@ -59,7 +59,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
 
       const findings = checkMetadata(metadata);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN a project sets snapshotDir THEN a custom-snapshot-path warning is returned', (): void => {
@@ -89,7 +89,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
 
       const findings = checkMetadata(metadata);
 
-      expect(findings).toEqual([]);
+      expect(findings).toStrictEqual([]);
     });
 
     it('WHEN one is a custom reporter THEN a custom-reporter warning names it', (): void => {

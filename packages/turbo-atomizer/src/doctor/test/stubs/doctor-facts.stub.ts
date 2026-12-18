@@ -37,7 +37,7 @@ export const TEST_TURBO_JSON_STUB: TurboJsonDoc = {
   content: testTurboJsonContent
 };
 
-const versions = { turbo: '2.11.7', playwright: '1.64.0' };
+const versions = { turbo: '2.11.17', playwright: '1.66.1' };
 
 /** A healthy package: every check passes. */
 export const DOCTOR_FACTS_STUB: DoctorFacts = {

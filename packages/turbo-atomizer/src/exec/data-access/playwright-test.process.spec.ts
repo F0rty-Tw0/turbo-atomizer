@@ -27,7 +27,7 @@ describe('FEATURE: Playwright test process', (): void => {
 
         const exit = await runPlaywrightTest(run);
 
-        expect(exit).toEqual(expected);
+        expect(exit).toStrictEqual(expected);
       },
       RUN_TIMEOUT_MS
     );
@@ -77,8 +77,8 @@ describe('FEATURE: Playwright test process', (): void => {
 
         const exit = await pending;
 
-        expect(exit).toEqual(expected);
-        expect(process.listeners('SIGTERM')).toEqual(listenersBefore);
+        expect(exit).toStrictEqual(expected);
+        expect(process.listeners('SIGTERM')).toStrictEqual(listenersBefore);
       },
       RUN_TIMEOUT_MS
     );

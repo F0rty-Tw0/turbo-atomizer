@@ -40,11 +40,11 @@ describe('FEATURE: Windows supervisor launch', (): void => {
     it('WHEN it is turned into Win32_ProcessStartup entries THEN unset values and hidden =C: entries are dropped', (): void => {
       const env: NodeJS.ProcessEnv = { PATH: 'C:\\bin', ['=C:']: 'C:\\repo', EMPTY: '', UNSET: undefined };
 
-      expect(toEnvironmentStrings(env)).toEqual(['PATH=C:\\bin', 'EMPTY=']);
+      expect(toEnvironmentStrings(env)).toStrictEqual(['PATH=C:\\bin', 'EMPTY=']);
     });
 
     it('WHEN a value holds = signs THEN only the first = separates the name', (): void => {
-      expect(toEnvironmentStrings({ ['NODE_OPTIONS']: '--a=b' })).toEqual(['NODE_OPTIONS=--a=b']);
+      expect(toEnvironmentStrings({ ['NODE_OPTIONS']: '--a=b' })).toStrictEqual(['NODE_OPTIONS=--a=b']);
     });
   });
 
@@ -61,7 +61,7 @@ describe('FEATURE: Windows supervisor launch', (): void => {
     it('WHEN the env holds a secret THEN it travels in env only and never in the command line', (): void => {
       const launch = toSupervisorLaunch(START, { ['TURBO_TOKEN']: SECRET });
 
-      expect(launch.env).toEqual([`TURBO_TOKEN=${SECRET}`]);
+      expect(launch.env).toStrictEqual([`TURBO_TOKEN=${SECRET}`]);
       expect(launch.commandLine).not.toContain(SECRET);
     });
   });

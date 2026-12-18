@@ -130,7 +130,7 @@ describe('FEATURE: rendezvous path checks', (): void => {
     it('WHEN the token is read THEN no draft file is left behind', async (): Promise<void> => {
       readOrCreateToken(join(directory, 'pipe.token'));
 
-      await expect(readdir(directory)).resolves.toEqual(['pipe.token']);
+      await expect(readdir(directory)).resolves.toStrictEqual(['pipe.token']);
     });
   });
 

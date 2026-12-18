@@ -17,7 +17,7 @@ describe('FEATURE: doctor facts helpers', (): void => {
 
       const outsideImports = toOutsideImports('tests/a.spec.ts', files, 'apps/web-e2e');
 
-      expect(outsideImports).toEqual([
+      expect(outsideImports).toStrictEqual([
         { spec: 'tests/a.spec.ts', file: 'shared/x.ts' },
         { spec: 'tests/a.spec.ts', file: 'apps/web-e2e-shared/y.ts' }
       ]);

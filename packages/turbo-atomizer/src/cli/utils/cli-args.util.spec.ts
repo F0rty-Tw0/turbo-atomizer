@@ -11,15 +11,15 @@ describe('FEATURE: CLI arguments', () => {
 
       const command = parseCliArgs(['sync', '--check', '--package', 'apps/e']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
 
     it('WHEN no option is passed THEN check is false and no package is set', () => {
-      const expected: CliCommand = { command: 'sync', check: false };
+      const expected: CliCommand = { command: 'sync', check: false, package: undefined };
 
       const command = parseCliArgs(['sync']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
 
     it('WHEN --package uses the = form THEN its value is read', () => {
@@ -27,7 +27,7 @@ describe('FEATURE: CLI arguments', () => {
 
       const command = parseCliArgs(['sync', '--package=apps/e']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
   });
 
@@ -37,15 +37,15 @@ describe('FEATURE: CLI arguments', () => {
 
       const command = parseCliArgs(['init', '--package', 'apps/e', '--generated-dir', 'tools/e2e-atoms']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
 
     it('WHEN no option is passed THEN neither is set', () => {
-      const expected: CliCommand = { command: 'init' };
+      const expected: CliCommand = { command: 'init', generatedDir: undefined, package: undefined };
 
       const command = parseCliArgs(['init']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
   });
 
@@ -55,7 +55,7 @@ describe('FEATURE: CLI arguments', () => {
 
       const command = parseCliArgs(['doctor', '--package', 'apps/e']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
 
     it('WHEN the sync-only --check is passed THEN it is a usage error with exit code 2', () => {
@@ -71,7 +71,7 @@ describe('FEATURE: CLI arguments', () => {
 
       const command = parseCliArgs(['merge-reports', '--package', 'apps/e']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
   });
 
@@ -81,23 +81,23 @@ describe('FEATURE: CLI arguments', () => {
 
       const command = parseCliArgs(['affected', '--package', 'apps/e', '--', '--concurrency=2']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
 
     it('WHEN no option is passed THEN nothing is forwarded and no package is set', () => {
-      const expected: CliCommand = { command: 'affected', forwarded: [] };
+      const expected: CliCommand = { command: 'affected', forwarded: [], package: undefined };
 
       const command = parseCliArgs(['affected']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
 
     it('WHEN args after -- look like atomizer options THEN they are forwarded untouched', () => {
-      const expected: CliCommand = { command: 'affected', forwarded: ['--package', 'x', '--', '--help'] };
+      const expected: CliCommand = { command: 'affected', forwarded: ['--package', 'x', '--', '--help'], package: undefined };
 
       const command = parseCliArgs(['affected', '--', '--package', 'x', '--', '--help']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
 
     it('WHEN a positional argument comes before -- THEN it is a usage error with exit code 2', () => {
@@ -115,7 +115,7 @@ describe('FEATURE: CLI arguments', () => {
 
       const command = parseCliArgs(['--version']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
 
     it('WHEN --help is passed THEN the usage is returned with exit code 0', () => {
@@ -123,7 +123,7 @@ describe('FEATURE: CLI arguments', () => {
 
       const command = parseCliArgs(['--help']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
 
     it('WHEN --help follows a command THEN the usage is returned with exit code 0', () => {
@@ -131,7 +131,7 @@ describe('FEATURE: CLI arguments', () => {
 
       const command = parseCliArgs(['sync', '--help']);
 
-      expect(command).toEqual(expected);
+      expect(command).toStrictEqual(expected);
     });
   });
 
@@ -139,13 +139,17 @@ describe('FEATURE: CLI arguments', () => {
     it('WHEN the command is unknown THEN a usage error with exit code 2 names it', () => {
       const command = parseCliArgs(['nope']);
 
-      expect(command).toEqual({ command: 'usage', exitCode: 2, message: `turbo-atomizer: unknown command "nope"\n\n${CLI_USAGE}` });
+      expect(command).toStrictEqual({
+        command: 'usage',
+        exitCode: 2,
+        message: `turbo-atomizer: unknown command "nope"\n\n${CLI_USAGE}`
+      });
     });
 
     it('WHEN no command is given THEN it is a usage error with exit code 2', () => {
       const command = parseCliArgs([]);
 
-      expect(command).toEqual({ command: 'usage', exitCode: 2, message: `turbo-atomizer: missing command\n\n${CLI_USAGE}` });
+      expect(command).toStrictEqual({ command: 'usage', exitCode: 2, message: `turbo-atomizer: missing command\n\n${CLI_USAGE}` });
     });
 
     it('WHEN an unknown option is passed THEN a usage error with exit code 2 names it', () => {

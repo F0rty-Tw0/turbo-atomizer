@@ -23,7 +23,7 @@ describe('FEATURE: workspace globs store', (): void => {
     it('WHEN the globs are read THEN the packages entries are returned', async (): Promise<void> => {
       const globs = await readWorkspaceGlobs(fixtureDirectory('init-pnpm'), 'pnpm');
 
-      expect(globs).toEqual(['apps/*']);
+      expect(globs).toStrictEqual(['apps/*']);
     });
 
     it('WHEN an uncovered dir is ensured THEN a change is reported', async (): Promise<void> => {
@@ -37,7 +37,7 @@ describe('FEATURE: workspace globs store', (): void => {
 
       const globs = await readWorkspaceGlobs(copy.directory, 'pnpm');
 
-      expect(globs).toEqual(['apps/*', 'tools/web-e2e-atoms']);
+      expect(globs).toStrictEqual(['apps/*', 'tools/web-e2e-atoms']);
     });
 
     it('WHEN an uncovered dir is ensured THEN both comments are kept', async (): Promise<void> => {
@@ -121,7 +121,7 @@ describe('FEATURE: workspace globs store', (): void => {
     it('WHEN the globs are read THEN an empty list is returned', async (): Promise<void> => {
       const globs = await readWorkspaceGlobs(copy.directory, 'pnpm');
 
-      expect(globs).toEqual([]);
+      expect(globs).toStrictEqual([]);
     });
 
     it('WHEN a dir is ensured THEN a packages list is added beside the catalog', async (): Promise<void> => {
@@ -157,7 +157,7 @@ describe('FEATURE: workspace globs store', (): void => {
     it('WHEN the globs are read THEN package.json workspaces are returned', async (): Promise<void> => {
       const globs = await readWorkspaceGlobs(fixtureDirectory('init-npm'), 'npm');
 
-      expect(globs).toEqual(['apps/*']);
+      expect(globs).toStrictEqual(['apps/*']);
     });
 
     it('WHEN an uncovered dir is ensured THEN it is appended to package.json workspaces', async (): Promise<void> => {
@@ -165,7 +165,7 @@ describe('FEATURE: workspace globs store', (): void => {
 
       const globs = await readWorkspaceGlobs(copy.directory, 'npm');
 
-      expect(globs).toEqual(['apps/*', 'tools/web-e2e-atoms']);
+      expect(globs).toStrictEqual(['apps/*', 'tools/web-e2e-atoms']);
     });
 
     it('WHEN the same dir is ensured twice THEN the second call reports no change', async (): Promise<void> => {
@@ -205,7 +205,7 @@ describe('FEATURE: workspace globs store', (): void => {
 
       const workspaces = await readPackageJsonWorkspaces(copy.directory);
 
-      expect(workspaces).toEqual(['apps/*', 'tools/web-e2e-atoms']);
+      expect(workspaces).toStrictEqual(['apps/*', 'tools/web-e2e-atoms']);
     });
   });
 

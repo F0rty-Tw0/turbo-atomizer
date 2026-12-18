@@ -9,13 +9,13 @@ describe('FEATURE: workspace glob split', (): void => {
     it('WHEN include globs are taken THEN the positive globs are returned normalized', (): void => {
       const include = toIncludeGlobs(globs);
 
-      expect(include).toEqual(['apps/*', 'tools/*']);
+      expect(include).toStrictEqual(['apps/*', 'tools/*']);
     });
 
     it('WHEN exclude globs are taken THEN the negated globs are returned without the ! and normalized', (): void => {
       const exclude = toExcludeGlobs(globs);
 
-      expect(exclude).toEqual(['apps/legacy']);
+      expect(exclude).toStrictEqual(['apps/legacy']);
     });
   });
 });

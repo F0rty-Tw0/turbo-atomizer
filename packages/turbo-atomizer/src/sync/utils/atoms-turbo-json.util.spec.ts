@@ -58,7 +58,7 @@ describe('FEATURE: atoms turbo.json', () => {
     it('WHEN rendered THEN the aggregate task is the only task and has no dependsOn', () => {
       const text = renderAtomsTurboJson([], 'smoke');
 
-      expect(parsedTasks(text)).toEqual({ 'smoke--all': {} });
+      expect(parsedTasks(text)).toStrictEqual({ 'smoke--all': {} });
     });
   });
 
@@ -78,7 +78,7 @@ describe('FEATURE: atoms turbo.json', () => {
 
       const text = renderAtomsTurboJson(tasks, 'e2e-ci');
 
-      expect(Object.keys(parsedTasks(text))).toEqual(names);
+      expect(Object.keys(parsedTasks(text))).toStrictEqual(names);
     });
 
     it('WHEN rendered THEN the aggregate depends on the file tasks only, in code-unit order', () => {
@@ -101,7 +101,7 @@ describe('FEATURE: atoms turbo.json', () => {
 
       const fileTask = parsedTasks(text)['e2e-ci--tests/checkout.live.spec.ts'];
 
-      expect(Object.keys(fileTask ?? {})).toEqual(keys);
+      expect(Object.keys(fileTask ?? {})).toStrictEqual(keys);
     });
   });
 });

@@ -29,7 +29,7 @@ describe('FEATURE: Playwright list process', (): void => {
         const specB = { absPath: join(packageDir, 'tests/b.spec.ts'), projects: ['main'] };
         const specC = { absPath: join(packageDir, 'tests/nested/c.spec.ts'), projects: ['main'] };
 
-        expect(listing.files).toEqual([setupFile, specA, specB, specC]);
+        expect(listing.files).toStrictEqual([setupFile, specA, specB, specC]);
       });
 
       it('THEN rootDir is the tests directory', (): void => {
@@ -37,7 +37,7 @@ describe('FEATURE: Playwright list process', (): void => {
       });
 
       it('THEN the metadata names the setup project', (): void => {
-        expect(listing.metadata?.setupProjects).toEqual(['setup']);
+        expect(listing.metadata?.setupProjects).toStrictEqual(['setup']);
       });
     });
 
@@ -59,7 +59,7 @@ describe('FEATURE: Playwright list process', (): void => {
       });
 
       it('THEN no file is listed', (): void => {
-        expect(listing.files).toEqual([]);
+        expect(listing.files).toStrictEqual([]);
       });
 
       it('THEN metadata and rootDir are present', (): void => {
@@ -71,7 +71,7 @@ describe('FEATURE: Playwright list process', (): void => {
         const entries = await readdir(tempDir);
         const leftovers = entries.filter((entry): boolean => entry.startsWith('turbo-atomizer-'));
 
-        expect(leftovers).toEqual([]);
+        expect(leftovers).toStrictEqual([]);
       });
     });
 
@@ -131,7 +131,7 @@ describe('FEATURE: Playwright list process', (): void => {
 
         const listing = await listSpecs(copyPackageDir, 'playwright.config.ts', { metadataOnly: true });
 
-        expect(listing.metadata?.setupProjects).toEqual(['setup']);
+        expect(listing.metadata?.setupProjects).toStrictEqual(['setup']);
       },
       LIST_TIMEOUT_MS
     );
@@ -156,7 +156,7 @@ describe('FEATURE: Playwright list process', (): void => {
 
         const listing = await listSpecs(copyPackageDir, 'playwright.config.ts');
 
-        expect(listing.files).toEqual([]);
+        expect(listing.files).toStrictEqual([]);
         expect(listing.metadata?.version).toBe(1);
       },
       LIST_TIMEOUT_MS

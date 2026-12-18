@@ -24,7 +24,7 @@ describe('FEATURE: Playwright list mapper', (): void => {
 
       const listing = toSpecListing(report);
 
-      expect(listing.files).toEqual([expectedFile]);
+      expect(listing.files).toStrictEqual([expectedFile]);
     });
   });
 
@@ -37,7 +37,7 @@ describe('FEATURE: Playwright list mapper', (): void => {
 
       const listing = toSpecListing(report);
 
-      expect(listing).toEqual(expected);
+      expect(listing).toStrictEqual(expected);
     });
   });
 

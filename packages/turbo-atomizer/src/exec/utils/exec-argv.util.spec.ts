@@ -51,7 +51,7 @@ describe('FEATURE: exec argv', () => {
     it('WHEN parsed THEN the task path and list line are the first two args', () => {
       const execArgs = parseExecArgv(argv, NO_ENV_ARGS);
 
-      expect([execArgs.taskPath, execArgs.listLine]).toEqual(TASK_ARGV);
+      expect([execArgs.taskPath, execArgs.listLine]).toStrictEqual(TASK_ARGV);
     });
 
     it('WHEN parsed THEN the blob reporter is needed', () => {
@@ -63,7 +63,7 @@ describe('FEATURE: exec argv', () => {
     it('WHEN parsed THEN the Playwright args omit the exec flag', () => {
       const execArgs = parseExecArgv(argv, NO_ENV_ARGS);
 
-      expect(execArgs.playwrightArgs).toEqual(['--config=pw.ts', '--grep', 'x']);
+      expect(execArgs.playwrightArgs).toStrictEqual(['--config=pw.ts', '--grep', 'x']);
     });
 
     it('WHEN parsed THEN a filter is detected', () => {
@@ -124,7 +124,7 @@ describe('FEATURE: exec argv', () => {
     it.each(NON_FILTER_CASES)('WHEN $args is forwarded THEN the Playwright args keep every token', ({ args }) => {
       const execArgs = parseExecArgv([...TASK_ARGV, ...args], NO_ENV_ARGS);
 
-      expect(execArgs.playwrightArgs).toEqual(args);
+      expect(execArgs.playwrightArgs).toStrictEqual(args);
     });
   });
 
@@ -140,7 +140,7 @@ describe('FEATURE: exec argv', () => {
     it.each([['--add-reporter=dot'], ['--add-reporter', 'dot']])('WHEN %s is forwarded THEN its value is extracted', (...args) => {
       const execArgs = parseExecArgv([...TASK_ARGV, ...args], NO_ENV_ARGS);
 
-      expect(execArgs.forwardedReporters).toEqual(['dot']);
+      expect(execArgs.forwardedReporters).toStrictEqual(['dot']);
     });
 
     it.each([['--add-reporter=dot'], ['--add-reporter', 'dot']])(
@@ -148,32 +148,32 @@ describe('FEATURE: exec argv', () => {
       (...args) => {
         const execArgs = parseExecArgv([...TASK_ARGV, ...args, '--headed'], NO_ENV_ARGS);
 
-        expect(execArgs.playwrightArgs).toEqual(['--headed']);
+        expect(execArgs.playwrightArgs).toStrictEqual(['--headed']);
       }
     );
 
     it('WHEN both forms are forwarded THEN every value is extracted in order', () => {
       const execArgs = parseExecArgv([...TASK_ARGV, '--add-reporter', 'dot', '--headed', '--add-reporter=line'], NO_ENV_ARGS);
 
-      expect(execArgs.forwardedReporters).toEqual(['dot', 'line']);
+      expect(execArgs.forwardedReporters).toStrictEqual(['dot', 'line']);
     });
 
     it('WHEN it is the value of --grep THEN it stays a Playwright arg', () => {
       const execArgs = parseExecArgv([...TASK_ARGV, '--grep', '--add-reporter'], NO_ENV_ARGS);
 
-      expect(execArgs.playwrightArgs).toEqual(['--grep', '--add-reporter']);
+      expect(execArgs.playwrightArgs).toStrictEqual(['--grep', '--add-reporter']);
     });
 
     it('WHEN it has no value THEN it stays a Playwright arg', () => {
       const execArgs = parseExecArgv([...TASK_ARGV, '--add-reporter'], NO_ENV_ARGS);
 
-      expect(execArgs.playwrightArgs).toEqual(['--add-reporter']);
+      expect(execArgs.playwrightArgs).toStrictEqual(['--add-reporter']);
     });
 
     it('WHEN it follows -- THEN it stays a Playwright arg', () => {
       const execArgs = parseExecArgv([...TASK_ARGV, '--', '--add-reporter', 'dot'], NO_ENV_ARGS);
 
-      expect(execArgs.forwardedReporters).toEqual([]);
+      expect(execArgs.forwardedReporters).toStrictEqual([]);
     });
   });
 
@@ -181,13 +181,13 @@ describe('FEATURE: exec argv', () => {
     it('WHEN parsed THEN they follow the fixed args and precede the forwarded args', () => {
       const execArgs = parseExecArgv([...FIXED_ARGV, '--headed'], ['--workers', '2']);
 
-      expect(execArgs.playwrightArgs).toEqual(['--config=pw.ts', '--fail-on-flaky-tests', '--workers', '2', '--headed']);
+      expect(execArgs.playwrightArgs).toStrictEqual(['--config=pw.ts', '--fail-on-flaky-tests', '--workers', '2', '--headed']);
     });
 
     it('WHEN nothing is forwarded THEN they follow the fixed args', () => {
       const execArgs = parseExecArgv(FIXED_ARGV, ['--headed']);
 
-      expect(execArgs.playwrightArgs).toEqual(['--config=pw.ts', '--fail-on-flaky-tests', '--headed']);
+      expect(execArgs.playwrightArgs).toStrictEqual(['--config=pw.ts', '--fail-on-flaky-tests', '--headed']);
     });
 
     it('WHEN they hold --grep=@smoke THEN a filter is detected', () => {
@@ -199,13 +199,13 @@ describe('FEATURE: exec argv', () => {
     it('WHEN they and the forwarded args add reporters THEN the env reporters come first', () => {
       const execArgs = parseExecArgv([...FIXED_ARGV, '--add-reporter=line'], ['--add-reporter', 'dot']);
 
-      expect(execArgs.forwardedReporters).toEqual(['dot', 'line']);
+      expect(execArgs.forwardedReporters).toStrictEqual(['dot', 'line']);
     });
 
     it('WHEN they add a reporter THEN it is removed from the Playwright args', () => {
       const execArgs = parseExecArgv(FIXED_ARGV, ['--add-reporter', 'dot', '--headed']);
 
-      expect(execArgs.playwrightArgs).toEqual(['--config=pw.ts', '--fail-on-flaky-tests', '--headed']);
+      expect(execArgs.playwrightArgs).toStrictEqual(['--config=pw.ts', '--fail-on-flaky-tests', '--headed']);
     });
 
     it('WHEN they set a config THEN it overrides the fixed config', () => {

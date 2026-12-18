@@ -104,7 +104,7 @@ describe('FEATURE: server lease', (): void => {
       const held = await lease(copy.directory);
 
       held.release();
-      expect(held.env).toEqual({});
+      expect(held.env).toStrictEqual({});
       expect(existsSync(join(copy.directory, '.atomizer/server.log'))).toBe(true);
     }, CASE_TIMEOUT_MS);
 
@@ -149,7 +149,7 @@ describe('FEATURE: server lease', (): void => {
       const hasExited = await supervisorExited();
 
       expect(hasExited).toBe(true);
-      await expect(startedPids(copy.directory)).resolves.toEqual([]);
+      await expect(startedPids(copy.directory)).resolves.toStrictEqual([]);
       expect(isAlive(existing.pid)).toBe(true);
     }, CASE_TIMEOUT_MS);
   });
@@ -175,7 +175,7 @@ describe('FEATURE: server lease', (): void => {
       const request = lease(copy.directory);
 
       await expect(request).rejects.toThrow('neither url nor port');
-      await expect(startedPids(copy.directory)).resolves.toEqual([]);
+      await expect(startedPids(copy.directory)).resolves.toStrictEqual([]);
     }, CASE_TIMEOUT_MS);
   });
 
@@ -188,7 +188,7 @@ describe('FEATURE: server lease', (): void => {
       const held = await lease(copy.directory);
 
       held.release();
-      expect(held.env).toEqual({});
+      expect(held.env).toStrictEqual({});
     }, CASE_TIMEOUT_MS);
   });
 
@@ -209,7 +209,7 @@ describe('FEATURE: server lease', (): void => {
       const held = await lease(copy.directory);
 
       held.release();
-      expect(held.env).toEqual({});
+      expect(held.env).toStrictEqual({});
     }, CASE_TIMEOUT_MS);
   });
 
@@ -220,7 +220,7 @@ describe('FEATURE: server lease', (): void => {
       const held = await lease(copy.directory);
 
       held.release();
-      expect(held.env).toEqual({});
+      expect(held.env).toStrictEqual({});
     }, CASE_TIMEOUT_MS);
   });
 
@@ -278,7 +278,7 @@ describe('FEATURE: server lease', (): void => {
 
       await expect(lease(copy.directory)).rejects.toThrow('is owned by uid 0');
 
-      expect(connectedAt).toEqual([]);
+      expect(connectedAt).toStrictEqual([]);
     }, CASE_TIMEOUT_MS);
   });
 
@@ -317,7 +317,7 @@ describe('FEATURE: server lease', (): void => {
       const held = await lease(copy.directory);
 
       held.release();
-      expect(held.env).toEqual({ PORT: '1' });
+      expect(held.env).toStrictEqual({ PORT: '1' });
     }, CASE_TIMEOUT_MS);
   });
 
@@ -378,11 +378,12 @@ describe('FEATURE: server lease', (): void => {
 
       held.release();
       expect(waiting).toBe('pending');
-      expect(held.env).toEqual({ PORT: '1' });
+      expect(held.env).toStrictEqual({ PORT: '1' });
     }, CASE_TIMEOUT_MS);
 
     it('WHEN starting arrives at 25 s and nothing after THEN the lease rejects 30 s after the starting', async (): Promise<void> => {
       const request = lease(copy.directory);
+      // eslint-disable-next-line vitest/valid-expect -- attached before the timers advance so the rejection is handled; awaited below
       const rejection = expect(request).rejects.toThrow('the supervisor sent nothing for 30 s');
 
       await until((): boolean => served.length > 0);

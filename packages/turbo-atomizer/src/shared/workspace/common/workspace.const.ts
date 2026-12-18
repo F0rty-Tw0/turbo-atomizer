@@ -1,9 +1,9 @@
-export const TURBO_MIN_VERSION = '2.11.7';
+export const TURBO_MIN_VERSION = '2.11.17';
 
-/** First turbo version outside the tested range `>=2.11.7 <2.12.0`. */
+/** First turbo version outside the tested range `>=2.11.17 <2.12.0`. */
 export const TURBO_UNTESTED_VERSION = '2.12.0';
 
-export const PLAYWRIGHT_MIN_VERSION = '1.56.0';
+export const PLAYWRIGHT_MIN_VERSION = '1.66.1';
 
 export const PNPM_LOCKFILE = 'pnpm-lock.yaml';
 

@@ -14,6 +14,7 @@ import { WEB_SERVER_FACT_STUB } from '../test/stubs/web-server.stub.ts';
 import { isAlive, waitUntil } from '../test/utils/static-server.spec.util.ts';
 
 const REAP_MS = 2000;
+const IDLE_SERVER = `node -e "setInterval(() => {}, 1000); console.log('up')"`;
 const IGNORE_SIGTERM = `node -e "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000); console.log('up')"`;
 const REPORT_SIGINT = `node -e "process.on('SIGINT', () => { console.log('got SIGINT'); process.exit(0); }); setInterval(() => {}, 1000); console.log('up')"`;
 
@@ -34,6 +35,9 @@ const stdoutOf = async (child: ServerChild): Promise<string> => {
     child.once('close', (): void => resolve(chunks.join('')));
   });
 };
+
+/** Timers that keep this process alive; an unref'd one does not count. */
+const liveTimerCount = (): number => process.getActiveResourcesInfo().filter((type): boolean => type === 'Timeout').length;
 
 const running = (child: ServerChild, fact: WebServerFact): RunningServer => {
   const server: RunningServer = { child, fact };
@@ -79,6 +83,20 @@ describe('FEATURE: server process', (): void => {
       const isGone = await waitUntil((): boolean => !isAlive(grandchildPid), REAP_MS);
 
       expect(isGone).toBe(true);
+    });
+  });
+
+  describe('GIVEN a server that exits on SIGTERM', (): void => {
+    it('WHEN it is stopped THEN no graceful timeout keeps the supervisor process alive', async (): Promise<void> => {
+      const child = spawnServer(IDLE_SERVER, directory, { PATH: process.env['PATH'] ?? '' });
+
+      await firstLine(child);
+
+      // Vitest's own short reporting timers must end first, or one still pending after the stop would fail the check
+      await waitUntil((): boolean => liveTimerCount() === 0, REAP_MS);
+      await stopServer(running(child, WEB_SERVER_FACT_STUB));
+
+      expect(liveTimerCount()).toBe(0);
     });
   });
 

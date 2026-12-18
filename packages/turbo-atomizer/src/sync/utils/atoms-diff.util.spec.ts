@@ -34,7 +34,7 @@ describe('FEATURE: atoms diff', () => {
 
       const diff = diffAtoms(before, after, 'e2e-ci');
 
-      expect(diff.added).toEqual(['e2e-ci--tests/cart.spec.ts']);
+      expect(diff.added).toStrictEqual(['e2e-ci--tests/cart.spec.ts']);
     });
 
     it('WHEN a task is removed THEN it is reported as removed', () => {
@@ -42,7 +42,7 @@ describe('FEATURE: atoms diff', () => {
 
       const diff = diffAtoms(before, after, 'e2e-ci');
 
-      expect(diff.removed).toEqual(['e2e-ci--tests/login.spec.ts']);
+      expect(diff.removed).toStrictEqual(['e2e-ci--tests/login.spec.ts']);
     });
 
     it('WHEN a task body changes THEN it is reported as changed', () => {
@@ -55,13 +55,13 @@ describe('FEATURE: atoms diff', () => {
 
       const diff = diffAtoms(before, after, 'e2e-ci');
 
-      expect(diff.changed).toEqual(['e2e-ci--tests/login.spec.ts']);
+      expect(diff.changed).toStrictEqual(['e2e-ci--tests/login.spec.ts']);
     });
 
     it('WHEN the same file is generated again THEN nothing is reported', () => {
       const diff = diffAtoms(before, before, 'e2e-ci');
 
-      expect(diff).toEqual(noChange);
+      expect(diff).toStrictEqual(noChange);
     });
 
     it('WHEN only the carrier and the aggregate change THEN nothing is reported', () => {
@@ -74,7 +74,7 @@ describe('FEATURE: atoms diff', () => {
 
       const diff = diffAtoms(before, after, 'e2e-ci');
 
-      expect(diff).toEqual(noChange);
+      expect(diff).toStrictEqual(noChange);
     });
 
     it('WHEN a task of another group is added THEN nothing is reported', () => {
@@ -88,7 +88,7 @@ describe('FEATURE: atoms diff', () => {
 
       const diff = diffAtoms(before, after, 'e2e-ci');
 
-      expect(diff).toEqual(noChange);
+      expect(diff).toStrictEqual(noChange);
     });
   });
 
@@ -103,19 +103,19 @@ describe('FEATURE: atoms diff', () => {
     it('WHEN before is missing THEN every file task is reported as added', () => {
       const diff = diffAtoms(undefined, after, 'e2e-ci');
 
-      expect(diff).toEqual(allAdded);
+      expect(diff).toStrictEqual(allAdded);
     });
 
     it('WHEN before is empty THEN every file task is reported as added', () => {
       const diff = diffAtoms('', after, 'e2e-ci');
 
-      expect(diff).toEqual(allAdded);
+      expect(diff).toStrictEqual(allAdded);
     });
 
     it('WHEN before is not a generated file THEN every file task is reported as added', () => {
       const diff = diffAtoms('{ "tasks": [', after, 'e2e-ci');
 
-      expect(diff).toEqual(allAdded);
+      expect(diff).toStrictEqual(allAdded);
     });
   });
 });

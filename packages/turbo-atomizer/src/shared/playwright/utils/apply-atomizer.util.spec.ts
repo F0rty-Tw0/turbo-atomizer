@@ -29,7 +29,7 @@ describe('FEATURE: apply atomizer', (): void => {
 
       const applied = applyAtomizer(config, env, false, processEnv);
 
-      expect(applied.webServer).toEqual({ ...PLAYWRIGHT_WEB_SERVER_STUB, reuseExistingServer: true });
+      expect(applied.webServer).toStrictEqual({ ...PLAYWRIGHT_WEB_SERVER_STUB, reuseExistingServer: true });
     });
 
     it('WHEN an array of servers is configured THEN every server reuses the existing server', (): void => {
@@ -39,7 +39,7 @@ describe('FEATURE: apply atomizer', (): void => {
 
       const applied = applyAtomizer({ webServer }, env, false, processEnv);
 
-      expect(applied.webServer).toEqual([reusedWeb, reusedApi]);
+      expect(applied.webServer).toStrictEqual([reusedWeb, reusedApi]);
     });
 
     it('WHEN servers are configured THEN the input config is not mutated', (): void => {

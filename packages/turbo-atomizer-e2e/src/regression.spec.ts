@@ -71,7 +71,7 @@ describe('FEATURE: regression', (): void => {
         const starts = await startCount(workspace.root, 'starts');
 
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
-        expect(missedFileTaskIds(run.tasks)).toEqual(ALL_FILE_TASKS);
+        expect(missedFileTaskIds(run.tasks)).toStrictEqual(ALL_FILE_TASKS);
         expect(run.tasks).toHaveLength(EVERY_TASK_COUNT);
         expect(starts).toBe(1);
       });
@@ -79,7 +79,7 @@ describe('FEATURE: regression', (): void => {
       it('WHEN the task inputs are listed THEN no file task or carrier input lies in an ignored folder', async (): Promise<void> => {
         const tasks = await dryRunTasks(workspace.root, 'e2e-ci');
 
-        expect(leakedInputs(tasks)).toEqual([]);
+        expect(leakedInputs(tasks)).toStrictEqual([]);
       });
 
       it('WHEN e2e-ci runs again unchanged THEN every task replays from cache and no server starts', async (): Promise<void> => {
@@ -88,7 +88,7 @@ describe('FEATURE: regression', (): void => {
 
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
         expect(run.tasks).toHaveLength(EVERY_TASK_COUNT);
-        expect(missedTaskIds(run.tasks)).toEqual([]);
+        expect(missedTaskIds(run.tasks)).toStrictEqual([]);
         expect(starts).toBe(1);
       });
 
@@ -100,7 +100,7 @@ describe('FEATURE: regression', (): void => {
         const run = await summarizedRun(workspace.root, 'turbo run e2e-ci');
 
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
-        expect(missedFileTaskIds(run.tasks)).toEqual([fileTaskId('tests/login.spec.ts')]);
+        expect(missedFileTaskIds(run.tasks)).toStrictEqual([fileTaskId('tests/login.spec.ts')]);
       });
 
       it("WHEN a file in one spec's snapshot folder changes THEN only that file task runs", async (): Promise<void> => {
@@ -109,7 +109,7 @@ describe('FEATURE: regression', (): void => {
         const run = await summarizedRun(workspace.root, 'turbo run e2e-ci');
 
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
-        expect(missedFileTaskIds(run.tasks)).toEqual([fileTaskId('tests/checkout.spec.ts')]);
+        expect(missedFileTaskIds(run.tasks)).toStrictEqual([fileTaskId('tests/checkout.spec.ts')]);
       });
 
       it('WHEN a spec is added THEN sync --check names it, and sync adds it without changing any other task hash', async (): Promise<void> => {
@@ -126,7 +126,7 @@ describe('FEATURE: regression', (): void => {
         expect(check.stdout).toContain('added: e2e-ci--tests/orders.spec.ts');
         expect(sync, outputOf(sync)).toMatchObject({ exitCode: 0 });
         expect(after).toHaveProperty([fileTaskId('tests/orders.spec.ts')]);
-        expect(changedAtomTaskIds(before, after)).toEqual([]);
+        expect(changedAtomTaskIds(before, after)).toStrictEqual([]);
       });
 
       it('WHEN a spec is removed and synced THEN its task is gone and no other task hash changes', async (): Promise<void> => {
@@ -139,7 +139,7 @@ describe('FEATURE: regression', (): void => {
 
         expect(sync, outputOf(sync)).toMatchObject({ exitCode: 0 });
         expect(after).not.toHaveProperty([fileTaskId('tests/orders.spec.ts')]);
-        expect(changedAtomTaskIds(before, after)).toEqual([]);
+        expect(changedAtomTaskIds(before, after)).toStrictEqual([]);
       });
 
       it('WHEN the app source is edited THEN every file task runs', async (): Promise<void> => {
@@ -150,7 +150,7 @@ describe('FEATURE: regression', (): void => {
         const run = await summarizedRun(workspace.root, 'turbo run e2e-ci');
 
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
-        expect(missedFileTaskIds(run.tasks)).toEqual(ALL_FILE_TASKS);
+        expect(missedFileTaskIds(run.tasks)).toStrictEqual(ALL_FILE_TASKS);
       });
 
       it('WHEN the app changes, one spec breaks and the run continues THEN the other file tasks pass and only it fails', async (): Promise<void> => {
@@ -163,8 +163,8 @@ describe('FEATURE: regression', (): void => {
         const run = await summarizedRun(workspace.root, 'turbo run e2e-ci --continue=dependencies-successful');
 
         expect(run.result.exitCode).not.toBe(0);
-        expect(missedFileTaskIds(run.tasks)).toEqual(ALL_FILE_TASKS);
-        expect(failedFileTaskIds(run.tasks)).toEqual([fileTaskId('tests/search.spec.ts')]);
+        expect(missedFileTaskIds(run.tasks)).toStrictEqual(ALL_FILE_TASKS);
+        expect(failedFileTaskIds(run.tasks)).toStrictEqual([fileTaskId('tests/search.spec.ts')]);
       });
 
       it('WHEN the broken spec is fixed and the run repeats THEN only that file task runs', async (): Promise<void> => {
@@ -173,7 +173,7 @@ describe('FEATURE: regression', (): void => {
         const run = await summarizedRun(workspace.root, 'turbo run e2e-ci --continue=dependencies-successful');
 
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
-        expect(missedFileTaskIds(run.tasks)).toEqual([fileTaskId('tests/search.spec.ts')]);
+        expect(missedFileTaskIds(run.tasks)).toStrictEqual([fileTaskId('tests/search.spec.ts')]);
       });
 
       it('WHEN a file task has a stale list line THEN that task fails and nothing is cached for it', async (): Promise<void> => {
@@ -187,7 +187,7 @@ describe('FEATURE: regression', (): void => {
 
         expect(run.result.exitCode).not.toBe(0);
         expect(run.result.stdout).toContain('no tests selected for tests/login.spec.ts');
-        expect(failedFileTaskIds(run.tasks)).toEqual([fileTaskId('tests/login.spec.ts')]);
+        expect(failedFileTaskIds(run.tasks)).toStrictEqual([fileTaskId('tests/login.spec.ts')]);
         expect(cacheStatusOf(tasks, fileTaskId('tests/login.spec.ts'))).toBe('MISS');
         expect(restore, outputOf(restore)).toMatchObject({ exitCode: 0 });
       });
@@ -196,7 +196,7 @@ describe('FEATURE: regression', (): void => {
         const run = await summarizedRun(workspace.root, 'turbo run e2e-ci', { [TURBO_ATOMIZER_ARGS_ENV]: '--grep @smoke' });
 
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
-        expect(missedFileTaskIds(run.tasks)).toEqual(ALL_FILE_TASKS);
+        expect(missedFileTaskIds(run.tasks)).toStrictEqual(ALL_FILE_TASKS);
         expect(run.result.stdout).toContain('sign in is offered @smoke');
         expect(run.result.stdout).not.toContain('cart is linked');
       });
@@ -219,8 +219,8 @@ describe('FEATURE: regression', (): void => {
         const run = await summarizedRun(workspace.root, 'turbo-atomizer affected --', { [TURBO_SCM_BASE_ENV]: base.stdout.trim() });
 
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
-        expect(fileTaskIds(run.tasks)).toEqual([fileTaskId('tests/login.spec.ts')]);
-        expect(missedFileTaskIds(run.tasks)).toEqual([fileTaskId('tests/login.spec.ts')]);
+        expect(fileTaskIds(run.tasks)).toStrictEqual([fileTaskId('tests/login.spec.ts')]);
+        expect(missedFileTaskIds(run.tasks)).toStrictEqual([fileTaskId('tests/login.spec.ts')]);
       });
 
       it('WHEN nothing changed after the committed base THEN turbo-atomizer affected exits 0 without a turbo run', async (): Promise<void> => {
@@ -230,7 +230,7 @@ describe('FEATURE: regression', (): void => {
 
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
         expect(run.result.stdout).toContain('no affected file tasks in web-e2e');
-        expect(run.tasks).toEqual([]);
+        expect(run.tasks).toStrictEqual([]);
       });
 
       it('WHEN every spec is removed and synced THEN e2e-ci--all has no file task left and e2e-ci is a passing no-op', async (): Promise<void> => {
@@ -245,7 +245,7 @@ describe('FEATURE: regression', (): void => {
 
         expect(sync, outputOf(sync)).toMatchObject({ exitCode: 0 });
         expect(cacheStatusOf(planned, ALL_TASK_ID)).toBeDefined();
-        expect(fileTaskIds(planned)).toEqual([]);
+        expect(fileTaskIds(planned)).toStrictEqual([]);
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
         expect(outputOf(run.result)).toContain('No tasks were executed');
       });
@@ -268,7 +268,7 @@ describe('FEATURE: regression', (): void => {
 
       expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
       expect(missedFileTaskIds(run.tasks)).toHaveLength(10);
-      expect(failedFileTaskIds(run.tasks)).toEqual([]);
+      expect(failedFileTaskIds(run.tasks)).toStrictEqual([]);
       expect(mainStarts).toBe(1);
       expect(sideStarts).toBe(1);
     });

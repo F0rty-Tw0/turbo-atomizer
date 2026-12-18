@@ -19,7 +19,7 @@ describe('FEATURE: turbo query paths', (): void => {
 
       const files = toWorkspaceFiles(paths, WINDOWS_SEPARATOR);
 
-      expect(files).toEqual(['apps/web-e2e/support/home.ts', 'shared/x.ts']);
+      expect(files).toStrictEqual(['apps/web-e2e/support/home.ts', 'shared/x.ts']);
     });
   });
 
@@ -29,13 +29,13 @@ describe('FEATURE: turbo query paths', (): void => {
 
       const files = toWorkspaceFiles(paths, POSIX_SEPARATOR);
 
-      expect(files).toEqual(['apps/web-e2e/support/home.ts']);
+      expect(files).toStrictEqual(['apps/web-e2e/support/home.ts']);
     });
 
     it('WHEN a file name holds a backslash THEN it is kept, as it is a legal file name char there', (): void => {
       const files = toWorkspaceFiles(['apps/web-e2e/support/odd\\name.ts'], POSIX_SEPARATOR);
 
-      expect(files).toEqual(['apps/web-e2e/support/odd\\name.ts']);
+      expect(files).toStrictEqual(['apps/web-e2e/support/odd\\name.ts']);
     });
   });
 });

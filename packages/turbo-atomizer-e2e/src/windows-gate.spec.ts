@@ -86,7 +86,7 @@ describe('FEATURE: Windows gate', (): void => {
 
         // a garbled spec path selects no tests, and the zero-test guard fails that file task
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
-        expect(missedFileTaskIds(run.tasks)).toEqual(ALL_FILE_TASKS);
+        expect(missedFileTaskIds(run.tasks)).toStrictEqual(ALL_FILE_TASKS);
         expect(pids).toHaveLength(1);
         expect(supervisorsOf(processes, workspace.root), serverLog).toHaveLength(1);
         expect(isAlive(serverPid), serverLog).toBe(true);
@@ -114,7 +114,7 @@ describe('FEATURE: Windows gate', (): void => {
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
         expect(run.result.stdout).toContain('sign in is offered');
         expect(run.result.stdout).not.toContain('cart is linked');
-        expect(pids).toEqual([serverPid]);
+        expect(pids).toStrictEqual([serverPid]);
       });
 
       it('WHEN taskkill /T ends the supervisor tree THEN no server pid is left', async (): Promise<void> => {
@@ -137,7 +137,7 @@ describe('FEATURE: Windows gate', (): void => {
 
         const after = await windowsProcesses();
 
-        expect(supervisorsOf(after, workspace.root)).toEqual([]);
+        expect(supervisorsOf(after, workspace.root)).toStrictEqual([]);
       });
 
       it('WHEN turbo is killed mid-run THEN no process of its Playwright run remains 10 s later', async (): Promise<void> => {
@@ -161,7 +161,7 @@ describe('FEATURE: Windows gate', (): void => {
 
         survivors.forEach((entry): void => killQuietly(entry.pid));
 
-        expect(survivors).toEqual([]);
+        expect(survivors).toStrictEqual([]);
       });
 
       it('WHEN every spec changed after the committed base THEN the argv turbo-atomizer affected builds fits the Windows limit', async (): Promise<void> => {
@@ -182,7 +182,7 @@ describe('FEATURE: Windows gate', (): void => {
         const affectedRunning = async (): Promise<number | undefined> => {
           const processes = await windowsProcesses();
 
-          return longestCommandLine(processes, AFFECTED_FILTER);
+          return longestCommandLine(processes, running.pid, AFFECTED_FILTER);
         };
 
         const longest = await pollUntil(affectedRunning, RUN_START_MS, 'the turbo run of turbo-atomizer affected');

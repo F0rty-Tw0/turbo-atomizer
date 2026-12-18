@@ -11,7 +11,7 @@ describe('FEATURE: turbo version path', (): void => {
 
       const version = await getTurboVersion(packageDir);
 
-      expect(version).toBe('2.11.14');
+      expect(version).toBe('2.11.17');
     });
   });
 });

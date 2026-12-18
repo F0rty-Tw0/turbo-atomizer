@@ -75,7 +75,7 @@ describe('FEATURE: merge-reports', (): void => {
 
         expect(first.result, outputOf(first.result)).toMatchObject({ exitCode: 0 });
         expect(replay.result, outputOf(replay.result)).toMatchObject({ exitCode: 0 });
-        expect(missedTaskIds(replay.tasks)).toEqual([]);
+        expect(missedTaskIds(replay.tasks)).toStrictEqual([]);
         expect(merge, outputOf(merge)).toMatchObject({ exitCode: 0 });
         expect(merge.stderr).not.toContain('left a blob report');
       });
@@ -85,7 +85,7 @@ describe('FEATURE: merge-reports', (): void => {
 
         const files = reportedFiles(report);
 
-        expect(files).toEqual(ALL_FILES);
+        expect(files).toStrictEqual(ALL_FILES);
       });
 
       it('WHEN the config dir is checked after the merge THEN the html report is there and the temporary merge config is gone', (): void => {
@@ -105,11 +105,11 @@ describe('FEATURE: merge-reports', (): void => {
         const files = reportedFiles(report);
 
         expect(replay.result, outputOf(replay.result)).toMatchObject({ exitCode: 0 });
-        expect(missedTaskIds(replay.tasks)).toEqual([]);
+        expect(missedTaskIds(replay.tasks)).toStrictEqual([]);
         expect(merge, outputOf(merge)).toMatchObject({ exitCode: 0 });
         expect(merge.stderr).toContain('1 of 6 file tasks left a blob report');
         expect(merge.stderr).toContain('--affected');
-        expect(files).toEqual(['auth.setup.ts', 'login.spec.ts']);
+        expect(files).toStrictEqual(['auth.setup.ts', 'login.spec.ts']);
       });
 
       it('WHEN one spec breaks and e2e-ci continues past it THEN merge-reports exits 1', async (): Promise<void> => {

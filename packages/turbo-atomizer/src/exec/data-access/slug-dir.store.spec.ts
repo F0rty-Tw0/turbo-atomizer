@@ -25,7 +25,7 @@ describe('FEATURE: slug dir store', (): void => {
 
       const entries = await readdir(paths.dir);
 
-      expect(entries).toEqual([]);
+      expect(entries).toStrictEqual([]);
     });
 
     it('WHEN the slug dir is reset THEN every path sits in .atomizer/<slug>/', async (): Promise<void> => {
@@ -43,7 +43,7 @@ describe('FEATURE: slug dir store', (): void => {
 
       const paths = await resetSlugDir(packageDir, 'slug');
 
-      expect(paths).toEqual(expected);
+      expect(paths).toStrictEqual(expected);
     });
   });
 

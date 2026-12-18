@@ -22,7 +22,7 @@ describe('FEATURE: Playwright test run', (): void => {
 
       const args = toPlaywrightTestArgs(execArgs, SLUG_PATHS_STUB, REPORTER_PATH);
 
-      expect(args).toEqual(['test', ...LIST_ARGS, `--add-reporter=blob,${REPORTER_PATH}`, '--config=playwright.config.ts']);
+      expect(args).toStrictEqual(['test', ...LIST_ARGS, `--add-reporter=blob,${REPORTER_PATH}`, '--config=playwright.config.ts']);
     });
   });
 
@@ -30,7 +30,7 @@ describe('FEATURE: Playwright test run', (): void => {
     it('WHEN the args are built THEN only the counting reporter is added', (): void => {
       const args = toPlaywrightTestArgs(EXEC_ARGS_STUB, SLUG_PATHS_STUB, REPORTER_PATH);
 
-      expect(args).toEqual(['test', ...LIST_ARGS, `--add-reporter=${REPORTER_PATH}`, '--config=playwright.config.ts']);
+      expect(args).toStrictEqual(['test', ...LIST_ARGS, `--add-reporter=${REPORTER_PATH}`, '--config=playwright.config.ts']);
     });
   });
 

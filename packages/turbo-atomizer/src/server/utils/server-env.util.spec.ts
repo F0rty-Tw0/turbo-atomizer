@@ -9,7 +9,7 @@ describe('FEATURE: server env', (): void => {
 
       const env = serverEnvOf(captured, undefined);
 
-      expect(env).toEqual({ BROWSER: 'none', ['DEBUG_COLORS']: '1', ['FORCE_COLOR']: '0', PATH: '/bin' });
+      expect(env).toStrictEqual({ BROWSER: 'none', ['DEBUG_COLORS']: '1', ['FORCE_COLOR']: '0', PATH: '/bin' });
     });
   });
 
@@ -35,7 +35,7 @@ describe('FEATURE: server env', (): void => {
 
       const env = serverEnvOf(captured, undefined);
 
-      expect(env).toEqual({ BROWSER: 'none', ['DEBUG_COLORS']: '1', ['FORCE_COLOR']: '1', ['TURBO_ATOMIZER']: '1' });
+      expect(env).toStrictEqual({ BROWSER: 'none', ['DEBUG_COLORS']: '1', ['FORCE_COLOR']: '1', ['TURBO_ATOMIZER']: '1' });
     });
   });
 });

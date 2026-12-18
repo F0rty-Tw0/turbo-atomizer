@@ -41,9 +41,7 @@
   },
   "devDependencies": {
     "@playwright/test": "catalog:dev",
-    "lint-suite": "catalog:dev",
     "turbo": "catalog:dev",
-    "typescript-eslint": "catalog:dev",
     "vitest": "catalog:dev"
   },
   "publishConfig": {

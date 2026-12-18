@@ -60,7 +60,7 @@ describe('FEATURE: init preflight', (): void => {
 
       const plan = await planInit(optionsFor(PNPM_PACKAGE_DIR), versions);
 
-      expect(plan.warnings).toEqual([expect.stringContaining('turbo 2.12.0 is outside the tested range')]);
+      expect(plan.warnings).toStrictEqual([expect.stringContaining('turbo 2.12.0 is outside the tested range')]);
     });
 
     it('WHEN Playwright is below the minimum THEN it rejects with PeerVersionException', async (): Promise<void> => {

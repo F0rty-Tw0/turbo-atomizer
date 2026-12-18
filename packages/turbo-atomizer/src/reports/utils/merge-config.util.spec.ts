@@ -20,7 +20,7 @@ describe('FEATURE: merge config', () => {
 
       const text = renderMergeConfig(reporters, './tests', STATUS_REPORTER);
 
-      await expect(importDefaultExport(text)).resolves.toEqual(expected);
+      await expect(importDefaultExport(text)).resolves.toStrictEqual(expected);
     });
   });
 
@@ -36,7 +36,7 @@ describe('FEATURE: merge config', () => {
 
       const text = renderMergeConfig(reporters, 'tests', STATUS_REPORTER);
 
-      await expect(importDefaultExport(text)).resolves.toEqual(expected);
+      await expect(importDefaultExport(text)).resolves.toStrictEqual(expected);
     });
   });
 
@@ -47,7 +47,7 @@ describe('FEATURE: merge config', () => {
 
       const text = renderMergeConfig(reporters, './tests', STATUS_REPORTER);
 
-      await expect(importDefaultExport(text)).resolves.toEqual(expected);
+      await expect(importDefaultExport(text)).resolves.toStrictEqual(expected);
     });
   });
 
@@ -58,7 +58,7 @@ describe('FEATURE: merge config', () => {
 
       const text = renderMergeConfig([], testDir, STATUS_REPORTER);
 
-      await expect(importDefaultExport(text)).resolves.toEqual(expected);
+      await expect(importDefaultExport(text)).resolves.toStrictEqual(expected);
     });
   });
 });

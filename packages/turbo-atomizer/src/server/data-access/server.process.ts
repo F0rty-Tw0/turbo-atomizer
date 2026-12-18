@@ -42,9 +42,11 @@ export const stopServer = async (server: RunningServer): Promise<void> => {
 
   if (!exited) {
     const closed = once(child, 'close');
+    // unref: once the server has closed, a pending timeout must not keep the supervisor process alive
+    const timedOut = sleep(shutdown.timeout, undefined, { ref: false });
 
     signalGroup(pid, shutdown.signal);
-    await Promise.race([closed, sleep(shutdown.timeout)]);
+    await Promise.race([closed, timedOut]);
   }
 
   signalGroup(pid, 'SIGKILL');

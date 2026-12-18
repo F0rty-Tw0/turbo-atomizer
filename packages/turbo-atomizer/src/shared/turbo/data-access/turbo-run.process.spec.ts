@@ -26,7 +26,7 @@ describe('FEATURE: turbo run process', (): void => {
 
         const exit = await runTurbo(workspace.directory, ['e2e-ci--tests/a.spec.ts', '--filter=web-e2e']);
 
-        expect(exit).toEqual(expected);
+        expect(exit).toStrictEqual(expected);
       },
       RUN_TIMEOUT_MS
     );

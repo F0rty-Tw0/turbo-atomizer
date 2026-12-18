@@ -99,7 +99,7 @@ describe('FEATURE: rendezvous client socket', (): void => {
       const { messages, refused } = await exchange(socketPath, TOKEN_STUB);
 
       expect(refused).toBe(false);
-      expect(messages).toEqual([starting, ready]);
+      expect(messages).toStrictEqual([starting, ready]);
     });
   });
 
@@ -110,7 +110,7 @@ describe('FEATURE: rendezvous client socket', (): void => {
       const { messages, refused } = await exchange(socketPath, TOKEN_STUB);
 
       expect(refused).toBe(true);
-      expect(messages).toEqual([]);
+      expect(messages).toStrictEqual([]);
     });
   });
 
@@ -121,7 +121,7 @@ describe('FEATURE: rendezvous client socket', (): void => {
       const { messages, refused } = await exchange(socketPath, TOKEN_STUB);
 
       expect(refused).toBe(true);
-      expect(messages).toEqual([]);
+      expect(messages).toStrictEqual([]);
     });
   });
 
@@ -138,7 +138,7 @@ describe('FEATURE: rendezvous client socket', (): void => {
 
       expect(firstLine).toMatch(/^\{"proof":"[0-9a-f]{64}"\}$/);
       expect(replayed.refused).toBe(true);
-      expect(replayed.messages).toEqual([]);
+      expect(replayed.messages).toStrictEqual([]);
     });
   });
 });

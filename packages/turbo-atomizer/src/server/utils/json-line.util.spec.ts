@@ -10,7 +10,7 @@ describe('FEATURE: JSON line parsing', (): void => {
     it('WHEN it is parsed THEN the value is returned', (): void => {
       const parsed = parseJsonLine(`{"nonce":"${NONCE}"}`, nonceLineSchema);
 
-      expect(parsed).toEqual({ nonce: NONCE });
+      expect(parsed).toStrictEqual({ nonce: NONCE });
     });
   });
 

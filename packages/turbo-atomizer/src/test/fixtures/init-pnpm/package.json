@@ -2,6 +2,6 @@
   "name": "acme",
   "private": true,
   "devDependencies": {
-    "turbo": "2.11.7"
+    "turbo": "2.11.17"
   }
 }

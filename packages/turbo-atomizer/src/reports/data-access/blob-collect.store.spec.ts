@@ -47,7 +47,7 @@ describe('FEATURE: blob collect store', (): void => {
     it('WHEN the blobs are collected THEN only the current slug with a blob is copied as <slug>.zip', async (): Promise<void> => {
       const files = await readdir(blobDir);
 
-      expect(files).toEqual(['tests-a-spec-ts-111111.zip']);
+      expect(files).toStrictEqual(['tests-a-spec-ts-111111.zip']);
     });
 
     it('WHEN the blobs are collected THEN the copy holds the blob bytes', async (): Promise<void> => {
@@ -61,7 +61,7 @@ describe('FEATURE: blob collect store', (): void => {
     });
 
     it('WHEN the blobs are collected THEN only the slug that ran without a blob is reported missing', (): void => {
-      expect(collected.missing).toEqual(['tests-c-spec-ts-444444']);
+      expect(collected.missing).toStrictEqual(['tests-c-spec-ts-444444']);
     });
   });
 

@@ -19,7 +19,7 @@ describe('FEATURE: atomizer env reader', (): void => {
     it('WHEN the env is read THEN every flag is off and countFile and args are undefined', (): void => {
       const env = getAtomizerEnv();
 
-      expect(env).toEqual({ active: false, args: undefined, captureServerEnv: false, countFile: undefined, describe: false });
+      expect(env).toStrictEqual({ active: false, args: undefined, captureServerEnv: false, countFile: undefined, describe: false });
     });
   });
 

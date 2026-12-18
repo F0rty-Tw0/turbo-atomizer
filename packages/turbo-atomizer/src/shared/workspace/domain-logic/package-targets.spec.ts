@@ -12,7 +12,7 @@ describe('FEATURE: package targets', (): void => {
     it('WHEN configured packages are found THEN none is returned', async (): Promise<void> => {
       const packages = await findConfiguredPackages(fixtureDirectory('init-pnpm'));
 
-      expect(packages).toEqual([]);
+      expect(packages).toStrictEqual([]);
     });
   });
 
@@ -33,7 +33,7 @@ describe('FEATURE: package targets', (): void => {
     it('WHEN configured packages are found THEN only the test package is returned', async (): Promise<void> => {
       const packages = await findConfiguredPackages(copy.directory);
 
-      expect(packages).toEqual([testPackageDir]);
+      expect(packages).toStrictEqual([testPackageDir]);
     });
 
     it('WHEN targets are resolved from a nested dir without a package THEN the test package is returned', async (): Promise<void> => {
@@ -41,13 +41,13 @@ describe('FEATURE: package targets', (): void => {
 
       const targets = await resolvePackageTargets(nestedDir);
 
-      expect(targets).toEqual([testPackageDir]);
+      expect(targets).toStrictEqual([testPackageDir]);
     });
 
     it('WHEN targets are resolved with a package THEN only that dir, resolved against the cwd, is returned', async (): Promise<void> => {
       const targets = await resolvePackageTargets(copy.directory, 'apps/e');
 
-      expect(targets).toEqual([join(copy.directory, 'apps/e')]);
+      expect(targets).toStrictEqual([join(copy.directory, 'apps/e')]);
     });
   });
 
@@ -69,7 +69,7 @@ describe('FEATURE: package targets', (): void => {
     it('WHEN configured packages are found THEN the package.json workspaces are read and the test package is returned', async (): Promise<void> => {
       const packages = await findConfiguredPackages(copy.directory);
 
-      expect(packages).toEqual([testPackageDir]);
+      expect(packages).toStrictEqual([testPackageDir]);
     });
   });
 });

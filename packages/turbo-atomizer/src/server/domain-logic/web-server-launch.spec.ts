@@ -54,7 +54,7 @@ describe('FEATURE: web server launch', (): void => {
 
       outcome = await launchWebServer(fact, configDir, env, new PassThrough());
 
-      expect(outcome).toEqual({ ok: true, env: {}, server: undefined });
+      expect(outcome).toStrictEqual({ ok: true, env: {}, server: undefined });
       await expect(readFile(startsLog, 'utf8')).rejects.toThrow('ENOENT');
     });
   });
