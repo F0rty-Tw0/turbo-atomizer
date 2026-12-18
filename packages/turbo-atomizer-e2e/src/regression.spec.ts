@@ -233,6 +233,13 @@ describe('FEATURE: regression', (): void => {
         expect(run.tasks).toStrictEqual([]);
       });
 
+      it('WHEN the last commit on main edits one spec and the base is the commit before THEN affected runs its file task', async (): Promise<void> => {
+        const run = await summarizedRun(workspace.root, 'turbo-atomizer affected --', { [TURBO_SCM_BASE_ENV]: 'HEAD~1' });
+
+        expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
+        expect(fileTaskIds(run.tasks)).toStrictEqual([fileTaskId('tests/login.spec.ts')]);
+      });
+
       it('WHEN every spec is removed and synced THEN e2e-ci--all has no file task left and e2e-ci is a passing no-op', async (): Promise<void> => {
         const removals = PNPM_BASIC_SPECS.map(async (spec): Promise<void> => workspace.remove(`${TEST_PACKAGE_DIR}/${spec}`));
 

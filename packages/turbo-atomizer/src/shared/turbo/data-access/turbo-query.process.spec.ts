@@ -7,7 +7,7 @@ import { turboQueryAffectedTasks, turboQueryFileDeps, turboQueryPackageTasks } f
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import { TurboQueryException } from '../common/turbo-query.exception.ts';
 import type { PackageTasks } from '../common/turbo-query.type.ts';
-import { commitQueryWorkspace, copyQueryWorkspace, stubLocalScmBase } from '../test/utils/query-workspace.spec.util.ts';
+import { commitEdits, commitQueryWorkspace, copyQueryWorkspace, stubLocalScmBase } from '../test/utils/query-workspace.spec.util.ts';
 
 describe('FEATURE: turbo query process', (): void => {
   describe('GIVEN a workspace where a spec imports a helper, an outside file, a node_modules package and a missing package', (): void => {
@@ -99,6 +99,48 @@ describe('FEATURE: turbo query process', (): void => {
       const tasks = await turboQueryAffectedTasks(workspace.directory, 'smoke');
 
       expect(tasks).toStrictEqual([]);
+    });
+
+    describe('AND a commit on the default branch that edits one spec', (): void => {
+      const fileAndCarrier = ['web-e2e#e2e-ci--tests/a.spec.ts', 'web-e2e#e2e-ci-src--tests/a.spec.ts'];
+
+      beforeEach(async (): Promise<void> => {
+        await appendFile(join(workspace.directory, 'apps/web-e2e/tests/a.spec.ts'), '// edit\n');
+        commitEdits(workspace);
+      });
+
+      it('WHEN TURBO_SCM_BASE is the commit before THEN its file task and carrier are returned', async (): Promise<void> => {
+        vi.stubEnv('TURBO_SCM_BASE', 'HEAD~1');
+
+        const tasks = await turboQueryAffectedTasks(workspace.directory, 'e2e-ci');
+
+        expect(tasks.toSorted()).toStrictEqual(fileAndCarrier);
+      });
+
+      it('WHEN TURBO_SCM_HEAD is the commit before too THEN no affected task is returned', async (): Promise<void> => {
+        vi.stubEnv('TURBO_SCM_BASE', 'HEAD~1');
+        vi.stubEnv('TURBO_SCM_HEAD', 'HEAD~1');
+
+        const tasks = await turboQueryAffectedTasks(workspace.directory, 'e2e-ci');
+
+        expect(tasks).toStrictEqual([]);
+      });
+
+      it('WHEN TURBO_SCM_BASE is empty THEN turbo uses its default base, the branch itself, and returns nothing', async (): Promise<void> => {
+        vi.stubEnv('TURBO_SCM_BASE', '');
+
+        const tasks = await turboQueryAffectedTasks(workspace.directory, 'e2e-ci');
+
+        expect(tasks).toStrictEqual([]);
+      });
+
+      it('WHEN TURBO_SCM_BASE names no commit THEN it throws with the ref, rather than returning no task', async (): Promise<void> => {
+        vi.stubEnv('TURBO_SCM_BASE', 'no-such-ref');
+
+        const query = turboQueryAffectedTasks(workspace.directory, 'e2e-ci');
+
+        await expect(query).rejects.toThrow('no-such-ref');
+      });
     });
   });
 });
