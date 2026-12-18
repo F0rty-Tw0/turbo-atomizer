@@ -92,11 +92,11 @@ describe('FEATURE: server process', (): void => {
 
       await firstLine(child);
 
-      const before = liveTimerCount();
-
+      // Vitest's own short reporting timers must end first, or one ending during the stop would hide a leaked timer
+      await waitUntil((): boolean => liveTimerCount() === 0, REAP_MS);
       await stopServer(running(child, WEB_SERVER_FACT_STUB));
 
-      expect(liveTimerCount()).toBe(before);
+      expect(liveTimerCount()).toBe(0);
     });
   });
 
