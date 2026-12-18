@@ -51,12 +51,19 @@ export const stubLocalScmBase = (): void => {
   });
 };
 
-/** Makes the copy a git repo with one commit, so `turbo query affectedTasks` sees only edits made afterwards. */
-export const commitQueryWorkspace = async (copy: FixtureCopy): Promise<void> => {
-  const git = (args: string[]): Buffer => execFileSync('git', [...GIT_IDENTITY, ...args], { cwd: copy.directory, stdio: 'pipe' });
+const runGit = (copy: FixtureCopy, args: string[]): void => {
+  execFileSync('git', [...GIT_IDENTITY, ...args], { cwd: copy.directory, stdio: 'pipe' });
+};
 
+/** Commits every edit in the copy on the current branch. */
+export const commitEdits = (copy: FixtureCopy): void => {
+  runGit(copy, ['add', '--all']);
+  runGit(copy, ['commit', '--quiet', '--message', 'fixture']);
+};
+
+/** Makes the copy a git repo with one commit on `main`, so `turbo query affectedTasks` sees only edits made afterwards. */
+export const commitQueryWorkspace = async (copy: FixtureCopy): Promise<void> => {
   await writeFile(join(copy.directory, '.gitignore'), 'node_modules\n');
-  git(['init', '--quiet']);
-  git(['add', '--all']);
-  git(['commit', '--quiet', '--message', 'fixture']);
+  runGit(copy, ['init', '--quiet', '--initial-branch=main']);
+  commitEdits(copy);
 };

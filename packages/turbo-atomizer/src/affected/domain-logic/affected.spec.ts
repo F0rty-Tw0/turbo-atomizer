@@ -17,7 +17,11 @@ type AffectedProbe = {
 const ROOT = fixtureDirectory('basic');
 const PACKAGE_DIR = join(ROOT, 'apps/e2e');
 
-const affectedProbe = (fullNames: string[], turboCode: number): AffectedProbe => {
+const BRANCH_WARNING =
+  'turbo-atomizer affected: warning: on main, only uncommitted changes are compared. ' +
+  'Set TURBO_SCM_BASE (for example HEAD~1) to compare with an earlier commit\n';
+
+const affectedProbe = (fullNames: string[], turboCode: number, branch?: string): AffectedProbe => {
   const calls: unknown[][] = [];
 
   const queryAffectedTasks = async (root: string, task: string): Promise<string[]> => {
@@ -32,7 +36,8 @@ const affectedProbe = (fullNames: string[], turboCode: number): AffectedProbe =>
     return Promise.resolve(turboCode);
   };
 
-  const deps: AffectedDeps = { queryAffectedTasks, runTurbo };
+  const currentBranch = async (): Promise<string | undefined> => Promise.resolve(branch);
+  const deps: AffectedDeps = { currentBranch, queryAffectedTasks, runTurbo };
   const probe: AffectedProbe = { deps, calls };
 
   return probe;
@@ -45,10 +50,13 @@ describe('FEATURE: affected package', (): void => {
   beforeEach((): void => {
     stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
     stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    vi.stubEnv('TURBO_SCM_BASE', undefined);
+    vi.stubEnv('GITHUB_EVENT_NAME', undefined);
   });
 
   afterEach((): void => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   describe('GIVEN no affected file task in the test package', (): void => {
@@ -61,6 +69,25 @@ describe('FEATURE: affected package', (): void => {
       expect(code).toBe(0);
       expect(probe.calls).toStrictEqual([queryCall]);
       expect(stdoutSpy).toHaveBeenCalledWith('no affected file tasks in e2e\n');
+    });
+
+    it('WHEN run on main without a base THEN it warns and still exits 0', async (): Promise<void> => {
+      const probe = affectedProbe([], 0, 'main');
+
+      const code = await affectedPackage(PACKAGE_DIR, [], probe.deps);
+
+      expect(code).toBe(0);
+      expect(stderrSpy).toHaveBeenCalledExactlyOnceWith(BRANCH_WARNING);
+    });
+
+    it('WHEN run on main with TURBO_SCM_BASE THEN it does not warn', async (): Promise<void> => {
+      vi.stubEnv('TURBO_SCM_BASE', 'HEAD~1');
+
+      const probe = affectedProbe([], 0, 'main');
+
+      await affectedPackage(PACKAGE_DIR, [], probe.deps);
+
+      expect(stderrSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -82,6 +109,14 @@ describe('FEATURE: affected package', (): void => {
 
       expect(code).toBe(0);
       expect(probe.calls[1]).toStrictEqual(runCall);
+    });
+
+    it('WHEN run on main without a base THEN it does not warn', async (): Promise<void> => {
+      const probe = affectedProbe(fullNames, 0, 'main');
+
+      await affectedPackage(PACKAGE_DIR, [], probe.deps);
+
+      expect(stderrSpy).not.toHaveBeenCalled();
     });
 
     it('WHEN turbo exits non-zero THEN that code is returned', async (): Promise<void> => {
