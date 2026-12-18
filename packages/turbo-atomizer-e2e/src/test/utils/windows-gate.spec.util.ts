@@ -1,15 +1,11 @@
-import { execFile } from 'node:child_process';
 import { basename } from 'node:path';
-import { promisify } from 'node:util';
 
 import { descendantPids } from './windows-processes.spec.util.ts';
-import { runChecked } from './workspace-command.spec.util.ts';
+import { outputOf, runChecked, runCommand } from './workspace-command.spec.util.ts';
 import { TEST_PACKAGE_DIR } from '../common/fixture-workspace.const.ts';
 import type { FixtureWorkspace } from '../common/fixture-workspace.type.ts';
 import { jsonObjectSchema } from '../common/turbo-summary.schema.ts';
 import type { TurboRunSnapshot, WindowsProcess } from '../common/workspace-process.type.ts';
-
-const execFileAsync = promisify(execFile);
 
 const CONFIG_PATH = `${TEST_PACKAGE_DIR}/turbo-atomizer.json`;
 
@@ -20,13 +16,33 @@ const TURBO_EXE = 'turbo.exe';
 /** Playwright's Chromium is `chrome-headless-shell.exe` (CI installs `--only-shell`) or `headless_shell.exe`. */
 const BROWSER_MARK = 'headless';
 
-/** `taskkill /F` on `pid`, and on its whole process tree when `tree` is set. */
+const ERROR_PREFIX = 'ERROR:';
+
+const EXITED_REASON = 'Reason: There is no running instance of the task.';
+
+/** Whether every error in a failed taskkill's `stderr` is about a process that had already exited. */
+export const onlyExitedProcesses = (stderr: string): boolean => {
+  const lines = stderr.split('\n').map((line): string => line.trim());
+  const errors = lines.filter((line): boolean => line.startsWith(ERROR_PREFIX));
+  const exited = lines.filter((line): boolean => line === EXITED_REASON);
+
+  return errors.length > 0 && errors.length === exited.length;
+};
+
+/**
+ * `taskkill /F` on `pid`, and on its whole process tree when `tree` is set. Killing a child can end its parent shell before
+ * taskkill reaches it; taskkill then exits non-zero although the process is gone, so a tree kill ignores that error.
+ */
 export const taskkill = async (pid: number, tree: boolean): Promise<void> => {
-  const args = ['/PID', String(pid), '/F'];
+  const treeFlag = tree ? ' /T' : '';
+  const command = `taskkill /PID ${String(pid)} /F${treeFlag}`;
+  const result = await runCommand(process.cwd(), command);
+  const isOnlyExited = onlyExitedProcesses(result.stderr);
+  const isGone = tree && isOnlyExited;
 
-  if (tree) args.push('/T');
+  if (result.exitCode === 0 || isGone) return;
 
-  await execFileAsync('taskkill', args, { windowsHide: true });
+  throw new Error(`\`${command}\` exited ${String(result.exitCode)}\n${outputOf(result)}`);
 };
 
 /** Sets `server.idleMs` in the test package's config, syncs and commits, so the supervisor outlives the gaps between runs. */
