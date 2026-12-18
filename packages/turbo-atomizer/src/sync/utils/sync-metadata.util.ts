@@ -12,6 +12,7 @@ export const isSetupOnlyFile = (file: SpecFile, setupProjects: string[]): boolea
   return file.projects.every(isSetupProject);
 };
 
+/** `merge-reports` needs a blob per file, so a config without the blob reporter gets one added. */
 export const needsBlobReporter = (metadata: AtomizerMetadata): boolean => {
   const isBlob = ([name]: [string, unknown]): boolean => name === BLOB_REPORTER;
 

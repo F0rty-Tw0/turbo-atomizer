@@ -2,6 +2,9 @@ import { SUPERVISOR_SPAWN_FLAG } from './server/common/server.const.ts';
 import { spawnSupervisor } from './server/data-access/supervisor.process.ts';
 import { runSupervisor } from './server/domain-logic/supervisor.ts';
 
+/*
+ * The detached process that starts the web servers once and shares them between file tasks. Internal; file tasks spawn it.
+ */
 const usage = 'Usage: supervisor [--spawn] <package dir> <playwright config file>\n';
 const [entryPath, ...args] = process.argv.slice(1);
 const isLauncher = args[0] === SUPERVISOR_SPAWN_FLAG;

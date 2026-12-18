@@ -111,6 +111,7 @@ const onServersExited = (state: SupervisorState): SupervisorTransition => {
   return transition;
 };
 
+/** The supervisor's state machine: returns the next state and the effects to run, and does no I/O itself. */
 export const reduceSupervisor = (state: SupervisorState, event: SupervisorEvent): SupervisorTransition => {
   if (state.phase === 'stopped') return unchanged(state);
 

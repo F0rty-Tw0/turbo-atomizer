@@ -7,6 +7,7 @@ type ServerConfig = {
   readonly idleMs: number;
 };
 
+/** The atomizer config with every default filled in; `atomizerConfigSchema` describes each field. */
 export type AtomizerConfig = {
   readonly dependsOn: string[];
   readonly env: string[];
@@ -24,8 +25,10 @@ export type AtomizerConfig = {
 
 type PackageDerivedField = 'generatedPackage' | 'playwrightConfig';
 
+/** What the schema returns: the two fields whose default depends on the package can still be missing. */
 export type ParsedAtomizerConfig = Omit<AtomizerConfig, PackageDerivedField> & Partial<Pick<AtomizerConfig, PackageDerivedField>>;
 
+/** Where the config came from; `default` means the package has none. */
 export type AtomizerConfigSource = 'default' | 'file' | 'package-json';
 
 export type LoadedAtomizerConfig = {

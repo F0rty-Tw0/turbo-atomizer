@@ -6,6 +6,10 @@ import { runExec } from './exec/domain-logic/exec.ts';
 import { ensureServer } from './server/domain-logic/server-lease.ts';
 import type { ServerLease } from './shared/server/common/server-lease.type.ts';
 
+/*
+ * `turbo-atomizer/exec`, the command of every generated file task. It runs on load: `require('turbo-atomizer/exec')` starts
+ * Playwright for the spec in argv and sets the exit code. Internal; `sync` writes the calls.
+ */
 const supervisorPath = join(__dirname, 'supervisor.js');
 
 const leaseServer = async (packageDir: string, configFile: string): Promise<ServerLease> =>

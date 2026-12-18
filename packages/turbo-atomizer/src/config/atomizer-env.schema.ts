@@ -17,6 +17,7 @@ const atomizerEnvSchema = z.object({
   [TURBO_ATOMIZER_SERVER_ENV_ENV]: z.string().optional()
 });
 
+/** Reads the `TURBO_ATOMIZER*` variables; throws when one is invalid. */
 export const getAtomizerEnv = (): AtomizerEnv => {
   const result = atomizerEnvSchema.safeParse(process.env);
 

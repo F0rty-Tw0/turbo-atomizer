@@ -2,6 +2,7 @@
 
 Date: 2026-10-10
 Status: draft, revision 4 (revision 3 approved after three cold-read and critic rounds; revision 4 applies fixes F1–F4 from the verify-first spike, `docs/spikes/2026-10-11-verify-first.md`, picked by the user on 2026-10-11)
+Reading note (2026-12-18): this is the design record, not the user guide. For current behavior and versions, read `packages/turbo-atomizer/README.md`.
 Source plan: Claude Doc "Turbo Atomizer: build plan" (spike on turbo 2.11.7, Playwright 1.64.0, 30 specs)
 Reference implementation: Nx Playwright plugin, `nrwl/nx@200edc8` (`packages/playwright/src/plugins/plugin.ts`)
 Playwright facts below were checked against the `playwright@1.64.0` npm tarball (`lib/…` line numbers).
@@ -295,7 +296,7 @@ Local runs may merge blobs from earlier runs of tasks that this run did not sele
 Runs only the affected file tasks, because `turbo run e2e-ci --affected` cannot select a subset (section 3, CI flags). Per test package:
 
 1. Load config; read the test package's name from its `package.json`.
-2. From the workspace root, run `turbo query` with `{ affectedTasks(taskFilter: { has: { field: TAG, value: "atomizer:<task>" } }) { items { fullName } } }`. Keep the items whose `fullName` starts with `<test package name>#` (the generated package's copies carry the same tag) and strip that prefix. Base and head come from turbo's defaults and `TURBO_SCM_BASE` / `TURBO_SCM_HEAD`, as for `--affected`.
+2. From the workspace root, run `turbo query` with `{ affectedTasks(taskFilter: { has: { field: TAG, value: "atomizer:<task>" } }) { items { fullName } } }`. Keep the items whose `fullName` starts with `<test package name>#` (the generated package's copies carry the same tag) and strip that prefix. Base and head come from turbo's defaults and `TURBO_SCM_BASE` / `TURBO_SCM_HEAD`, as for `--affected`. `turbo query` does not read these variables itself (2.11.17), so the command passes them as the `base` and `head` arguments.
 3. None → print `no affected file tasks in <test package name>` and continue (a passing no-op).
 4. Otherwise run, from the workspace root with inherited stdio, `turbo run <task names…> --filter=<test package name> --continue=dependencies-successful` followed by the args after `--`. turbo is run as `process.execPath <bin>`, `<bin>` being `bin.turbo` of `turbo/package.json` resolved from the workspace root. Named tasks get no `--affected`; their dependencies (carriers, `^build`) run or replay as usual.
 

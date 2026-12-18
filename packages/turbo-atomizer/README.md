@@ -12,6 +12,64 @@ Each file then gets turbo's local and remote cache, affected-only selection, and
 
 Version `0.x`: the API can still change. The e2e suite in this repo runs on Linux, macOS and Windows, with pnpm and npm workspaces.
 
+**Find your way:** [Quick start](#quick-start) · [Everyday tasks](#everyday-tasks) · [Set up a test package](#set-up-a-test-package) · [Run in CI](#run-in-ci) · [Commands](#commands) · [Config](#config-reference) · [`withAtomizer`](#withatomizer) · [Troubleshooting](#troubleshooting) · [Known limits](#known-limits) · [AI agents](#ai-agents)
+
+## Quick start
+
+You need a Turborepo workspace with a Playwright test package, here `apps/web-e2e`, that lists the app under test as a workspace dependency. [Set up a test package](#set-up-a-test-package) explains each step.
+
+```sh
+pnpm add -D -w turbo-atomizer                        # npm workspaces: npm install -D turbo-atomizer
+```
+
+Wrap the config in `apps/web-e2e/playwright.config.ts`:
+
+```ts
+import { defineConfig } from '@playwright/test';
+import { withAtomizer } from 'turbo-atomizer/playwright';
+
+export default withAtomizer(
+  defineConfig({
+    testDir: './tests'
+    // ...the rest of your config, unchanged
+  })
+);
+```
+
+Then run these from the workspace root:
+
+```sh
+npx turbo run build --filter=web-e2e^...             # build what the specs import
+npx turbo-atomizer init --package apps/web-e2e       # set up and generate the tasks
+npx turbo-atomizer doctor                            # check the setup
+npx turbo run e2e-ci                                 # run every spec file
+npx turbo run e2e-ci                                 # run again: everything comes from cache
+```
+
+On a package with six spec files, the second run ends like this:
+
+```text
+ Tasks:    13 successful, 13 total
+Cached:    13 cached, 13 total
+  Time:    11ms >>> FULL TURBO
+```
+
+The 13 tasks are six file tasks, six [carrier tasks](#how-it-works) and the build of `web`. Commit the files `init` changed.
+
+## Everyday tasks
+
+| I want to…                                 | Run                                                                            |
+| ------------------------------------------ | ------------------------------------------------------------------------------ |
+| Run the whole suite                        | `npx turbo run e2e-ci`                                                         |
+| Run one spec file                          | `npx turbo run e2e-ci--tests/login.spec.ts --filter=web-e2e`                   |
+| Run what my branch changed                 | `npx turbo-atomizer affected`                                                  |
+| Run only tests with a tag                  | `TURBO_ATOMIZER_ARGS='--grep @smoke' npx turbo run e2e-ci`                     |
+| Run a spec again although it is cached     | `npx turbo run e2e-ci--tests/login.spec.ts --filter=web-e2e --force`           |
+| Debug a test in the Playwright UI          | `npx playwright test --ui` in the test package. Atomizer stays out of the way. |
+| Register an added, renamed or removed spec | `npx turbo-atomizer sync`, then commit the generated `turbo.json`              |
+| Get one report for all files               | `npx turbo-atomizer merge-reports` after the run                               |
+| Find out why the setup misbehaves          | `npx turbo-atomizer doctor`, then [Troubleshooting](#troubleshooting)          |
+
 ## How it works
 
 `turbo-atomizer sync` lists your specs with Playwright and writes one turbo task per file into a generated workspace package. Your test package extends that package, so turbo sees the tasks without any change to your scripts.
@@ -96,10 +154,10 @@ export default withAtomizer(
 npx turbo-atomizer init --package apps/web-e2e
 ```
 
-`init` is idempotent. A second run changes nothing and installs nothing. Its output on a fresh workspace:
+`init` is idempotent. A second run changes nothing and installs nothing. Its output on a fresh workspace, where `/repo` is the workspace root:
 
 ```text
-apps/web-e2e: initialized
+/repo/apps/web-e2e: initialized
   changed: apps/web-e2e/turbo-atomizer.json
   changed: tools/web-e2e-atoms/ (generated package web-e2e-atoms)
   changed: pnpm-workspace.yaml
@@ -107,7 +165,12 @@ apps/web-e2e: initialized
   changed: apps/web-e2e/turbo.json
   changed: .gitignore
 Commit pnpm-lock.yaml with these changes; the install added the generated package to it.
+/repo/apps/web-e2e: updated
+  added: e2e-ci--tests/cart.spec.ts
+  added: e2e-ci--tests/login.spec.ts
 ```
+
+The last lines come from `sync`. If the Playwright config is not wrapped yet, `init` prints the remaining steps instead.
 
 `init` does these steps, checking before each write:
 
@@ -191,13 +254,74 @@ npx turbo-atomizer affected                # runs only the affected file tasks
 npx turbo-atomizer merge-reports           # run this step even when the one before failed
 ```
 
-Replace the build filter with your test package's name. A job that runs the whole suite swaps the `affected` step for:
+Replace the build filter with your test package's name. Set `TURBO_SCM_BASE` to the branch or commit that `affected` compares with. To run the whole suite, as on the default branch, swap the `affected` step for:
 
 ```sh
 npx turbo run e2e-ci --continue=dependencies-successful
 ```
 
 `--continue=dependencies-successful` keeps the other file tasks running after one fails. Together with a turbo cache that outlives the CI attempt (remote cache, or a persisted cache folder), a retry of the job replays the passed files and runs only the failed ones.
+
+### Example: GitHub Actions
+
+Pull requests run the affected files, and pushes to `main` run the whole suite. The cache is saved even when tests fail, so "Re-run failed jobs" replays the files that passed.
+
+```yaml
+name: e2e
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # affected compares with the base branch
+
+      - uses: pnpm/setup@v3.2.0
+        with:
+          runtime: node@24
+
+      - run: pnpm --filter web-e2e exec playwright install --with-deps chromium
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: |
+            turbo-${{ github.sha }}-
+            turbo-
+
+      - run: pnpm exec turbo run build --filter=web-e2e^...
+      - run: pnpm exec turbo-atomizer sync --check
+      - run: pnpm exec turbo-atomizer doctor
+
+      - name: Affected spec files
+        if: github.event_name == 'pull_request'
+        env:
+          TURBO_SCM_BASE: origin/${{ github.base_ref }}
+        run: pnpm exec turbo-atomizer affected
+
+      - name: Whole suite
+        if: github.event_name == 'push'
+        run: pnpm exec turbo run e2e-ci --continue=dependencies-successful
+
+      - name: Merge reports
+        if: ${{ !cancelled() }}
+        run: pnpm exec turbo-atomizer merge-reports
+
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() }}
+        with:
+          path: .turbo/cache
+          key: turbo-${{ github.sha }}-${{ github.run_attempt }}
+```
+
+With a remote cache, drop both `actions/cache` steps and set `TURBO_TOKEN` and `TURBO_TEAM`.
 
 ### Why `affected` and not `turbo run --affected`
 
@@ -208,7 +332,10 @@ npx turbo-atomizer affected
 npx turbo-atomizer affected -- --concurrency=4
 ```
 
-- Base and head come from turbo's defaults and the `TURBO_SCM_BASE` and `TURBO_SCM_HEAD` variables.
+- It compares with `TURBO_SCM_BASE`, a branch or commit, such as `TURBO_SCM_BASE=origin/main`. `TURBO_SCM_HEAD` sets the other end. Uncommitted changes always count.
+- Without `TURBO_SCM_BASE` it compares with the local `main` or `master` branch. CI checkouts often lack that branch, and turbo then counts every file as affected.
+- On the default branch, set `TURBO_SCM_BASE`, for example to `HEAD~1`. Without it only uncommitted changes are compared. When that finds nothing, `affected` prints a warning and exits 0. On a GitHub Actions `push` turbo compares with the commit before the push, so there is no warning.
+- It exits 1 when `TURBO_SCM_BASE` names a commit the checkout does not have. Fetch more history (`fetch-depth: 0`).
 - Args after `--` go to `turbo run`.
 - With nothing affected it prints `no affected file tasks in <test package name>` and exits 0 without running turbo.
 - Otherwise it exits with turbo's exit code.
@@ -263,12 +390,12 @@ An unknown command or option prints the usage text and exits 2.
 `doctor` prints one status line per package, then one line per finding. It exits 1 when any finding is an error.
 
 ```text
-apps/web-e2e: 1 error, 1 warning
+/repo/apps/web-e2e: 1 error, 1 warning
   error stale-generated: The generated file tasks are stale (1 added, 0 removed, 0 changed); run `turbo-atomizer sync`.
   warning setup-projects: Setup projects (setup) run once per spec file, not once per suite.
 ```
 
-A clean package prints `apps/web-e2e: ok`. Finding codes are stable, so scripts can match on them:
+A clean package prints `/repo/apps/web-e2e: ok`. Finding codes are stable, so scripts can match on them:
 
 | Code                     | Level   | Meaning                                                                                                                                                                                              |
 | ------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -332,14 +459,73 @@ The package validates the config with zod and ships the JSON schema as `turbo-at
 | `failOnFlaky`        | boolean     | `false`                                                | Adds Playwright's `--fail-on-flaky-tests`, so a pass on retry is not stored.                                                                                                                                            |
 | `server.idleMs`      | integer ≥ 0 | `5000`                                                 | The server supervisor stops its web servers after this many milliseconds with no file task connected.                                                                                                                   |
 
+### Config examples
+
+Each example is a whole `turbo-atomizer.json`. Run `sync` after every change. Keep the `generatedPackage` line that `init` wrote.
+
+**Tests read environment variables.** `env` values are part of the cache key. `passThroughEnv` values are not, so use it for secrets.
+
+```json
+{
+  "generatedPackage": "tools/web-e2e-atoms",
+  "env": ["BASE_URL"],
+  "passThroughEnv": ["E2E_PASSWORD"]
+}
+```
+
+**Specs read files outside the test package.** Changes to them must invalidate the cache.
+
+```json
+{
+  "generatedPackage": "tools/web-e2e-atoms",
+  "extraInputs": ["$TURBO_ROOT$/shared/test-data/**"]
+}
+```
+
+**Some specs talk to a live backend.** They always run; every other spec stays cached.
+
+```json
+{
+  "generatedPackage": "tools/web-e2e-atoms",
+  "uncached": { "patterns": ["tests/live/**"] }
+}
+```
+
+**Reuse live results within one commit.** The variable must be set wherever the suite runs.
+
+```json
+{
+  "generatedPackage": "tools/web-e2e-atoms",
+  "uncached": { "patterns": ["tests/live/**"], "commitEnv": "GITHUB_SHA" }
+}
+```
+
 ### Environment variables
 
 | Variable                           | Set by   | Meaning                                                                                                                                               |
 | ---------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `TURBO_ATOMIZER_ARGS`              | you      | Extra Playwright args for every file task.                                                                                                            |
-| `TURBO_SCM_BASE`, `TURBO_SCM_HEAD` | you      | Git refs that `affected` compares, as for `turbo --affected`.                                                                                         |
+| `TURBO_SCM_BASE`, `TURBO_SCM_HEAD` | you      | Git refs that `affected` compares, as for `turbo run --affected`.                                                                                     |
 | `TURBO_ATOMIZER`                   | atomizer | `1` in every Playwright run atomizer starts. `withAtomizer` then sets `reuseExistingServer: true` on every web server.                                |
 | `TURBO_ATOMIZER_DESCRIBE`          | atomizer | `1` only in the `--list` runs of `sync`, `doctor`, `merge-reports` and the supervisor. `withAtomizer` then publishes the config facts atomizer needs. |
+
+## `withAtomizer`
+
+```ts
+import { withAtomizer } from 'turbo-atomizer/playwright';
+
+withAtomizer(config); // returns a config of the same type
+```
+
+The package's only public function, also exported from `turbo-atomizer`. It takes any Playwright config, from `defineConfig` or a plain object.
+
+| Where Playwright runs                        | What it returns                                                                  |
+| -------------------------------------------- | -------------------------------------------------------------------------------- |
+| `playwright test`, the UI, an editor         | Your config, untouched.                                                          |
+| A file task                                  | A copy with `reuseExistingServer: true` on every web server.                     |
+| A listing run of `sync`, `doctor` and others | The same copy, plus the facts atomizer needs under `metadata['turbo-atomizer']`. |
+
+Wrap the outermost value, so that `withAtomizer` sees the final config. Do not set `TURBO_ATOMIZER` or `TURBO_ATOMIZER_DESCRIBE` yourself.
 
 ## Retries
 
@@ -393,6 +579,27 @@ A task whose inputs miss a file can replay an old pass after that file changes. 
 - **Specs must not depend on each other.** Any order, any concurrency and any subset must work.
 - **Stored passes should expire.** Vercel's remote cache expires entries after 7 days; a self-hosted cache needs its own limit.
 
+## Troubleshooting
+
+Run `npx turbo-atomizer doctor` first. It explains most setup problems, and its codes are listed under [`doctor`](#doctor).
+
+| What you see                                                   | Why, and what to do                                                                                                                                                   |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stale; run turbo-atomizer sync and commit the result`         | A spec was added, renamed or removed, or the config changed. Run `sync` and commit.                                                                                   |
+| `carries no turbo-atomizer metadata; wrap its export`          | The Playwright config's default export is not wrapped in `withAtomizer`.                                                                                              |
+| `no test package with an atomizer config found`                | No package has a `turbo-atomizer.json` or a `"turbo-atomizer"` key. Run `init`, or pass `--package <dir>`.                                                            |
+| `playwright test --list failed`                                | Playwright could not load the specs. Build the packages they import: `npx turbo run build --filter=web-e2e^...`.                                                      |
+| `no tests selected for <path>` or `<path> does not exist`      | The generated tasks are out of date. Run `sync`.                                                                                                                      |
+| `skipped <path> in the generated package`                      | Harmless. Add `--filter=<test package>` to leave the extra copy out.                                                                                                  |
+| `no affected file tasks in <package>`, although a spec changed | You are on the default branch without `TURBO_SCM_BASE`, so only uncommitted changes are compared. Set it, or run `turbo run e2e-ci`.                                  |
+| `affected` runs every file in CI                               | The checkout has no local `main` or `master`. Set `TURBO_SCM_BASE`, as in the [GitHub Actions example](#example-github-actions).                                      |
+| `turbo query failed: … ambiguous argument`                     | `TURBO_SCM_BASE` or `TURBO_SCM_HEAD` names a commit the checkout does not have. Fetch more history.                                                                   |
+| Every file reruns after a small edit                           | The edited file is shared by all specs: a helper, the Playwright config, `package.json`, the lockfile or the app. `npx turbo run e2e-ci --dry=json` shows the inputs. |
+| A test needs a variable that is empty in the file task         | turbo's strict env mode removed it. Add it to `env`, or to `passThroughEnv` for a secret.                                                                             |
+| `web server failed: …`                                         | The `webServer` command exited or never answered. The error ends with its last log lines.                                                                             |
+| Tests run against old app code                                 | A server from an earlier run still holds the port. Stop it, or wait for `server.idleMs`.                                                                              |
+| `merge-reports` exits 1 although the suite step was green      | A file task ran but left no `blob.zip`, or an earlier failed run is still in `.atomizer/`. Delete `.atomizer/` in the test package and rerun.                         |
+
 ## Known limits
 
 - **Experimental turbo feature.** See the next section.
@@ -431,6 +638,14 @@ A cold file task pays for a Playwright process, a browser launch and the setup p
 
 ```sh
 npx turbo run e2e-ci --concurrency=4
+```
+
+## AI agents
+
+The package ships an [`AGENTS.md`](./AGENTS.md) with setup steps, checks and rules written for coding agents. After an install it is at `node_modules/turbo-atomizer/AGENTS.md`. Point your agent to it from your repo's own `AGENTS.md` or `CLAUDE.md`:
+
+```md
+E2E tests run through turbo-atomizer. Before you add, rename or debug a Playwright spec, read node_modules/turbo-atomizer/AGENTS.md.
 ```
 
 ## License

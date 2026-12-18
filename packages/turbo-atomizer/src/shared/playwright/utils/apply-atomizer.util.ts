@@ -40,6 +40,10 @@ const withDescription = <TConfig extends PlaywrightTestConfig>(
   return described;
 };
 
+/**
+ * `withAtomizer` without its reads of `process.env`. Inactive: returns `config` itself. Active: reuses running servers. In a
+ * describe run it also publishes the config facts as metadata.
+ */
 export const applyAtomizer = <TConfig extends PlaywrightTestConfig>(
   config: TConfig,
   env: AtomizerEnv,
