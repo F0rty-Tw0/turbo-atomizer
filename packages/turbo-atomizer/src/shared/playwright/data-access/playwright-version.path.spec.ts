@@ -12,7 +12,7 @@ describe('FEATURE: Playwright version path', (): void => {
 
       const version = getPlaywrightVersion(packageDir);
 
-      expect(version).toBe('1.66.0');
+      expect(version).toBe('1.66.1');
     });
   });
 });
