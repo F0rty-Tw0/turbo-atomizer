@@ -45,5 +45,6 @@ Thumbs.db
 .claude
 .omc
 .turbo
+.vitest
 # TypeScript build info
 *.tsbuildinfo
