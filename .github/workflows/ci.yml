@@ -43,6 +43,39 @@ jobs:
       - name: Test
         run: pnpm exec turbo run test
 
+  # The other jobs run the lowest supported Node; this one runs the newer LTS
+  node-26:
+    name: test and e2e (node 26)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      ATOMIZER_E2E_PM: pnpm
+
+    steps:
+      # SHA = actions/checkout@v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      # SHA = pnpm/setup@v3.2.0
+      - name: Setup toolchain and install dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1
+        with:
+          runtime: node@26.15.1
+          cache: true
+          require-lockfile: true
+
+      - name: Test
+        run: pnpm exec turbo run test
+
+      # The fixtures pin the same @playwright/test as the package, so they share this browser build
+      - name: Install Chromium
+        run: pnpm --filter turbo-atomizer exec playwright install --with-deps --only-shell chromium
+
+      - name: E2E
+        run: pnpm exec turbo run e2e
+
   e2e:
     name: e2e (${{ matrix.os }}, ${{ matrix.pm }})
     runs-on: ${{ matrix.os }}
