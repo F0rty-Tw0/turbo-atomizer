@@ -8,7 +8,7 @@ export default defineConfig({
     watch: false,
     include: ['src/**/*.spec.ts'],
     exclude: ['**/fixtures/**', '**/tmp/**', '**/node_modules/**'],
-    // Every turbo run inside a spec is parallel too, so more workers gain nothing
+    // Every turbo run inside a spec is parallel too, so more workers gain nothing. free-port.spec.util.ts splits its port range for two
     maxWorkers: 2,
     testTimeout: 300_000,
     hookTimeout: 300_000,
