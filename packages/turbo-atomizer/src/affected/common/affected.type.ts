@@ -1,5 +1,6 @@
-/** The turbo calls `affected` makes, injected so domain logic is tested without spawning turbo. */
+/** The turbo and git calls `affected` makes, injected so domain logic is tested without spawning them. */
 export type AffectedDeps = {
+  readonly currentBranch: (root: string) => Promise<string | undefined>;
   readonly queryAffectedTasks: (root: string, task: string) => Promise<string[]>;
   readonly runTurbo: (root: string, args: string[]) => Promise<number>;
 };

@@ -46,6 +46,21 @@ describe('FEATURE: affected handler', (): void => {
       },
       RUN_TIMEOUT_MS
     );
+
+    it(
+      'WHEN it is handled on main without TURBO_SCM_BASE THEN it warns that only uncommitted changes are compared',
+      async (): Promise<void> => {
+        vi.stubEnv('TURBO_SCM_BASE', undefined);
+
+        const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+
+        const code = await affectedHandler([testPackageDir], { forwarded: [] });
+
+        expect(code).toBe(0);
+        expect(stderrSpy).toHaveBeenCalledWith(expect.stringContaining('warning: on main, only uncommitted changes are compared'));
+      },
+      RUN_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a changed spec in the test package', (): void => {
