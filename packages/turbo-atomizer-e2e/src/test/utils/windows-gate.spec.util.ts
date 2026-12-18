@@ -83,9 +83,10 @@ export const browserRunSnapshot = (processes: WindowsProcess[], shellPid: number
   return snapshot;
 };
 
-/** Length of the longest command line containing `needle`; undefined when none runs. */
-export const longestCommandLine = (processes: WindowsProcess[], needle: string): number | undefined => {
-  const matching = processes.filter((entry): boolean => entry.commandLine.includes(needle));
+/** Length of the longest command line containing `needle` under `shellPid`, so a spec file running in parallel does not count; undefined when none runs. */
+export const longestCommandLine = (processes: WindowsProcess[], shellPid: number, needle: string): number | undefined => {
+  const shellTree = new Set(descendantPids(processes, shellPid));
+  const matching = processes.filter((entry): boolean => shellTree.has(entry.pid) && entry.commandLine.includes(needle));
   const lengths = matching.map((entry): number => entry.commandLine.length);
 
   if (lengths.length === 0) return undefined;

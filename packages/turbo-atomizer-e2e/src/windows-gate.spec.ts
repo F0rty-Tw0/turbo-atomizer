@@ -182,7 +182,7 @@ describe('FEATURE: Windows gate', (): void => {
         const affectedRunning = async (): Promise<number | undefined> => {
           const processes = await windowsProcesses();
 
-          return longestCommandLine(processes, AFFECTED_FILTER);
+          return longestCommandLine(processes, running.pid, AFFECTED_FILTER);
         };
 
         const longest = await pollUntil(affectedRunning, RUN_START_MS, 'the turbo run of turbo-atomizer affected');
