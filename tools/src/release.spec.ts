@@ -35,9 +35,7 @@ describe('FEATURE: release driver', (): void => {
 
     describe('WHEN a minor release is prepared', (): void => {
       beforeEach((): void => {
-        const result = scenario.run('prepare', 'minor');
-
-        expect(result.status, result.stderr).toBe(0);
+        scenario.release('minor');
       });
 
       it('THEN the CHANGELOG ships the curated 0.1.0 entry under a dated heading', (): void => {
@@ -61,7 +59,7 @@ describe('FEATURE: release driver', (): void => {
       it('THEN the release is tagged v0.1.0', (): void => {
         const tags = scenario.tags();
 
-        expect(tags).toEqual(['v0.1.0']);
+        expect(tags).toStrictEqual(['v0.1.0']);
       });
 
       it('THEN the version is written to GITHUB_OUTPUT for the push step', (): void => {
@@ -84,7 +82,7 @@ describe('FEATURE: release driver', (): void => {
 
         const tags = scenario.tags();
 
-        expect(tags).toEqual([]);
+        expect(tags).toStrictEqual([]);
       });
     });
 
@@ -108,11 +106,7 @@ describe('FEATURE: release driver', (): void => {
 
     beforeEach((): void => {
       scenario = createReleaseScenario();
-
-      const result = scenario.run('prepare', 'minor');
-
-      expect(result.status, result.stderr).toBe(0);
-
+      scenario.release('minor');
       scenario.commit('feat: add a second scenario feature');
     });
 
@@ -122,9 +116,7 @@ describe('FEATURE: release driver', (): void => {
 
     describe('WHEN a patch release is prepared', (): void => {
       beforeEach((): void => {
-        const result = scenario.run('prepare', 'patch');
-
-        expect(result.status, result.stderr).toBe(0);
+        scenario.release('patch');
       });
 
       it('THEN it prepends a 0.1.1 entry generated from the commit since v0.1.0', (): void => {
@@ -142,7 +134,7 @@ describe('FEATURE: release driver', (): void => {
       it('THEN the release is tagged v0.1.1', (): void => {
         const tags = scenario.tags();
 
-        expect(tags).toEqual(['v0.1.0', 'v0.1.1']);
+        expect(tags).toStrictEqual(['v0.1.0', 'v0.1.1']);
       });
 
       it('THEN the version is written to GITHUB_OUTPUT for the push step', (): void => {
@@ -158,10 +150,7 @@ describe('FEATURE: release driver', (): void => {
 
     beforeEach((): void => {
       scenario = createReleaseScenario();
-
-      const result = scenario.run('prepare', 'minor');
-
-      expect(result.status, result.stderr).toBe(0);
+      scenario.release('minor');
     });
 
     afterEach((): void => {
