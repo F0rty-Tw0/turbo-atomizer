@@ -1,6 +1,7 @@
 import type { ServerMessage, SupervisorState } from './server-protocol.type.ts';
 import type { GracefulShutdown } from './server.type.ts';
 
+/** Delays before the first server probes; later ones wait `PROBE_STEADY_MS`. */
 export const PROBE_BACKOFF_MS: number[] = [100, 250, 500];
 
 export const PROBE_STEADY_MS = 1000;
@@ -18,10 +19,13 @@ export const DEFAULT_GRACEFUL_SHUTDOWN: GracefulShutdown = { signal: 'SIGTERM', 
 
 export const LOG_TAIL_LINES = 50;
 
+/** How often the supervisor tells waiting file tasks that the servers are still starting. */
 export const STARTING_INTERVAL_MS = 5000;
 
+/** A file task gives up when the supervisor sends nothing for this long. */
 export const CLIENT_SILENCE_MS = 30_000;
 
+/** How long a file task tries to reach a supervisor before it fails. */
 export const SUPERVISOR_CONNECT_MS = 10_000;
 
 export const SUPERVISOR_RESPAWN_MS = 2000;

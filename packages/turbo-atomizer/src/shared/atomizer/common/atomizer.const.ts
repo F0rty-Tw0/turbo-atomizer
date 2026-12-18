@@ -1,17 +1,23 @@
 export const ATOMIZER_CONFIG_FILE = 'turbo-atomizer.json';
 
+/** `package.json` key that can hold the config instead of `turbo-atomizer.json`. */
 export const ATOMIZER_PACKAGE_JSON_KEY = 'turbo-atomizer';
 
+/** Key in the Playwright config's `metadata` under which `withAtomizer` publishes its facts. */
 export const ATOMIZER_METADATA_KEY = 'turbo-atomizer';
 
 export const ATOMIZER_METADATA_VERSION = 1;
 
+/** `1` in every Playwright run turbo-atomizer starts; turns `withAtomizer` on. */
 export const TURBO_ATOMIZER_ENV = 'TURBO_ATOMIZER';
 
+/** `1` only in the `--list` runs that read the config facts. */
 export const TURBO_ATOMIZER_DESCRIBE_ENV = 'TURBO_ATOMIZER_DESCRIBE';
 
+/** `1` when the described facts must include the environment, for the web servers. */
 export const TURBO_ATOMIZER_SERVER_ENV_ENV = 'TURBO_ATOMIZER_SERVER_ENV';
 
+/** File the counting reporter writes the number of selected tests to. */
 export const TURBO_ATOMIZER_COUNT_FILE_ENV = 'TURBO_ATOMIZER_COUNT_FILE';
 
 /** Extra Playwright args for every file task; listed in each file task's hashed `env` (spec §6.3). */
@@ -28,6 +34,7 @@ export const DEFAULT_SNAPSHOT_GLOBS = ['**/*-snapshots/**'];
 
 export const DEFAULT_DEPENDS_ON = ['^build'];
 
+/** How long the shared web servers stay up with no file task connected. */
 export const DEFAULT_SERVER_IDLE_MS = 5000;
 
 export const DEFAULT_PLAYWRIGHT_CONFIG = 'playwright.config.ts';

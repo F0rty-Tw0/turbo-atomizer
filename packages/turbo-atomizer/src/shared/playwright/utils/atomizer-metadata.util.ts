@@ -101,6 +101,7 @@ const snapshotDirOf = (project: PlaywrightTestProject): string | null => project
 
 const snapshotPathTemplateOf = (project: PlaywrightTestProject): string | null => project.snapshotPathTemplate ?? null;
 
+/** The config facts `playwright test --list` does not report; `ciDefault` picks the reporter Playwright uses when none is set. */
 export const describeConfig = (
   config: PlaywrightTestConfig,
   ciDefault: boolean,

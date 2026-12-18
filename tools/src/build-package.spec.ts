@@ -81,6 +81,12 @@ describe('FEATURE: build package', (): void => {
         expect(manifest).toHaveProperty(['files'], files);
       });
 
+      it('THEN AGENTS.md is a published file', (): void => {
+        const files: unknown = expect.arrayContaining(['AGENTS.md']);
+
+        expect(manifest).toHaveProperty(['files'], files);
+      });
+
       it('THEN the turbo-atomizer bin points at cli.js', (): void => {
         expect(manifest).toHaveProperty(['bin', 'turbo-atomizer'], './cli.js');
       });
@@ -177,6 +183,13 @@ describe('FEATURE: build package', (): void => {
       const packageReadme = await readFile(join(packageRoot, 'README.md'), 'utf8');
 
       expect(published).toBe(packageReadme);
+    });
+
+    it('WHEN AGENTS.md is read THEN it is the package guide for agents, not the workspace one', async (): Promise<void> => {
+      const published = await readFile(join(outDir, 'AGENTS.md'), 'utf8');
+      const packageGuide = await readFile(join(packageRoot, 'AGENTS.md'), 'utf8');
+
+      expect(published).toBe(packageGuide);
     });
   });
 });

@@ -39,8 +39,8 @@ export const copyQueryWorkspace = async (): Promise<FixtureCopy> => {
 
 /**
  * Points turbo's affected base at `HEAD` and hides the runner's `GITHUB_*` (undo with `vi.unstubAllEnvs`): on a GitHub Actions
- * push or pull request, turbo takes the base from the event, ignores `TURBO_SCM_BASE`, cannot find that commit in the fixture
- * repo and treats every file as changed.
+ * push or pull request, a query without a base takes it from the event, cannot find that commit in the fixture repo and treats
+ * every file as changed.
  */
 export const stubLocalScmBase = (): void => {
   const githubKeys = Object.keys(process.env).filter(isGithubKey);

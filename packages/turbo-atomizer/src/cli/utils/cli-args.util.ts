@@ -117,6 +117,7 @@ const parseCommand = (name: CommandName, args: string[]): CliCommand => {
   }
 };
 
+/** Parses argv without the node and script paths; never throws. Bad input becomes a usage command with exit code 2. */
 export const parseCliArgs = (argv: string[]): CliCommand => {
   const [name, ...args] = argv;
 

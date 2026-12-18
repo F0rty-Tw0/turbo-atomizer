@@ -35,6 +35,10 @@ const resolveConfig = (packageDir: string, raw: unknown, source: AtomizerConfigS
   return loaded;
 };
 
+/**
+ * Loads a test package's config from `turbo-atomizer.json` or the `package.json` key and fills in the defaults. Without either
+ * it returns the defaults with source `default`. Throws when both exist or the config is invalid.
+ */
 export const loadAtomizerConfig = async (packageDir: string): Promise<LoadedAtomizerConfig> => {
   const fileConfig = await readAtomizerConfigFile(packageDir);
   const packageConfig = await readPackageJsonConfig(packageDir);

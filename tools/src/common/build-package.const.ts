@@ -46,11 +46,11 @@ export const PACKAGE_BIN: PackageBinMap = {
   'turbo-atomizer': './cli.js'
 };
 
-export const PUBLISHED_FILES = ['**/*.js', '**/*.cjs', '**/*.d.ts', 'schema.json'];
+export const PUBLISHED_FILES = ['**/*.js', '**/*.cjs', '**/*.d.ts', 'schema.json', 'AGENTS.md'];
 
 export const WORKSPACE_ASSETS = ['LICENSE'];
 
-export const PACKAGE_ASSETS = ['README.md'];
+export const PACKAGE_ASSETS = ['README.md', 'AGENTS.md'];
 
 export const CONFIG_SCHEMA_MODULE = 'src/shared/config/common/atomizer-config.schema.ts';
 
