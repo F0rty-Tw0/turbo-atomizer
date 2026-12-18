@@ -2,8 +2,8 @@ import type { TurboJsonDoc } from '../../../shared/turbo/common/turbo-json.type.
 import type { InitReport, PeerVersions } from '../../common/init.type.ts';
 
 export const PEER_VERSIONS_STUB: PeerVersions = {
-  playwright: '1.64.0',
-  turbo: '2.11.7'
+  playwright: '1.66.1',
+  turbo: '2.11.17'
 };
 
 export const TURBO_JSON_DOC_STUB: TurboJsonDoc = {

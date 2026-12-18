@@ -32,8 +32,8 @@ The file tasks use turbo's experimental `command` field. See [The experimental-f
 | Needs              | Version                |
 | ------------------ | ---------------------- |
 | Node               | `>=24`                 |
-| `turbo`            | `>=2.11.7 <2.12.0`     |
-| `@playwright/test` | `>=1.56.0`             |
+| `turbo`            | `>=2.11.17 <2.12.0`    |
+| `@playwright/test` | `>=1.66.1`             |
 | Package manager    | pnpm or npm workspaces |
 
 ## Install
@@ -61,7 +61,7 @@ Do these steps once per test package. The examples use a pnpm workspace with an 
     "web": "workspace:*"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0"
+    "@playwright/test": "1.66.1"
   }
 }
 ```
@@ -410,7 +410,7 @@ A task whose inputs miss a file can replay an old pass after that file changes. 
 
 turbo-atomizer generates tasks with turbo's `command` field, which turbo gates behind `futureFlags.experimentalTaskCommand`. An experimental flag can change or disappear in any turbo release.
 
-- The peer range is narrow (`>=2.11.7 <2.12.0`). `doctor` warns when turbo is outside it and errors when turbo is below it.
+- The peer range is narrow (`>=2.11.17 <2.12.0`). `doctor` warns when turbo is outside it and errors when turbo is below it.
 - If turbo drops `command`, the same generator can write scripts into the generated package's `package.json` instead. That fallback is designed (spec section 12) but not built.
 - `init` sets two root flags. Both are part of turbo's global hash, so the first run after `init` misses every cache once. `affectedUsingTaskInputs` also changes every `--affected` run in the repo from package-level to task-level selection.
 

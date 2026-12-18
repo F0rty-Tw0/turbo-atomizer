@@ -45,7 +45,7 @@ describe('FEATURE: root package.json store', (): void => {
 
       const manifest = await readManifest(copy.directory);
 
-      expect(manifest).toHaveProperty(['devDependencies', 'turbo'], '2.11.7');
+      expect(manifest).toHaveProperty(['devDependencies', 'turbo'], '2.11.17');
     });
 
     it('WHEN the devDependency is ensured twice THEN the second call reports no change', async (): Promise<void> => {
