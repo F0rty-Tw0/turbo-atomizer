@@ -1,3 +1,15 @@
+## 0.0.2 (2026-12-18)
+
+### 🚀 Features
+
+- **turbo-atomizer:** warn when affected finds nothing on the default branch without a base
+
+### 🩹 Fixes
+
+- **turbo-atomizer:** make affected respect TURBO_SCM_BASE and TURBO_SCM_HEAD
+- **turbo-atomizer:** let the supervisor exit once its servers have stopped
+- **turbo-atomizer:** match the version checks to the new peer ranges
+
 ## 0.0.1 (2026-12-14)
 
 First release.
