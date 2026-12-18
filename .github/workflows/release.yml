@@ -105,6 +105,8 @@ jobs:
           name: npm-package
           path: dist/packages/turbo-atomizer
           if-no-files-found: error
+          # Re-running the whole workflow run uploads under the same name again
+          overwrite: true
 
   # Only this job can publish. It has no checkout and installs no dependencies, so none of their code runs next to NPM_TOKEN or the OIDC token
   publish:
@@ -139,4 +141,5 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: 'true'
           PNPM_CONFIG_PROVENANCE: 'true'
-        run: pnpm publish ./npm-package --provenance --access public --no-git-checks
+        # --ignore-scripts: a script planted in the built package.json would otherwise run here with the token
+        run: pnpm publish ./npm-package --provenance --access public --no-git-checks --ignore-scripts
