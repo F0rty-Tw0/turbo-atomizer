@@ -108,7 +108,7 @@ jobs:
           # Re-running the whole workflow run uploads under the same name again
           overwrite: true
 
-  # Only this job can publish. It has no checkout and installs no dependencies, so none of their code runs next to NPM_TOKEN or the OIDC token
+  # Only this job can publish. It has no checkout and installs no dependencies, so none of their code runs next to the OIDC token
   publish:
     needs: release
     runs-on: ubuntu-latest
@@ -133,13 +133,10 @@ jobs:
           runtime: node@24.24.0
           install: false
 
-      - name: Configure npm authentication
-        run: printf '%s\n' '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' >> "$HOME/.npmrc"
-
+      # No npm token: npm trusts this workflow file and environment, set under Trusted publishing in the package's npm settings
       - name: Publish with provenance
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: 'true'
           PNPM_CONFIG_PROVENANCE: 'true'
-        # --ignore-scripts: a script planted in the built package.json would otherwise run here with the token
+        # --ignore-scripts: a script planted in the built package.json would otherwise run here with the OIDC token
         run: pnpm publish ./npm-package --provenance --access public --no-git-checks --ignore-scripts
