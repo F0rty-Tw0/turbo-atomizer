@@ -9,8 +9,6 @@
   },
   "devDependencies": {
     "esbuild": "catalog:dev",
-    "lint-suite": "catalog:dev",
-    "typescript-eslint": "catalog:dev",
     "vitest": "catalog:dev",
     "yaml": "catalog:dev"
   }

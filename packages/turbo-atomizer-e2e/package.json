@@ -8,8 +8,6 @@
     "e2e": "vitest run --config vitest.e2e.config.ts"
   },
   "devDependencies": {
-    "lint-suite": "catalog:dev",
-    "typescript-eslint": "catalog:dev",
     "vitest": "catalog:dev",
     "zod": "catalog:runtime"
   }
