@@ -10,7 +10,10 @@ import type { ProcessEntry, WindowsProcess } from '../common/workspace-process.t
 
 const execFileAsync = promisify(execFile);
 
-const POLL_MS = 250;
+const POLL_MS = 50;
+
+/** How long a killed process may take to leave the process list. */
+const EXIT_TIMEOUT_MS = 10_000;
 
 const PS_LINE = /^\s*(\d+)\s+(.*)$/;
 
@@ -122,17 +125,17 @@ export const killQuietly = (pid: number): void => {
   }
 };
 
-/** Waits up to `timeoutMs` for the supervisor and servers of `root` to stop on their own, then kills what is left. */
-export const settleWorkspaceProcesses = async (root: string, timeoutMs: number): Promise<void> => {
-  const deadline = Date.now() + timeoutMs;
+/**
+ * Kills the supervisor and servers of `root` and waits until they are gone, so their ports are free again. Waiting for
+ * the supervisor's own idle shutdown would cost 5 s per workspace.
+ */
+export const killWorkspaceProcesses = async (root: string): Promise<void> => {
+  const deadline = Date.now() + EXIT_TIMEOUT_MS;
   let pids = await workspacePids(root);
-  let remainingMs = timeoutMs;
 
-  while (pids.length > 0 && remainingMs > 0) {
+  while (pids.length > 0 && Date.now() < deadline) {
+    pids.forEach(killQuietly);
     await sleep(POLL_MS);
     pids = await workspacePids(root);
-    remainingMs = deadline - Date.now();
   }
-
-  pids.forEach(killQuietly);
 };

@@ -7,14 +7,8 @@ import { e2eEnv } from './e2e-env.spec.util.ts';
 import { fillPorts } from './fixture-ports.spec.util.ts';
 import { dryRunTasks, taskHashesOf } from './turbo-summary.spec.util.ts';
 import { quotedPath, runChecked, runCommand } from './workspace-command.spec.util.ts';
-import { settleWorkspaceProcesses } from './workspace-processes.spec.util.ts';
-import {
-  ATOMIZER_PACKAGE,
-  FIXTURE_BASES,
-  INSTALL_COMMANDS,
-  PNPM_WORKSPACE_FILE,
-  PROCESS_SETTLE_MS
-} from '../common/fixture-workspace.const.ts';
+import { killWorkspaceProcesses } from './workspace-processes.spec.util.ts';
+import { ATOMIZER_PACKAGE, FIXTURE_BASES, INSTALL_COMMANDS, PNPM_WORKSPACE_FILE } from '../common/fixture-workspace.const.ts';
 import type {
   CommandEnv,
   FixtureName,
@@ -111,7 +105,7 @@ const workspaceAt = (root: string): FixtureWorkspace => {
   };
 
   const dispose = async (): Promise<void> => {
-    await settleWorkspaceProcesses(root, PROCESS_SETTLE_MS);
+    await killWorkspaceProcesses(root);
     await rm(root, { force: true, recursive: true, maxRetries: RM_RETRIES, retryDelay: RM_RETRY_DELAY_MS });
   };
 

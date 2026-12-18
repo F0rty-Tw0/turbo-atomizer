@@ -8,9 +8,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { settleWorkspaceProcesses } from './workspace-processes.spec.util.ts';
-
-const SETTLE_MS = 1_000;
+import { killWorkspaceProcesses } from './workspace-processes.spec.util.ts';
 
 const EXIT_MS = 1_000;
 
@@ -41,12 +39,12 @@ describe('FEATURE: workspace processes', (): void => {
       return async (): Promise<void> => rm(root, { force: true, recursive: true });
     });
 
-    it('WHEN the process is unrelated to the workspace THEN settling leaves it running', async (): Promise<void> => {
+    it('WHEN the process is unrelated to the workspace THEN the cleanup leaves it running', async (): Promise<void> => {
       const child = startIdle('unrelated');
       const exit = once(child, 'exit');
 
       await logPid(child);
-      await settleWorkspaceProcesses(root, SETTLE_MS);
+      await killWorkspaceProcesses(root);
 
       const exited = await exitsWithin(exit, EXIT_MS);
 
@@ -55,12 +53,12 @@ describe('FEATURE: workspace processes', (): void => {
       expect(exited).toBe(false);
     });
 
-    it('WHEN the process is a fixture server THEN settling kills it', async (): Promise<void> => {
+    it('WHEN the process is a fixture server THEN the cleanup kills it', async (): Promise<void> => {
       const child = startIdle('server.js');
       const exit = once(child, 'exit');
 
       await logPid(child);
-      await settleWorkspaceProcesses(root, SETTLE_MS);
+      await killWorkspaceProcesses(root);
 
       const exited = await exitsWithin(exit, EXIT_MS);
 
