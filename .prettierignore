@@ -7,3 +7,5 @@
 **/test/fixtures/broken-json/
 # Written by tools/src/release.ts, which prepends each new entry
 /packages/turbo-atomizer/CHANGELOG.md
+# Written by pnpm on every install
+/pnpm-lock.yaml
