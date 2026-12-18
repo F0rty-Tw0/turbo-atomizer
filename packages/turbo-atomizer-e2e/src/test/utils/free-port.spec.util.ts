@@ -5,9 +5,15 @@ import { createServer } from 'node:net';
 /** Ports come from 20000–31999, below Linux's ephemeral range (32768+), so no outgoing socket or `listen(0)` takes one between release and the fixture server's bind. */
 const PORT_RANGE_START = 20_000;
 
-const PORT_RANGE_SIZE = 12_000;
+/** Half of the range: each of the two vitest workers (`maxWorkers`) has its own, so parallel spec files never pick the same port. */
+const WORKER_RANGE_SIZE = 6000;
 
-const randomPort = (): number => PORT_RANGE_START + Math.floor(Math.random() * PORT_RANGE_SIZE);
+/** 1 to `maxWorkers`. */
+const workerId = Number(process.env['VITEST_POOL_ID'] ?? '1');
+
+const workerRangeStart = PORT_RANGE_START + (workerId - 1) * WORKER_RANGE_SIZE;
+
+const randomPort = (): number => workerRangeStart + Math.floor(Math.random() * WORKER_RANGE_SIZE);
 
 /** Binds a random port in the range, trying another one while the bind fails (EADDRINUSE). */
 const listenOnFreePort = async (): Promise<Server> => {
