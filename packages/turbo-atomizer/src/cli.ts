@@ -75,9 +75,7 @@ const runCommand = async (command: CliCommand): Promise<number> => {
       return runForTargets(command.package, async (packageDirs): Promise<number> => doctorHandler(packageDirs, RUNNER_ENTRIES));
 
     case 'merge-reports':
-      return runForTargets(command.package, async (packageDirs): Promise<number> =>
-        mergeReportsHandler(packageDirs, RUNNER_ENTRIES.statusReporter)
-      );
+      return runForTargets(command.package, async (packageDirs): Promise<number> => mergeReportsHandler(packageDirs, RUNNER_ENTRIES));
   }
 };
 

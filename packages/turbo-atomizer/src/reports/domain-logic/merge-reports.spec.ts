@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { mergeReports } from './merge-reports.ts';
 import { runPlaywrightMerge } from '../../shared/playwright/data-access/playwright-merge.process.ts';
 import type * as mergeProcess from '../../shared/playwright/data-access/playwright-merge.process.ts';
+import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { toAtomSlug } from '../../sync/utils/atom-slug.util.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
@@ -27,7 +28,6 @@ vi.mock(
 
 const MERGE_TIMEOUT_MS = 120_000;
 const UNWRAPPED_ATOMIZER_CONFIG = '{ "playwrightConfig": "playwright.unwrapped.config.ts" }\n';
-const STATUS_REPORTER_PATH = join(import.meta.dirname, '../../merge-status-reporter.ts');
 const FAILING_SPEC = "import { expect, test } from '@playwright/test';\n\ntest('d fails', () => {\n  expect(1 + 1).toBe(3);\n});\n";
 
 const stderrText = (calls: unknown[][]): string => calls.map(([chunk]): string => String(chunk)).join('');
@@ -65,7 +65,7 @@ describe('FEATURE: merge reports', (): void => {
       beforeAll(async (): Promise<void> => {
         const spy = vi.spyOn(process.stderr, 'write');
 
-        exitCode = await mergeReports(packageDir, STATUS_REPORTER_PATH);
+        exitCode = await mergeReports(packageDir, RUNNER_ENTRIES_STUB);
         stderr = stderrText(spy.mock.calls);
         spy.mockRestore();
       }, MERGE_TIMEOUT_MS);
@@ -101,7 +101,7 @@ describe('FEATURE: merge reports', (): void => {
 
         vi.mocked(runPlaywrightMerge).mockRejectedValueOnce(failure);
 
-        await expect(mergeReports(packageDir, STATUS_REPORTER_PATH)).rejects.toBe(failure);
+        await expect(mergeReports(packageDir, RUNNER_ENTRIES_STUB)).rejects.toBe(failure);
         expect(existsSync(join(packageDir, MERGE_CONFIG_FILE))).toBe(false);
       },
       MERGE_TIMEOUT_MS
@@ -113,7 +113,7 @@ describe('FEATURE: merge reports', (): void => {
         vi.spyOn(process.stderr, 'write').mockReturnValue(true);
         vi.mocked(runPlaywrightMerge).mockResolvedValueOnce(2);
 
-        const exitCode = await mergeReports(packageDir, STATUS_REPORTER_PATH);
+        const exitCode = await mergeReports(packageDir, RUNNER_ENTRIES_STUB);
 
         expect(exitCode).toBe(2);
       },
@@ -127,7 +127,7 @@ describe('FEATURE: merge reports', (): void => {
 
         vi.mocked(runPlaywrightMerge).mockResolvedValueOnce(0);
 
-        const exitCode = await mergeReports(packageDir, STATUS_REPORTER_PATH);
+        const exitCode = await mergeReports(packageDir, RUNNER_ENTRIES_STUB);
 
         expect(exitCode).toBe(1);
         expect(stderrText(spy.mock.calls)).toContain('no merge status');
@@ -157,7 +157,7 @@ describe('FEATURE: merge reports', (): void => {
       async (): Promise<void> => {
         vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-        const exitCode = await mergeReports(packageDir, STATUS_REPORTER_PATH);
+        const exitCode = await mergeReports(packageDir, RUNNER_ENTRIES_STUB);
 
         expect(blobExitCode).toBe(1);
         expect(exitCode).toBe(1);
@@ -180,7 +180,7 @@ describe('FEATURE: merge reports', (): void => {
 
       const spy = vi.spyOn(process.stderr, 'write');
 
-      exitCode = await mergeReports(packageDir, STATUS_REPORTER_PATH);
+      exitCode = await mergeReports(packageDir, RUNNER_ENTRIES_STUB);
       stderr = stderrText(spy.mock.calls);
       spy.mockRestore();
     }, MERGE_TIMEOUT_MS);
@@ -226,7 +226,7 @@ describe('FEATURE: merge reports', (): void => {
       async (): Promise<void> => {
         vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-        const exitCode = await mergeReports(packageDir, STATUS_REPORTER_PATH);
+        const exitCode = await mergeReports(packageDir, RUNNER_ENTRIES_STUB);
 
         expect(exitCode).toBe(1);
         expect(runPlaywrightMerge).not.toHaveBeenCalled();
@@ -253,7 +253,7 @@ describe('FEATURE: merge reports', (): void => {
       async (): Promise<void> => {
         vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-        const exitCode = await mergeReports(packageDir, STATUS_REPORTER_PATH);
+        const exitCode = await mergeReports(packageDir, RUNNER_ENTRIES_STUB);
 
         expect(exitCode).toBe(0);
         expect(runPlaywrightMerge).not.toHaveBeenCalled();
@@ -280,7 +280,7 @@ describe('FEATURE: merge reports', (): void => {
       async (): Promise<void> => {
         const spy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-        const exitCode = await mergeReports(packageDir, STATUS_REPORTER_PATH);
+        const exitCode = await mergeReports(packageDir, RUNNER_ENTRIES_STUB);
 
         expect(exitCode).toBe(0);
         expect(stderrText(spy.mock.calls)).toContain('no file tasks');
@@ -309,7 +309,7 @@ describe('FEATURE: merge reports', (): void => {
       async (): Promise<void> => {
         const spy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-        const exitCode = await mergeReports(packageDir, STATUS_REPORTER_PATH);
+        const exitCode = await mergeReports(packageDir, RUNNER_ENTRIES_STUB);
 
         expect(exitCode).toBe(1);
         expect(stderrText(spy.mock.calls)).toContain('turbo-atomizer sync');
@@ -337,7 +337,7 @@ describe('FEATURE: merge reports', (): void => {
       async (): Promise<void> => {
         const spy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-        const exitCode = await mergeReports(packageDir, STATUS_REPORTER_PATH);
+        const exitCode = await mergeReports(packageDir, RUNNER_ENTRIES_STUB);
 
         expect(exitCode).toBe(1);
         expect(stderrText(spy.mock.calls)).toContain('withAtomizer');
