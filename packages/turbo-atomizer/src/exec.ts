@@ -32,8 +32,9 @@ const startExec = async (): Promise<number> => {
   const runner = getRunner(runnerName, entries);
   const runnerArgs = supervisorRunnerArgs(runnerName);
 
-  const leaseServer = async (packageDir: string, configFile: string): Promise<ServerLease> =>
-    ensureServer(packageDir, configFile, supervisorPath, runnerArgs);
+  const leaseServer = async (packageDir: string, configFile: string): Promise<ServerLease> => {
+    return ensureServer(packageDir, configFile, supervisorPath, runnerArgs);
+  };
 
   const deps: ExecDeps = { atomizerArgs: env.args, ensureServer: leaseServer, runner };
 
