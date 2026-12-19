@@ -2,14 +2,15 @@ import { basename, join, resolve } from 'node:path';
 
 import { z } from 'zod';
 
-import {
-  ATOMIZER_CONFIG_FILE,
-  ATOMIZER_PACKAGE_JSON_KEY,
-  DEFAULT_PLAYWRIGHT_CONFIG,
-  PLAYWRIGHT_CONFIG_FILES
-} from '../../atomizer/common/atomizer.const.ts';
+import { ATOMIZER_CONFIG_FILE, ATOMIZER_PACKAGE_JSON_KEY } from '../../atomizer/common/atomizer.const.ts';
+import { RUNNER_DEFAULTS } from '../../runner/common/runner-defaults.const.ts';
 import { atomizerConfigSchema } from '../common/atomizer-config.schema.ts';
-import type { AtomizerConfig, AtomizerConfigSource, LoadedAtomizerConfig } from '../common/atomizer-config.type.ts';
+import type {
+  AtomizerConfig,
+  AtomizerConfigSource,
+  LoadedAtomizerConfig,
+  ParsedAtomizerConfig
+} from '../common/atomizer-config.type.ts';
 import { ConfigConflictException } from '../common/config-conflict.exception.ts';
 import { ConfigInvalidException } from '../common/config-invalid.exception.ts';
 import { findRunnerConfig, readAtomizerConfigFile, readPackageJsonConfig } from '../data-access/atomizer-config.store.ts';
@@ -20,22 +21,42 @@ const configLocation = (packageDir: string, source: AtomizerConfigSource): strin
   return join(packageDir, ATOMIZER_CONFIG_FILE);
 };
 
+/** Describes a config field that belongs to another runner, or returns `undefined` when there is none. */
+const wrongFieldDetails = (parsed: ParsedAtomizerConfig): string | undefined => {
+  const ownField = RUNNER_DEFAULTS[parsed.runner].configField;
+
+  for (const [owner, { configField }] of Object.entries(RUNNER_DEFAULTS)) {
+    const isWrongField = configField !== ownField && parsed[configField] !== undefined;
+
+    if (isWrongField) return `"${configField}" needs "runner": "${owner}"; this package uses "${parsed.runner}"`;
+  }
+
+  return undefined;
+};
+
 const resolveConfig = (packageDir: string, raw: unknown, source: AtomizerConfigSource): LoadedAtomizerConfig => {
   const result = atomizerConfigSchema.safeParse(raw);
+  const location = configLocation(packageDir, source);
 
   if (!result.success) {
-    const location = configLocation(packageDir, source);
     const details = z.prettifyError(result.error);
 
     throw new ConfigInvalidException(location, details, { cause: result.error });
   }
 
+  const wrongField = wrongFieldDetails(result.data);
+
+  if (wrongField !== undefined) throw new ConfigInvalidException(location, wrongField);
+
+  // At most one of the two is set: the check above rejects the other runner's field.
+  const { playwrightConfig, vitestConfig, ...fields } = result.data;
+  const ownConfigFile = playwrightConfig ?? vitestConfig;
+  const defaults = RUNNER_DEFAULTS[fields.runner];
   const packageName = basename(resolve(packageDir));
-  const { playwrightConfig, ...fields } = result.data;
   const generatedPackage = fields.generatedPackage ?? `tools/${packageName}-atoms`;
-  const configFile =
-    playwrightConfig ?? findRunnerConfig(packageDir, { configFiles: PLAYWRIGHT_CONFIG_FILES }) ?? DEFAULT_PLAYWRIGHT_CONFIG;
-  const config: AtomizerConfig = { ...fields, configFile, generatedPackage, runner: 'playwright' };
+  const configFile = ownConfigFile ?? findRunnerConfig(packageDir, defaults) ?? defaults.configFiles[0];
+  const snapshotGlobs = fields.snapshotGlobs ?? defaults.snapshotGlobs;
+  const config: AtomizerConfig = { ...fields, configFile, generatedPackage, snapshotGlobs };
   const hasGeneratedPackage = fields.generatedPackage !== undefined;
   const loaded: LoadedAtomizerConfig = { config, hasGeneratedPackage, source };
 

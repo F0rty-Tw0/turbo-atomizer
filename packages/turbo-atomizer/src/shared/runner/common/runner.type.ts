@@ -69,3 +69,13 @@ export type Runner = {
   readonly toListLine: (absPath: string, rootDir: string, packageDir: string) => string;
   readonly validateListLine: (line: string) => string | undefined;
 };
+
+type RunnerConfigFacts = {
+  /** Never empty, because the first one is the default. */
+  readonly configFiles: [string, ...string[]];
+  /** The test tool's name in messages. */
+  readonly label: string;
+};
+
+/** What loading the config needs to know about a runner, before the `Runner` exists. */
+export type RunnerDefaults = Pick<Runner, 'configField' | 'configFiles' | 'snapshotGlobs'> & RunnerConfigFacts;
