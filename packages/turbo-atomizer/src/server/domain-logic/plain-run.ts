@@ -7,7 +7,7 @@ import { toStringEnv } from '../../shared/atomizer/utils/string-env.util.ts';
 import type { VitestServerFact } from '../../shared/vitest/common/vitest-provided.type.ts';
 import { ServerFailedException } from '../common/server-failed.exception.ts';
 import type { LaunchOptions, RunningServer } from '../common/server.type.ts';
-import { stopServer } from '../data-access/server.process.ts';
+import { killOnExit, stopServer } from '../data-access/server.process.ts';
 import { takeOverTermination } from '../data-access/termination.process.ts';
 import { serverEnvOf } from '../utils/server-env.util.ts';
 
@@ -51,8 +51,9 @@ const toServerFailure = (error: unknown): ServerFailedException => {
 
 /**
  * Starts the web servers of a vitest run outside turbo and puts the values their `wait` patterns captured into `process.env`.
- * From here until the teardown, SIGINT and SIGTERM stop them before the process ends. Returns the teardown. A failed start stops
- * what it started, then throws.
+ * From here until the teardown is done, SIGINT and SIGTERM stop them before the process ends, and any other exit kills them:
+ * vitest exits by itself when the teardown takes longer than `teardownTimeout`. Returns the teardown. A failed start stops what
+ * it started, then throws.
  */
 export const startPlainServers = async (facts: VitestServerFact[], configDir: string): Promise<() => Promise<void>> => {
   const servers: RunningServer[] = [];
@@ -63,7 +64,7 @@ export const startPlainServers = async (facts: VitestServerFact[], configDir: st
   const onSpawn = (server: RunningServer): void => {
     const restore = takeOverTermination(async (): Promise<void> => stopServer(server));
 
-    restores.push(restore);
+    restores.push(restore, killOnExit(server));
     servers.push(server);
   };
 

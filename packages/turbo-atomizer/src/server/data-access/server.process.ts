@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -17,8 +17,10 @@ const signalGroup = (pid: number, signal: NodeJS.Signals): void => {
   }
 };
 
+const taskkillArgs = (pid: number): string[] => ['/pid', String(pid), '/T', '/F'];
+
 const killWindowsTree = async (pid: number): Promise<void> => {
-  const taskkill = spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
+  const taskkill = spawn('taskkill', taskkillArgs(pid), { stdio: 'ignore', windowsHide: true });
 
   await once(taskkill, 'close');
 };
@@ -50,4 +52,31 @@ export const stopServer = async (server: RunningServer): Promise<void> => {
   }
 
   signalGroup(pid, 'SIGKILL');
+};
+
+/** Has no `await`, so it also works while the process exits. Never throws: `spawnSync` returns its failure instead. */
+const killServerNow = ({ child }: RunningServer): void => {
+  const pid = child.pid;
+
+  if (pid === undefined) return;
+
+  if (!isWindows) {
+    // Also when the shell that leads the group has exited: what it started can still run
+    signalGroup(pid, 'SIGKILL');
+
+    return;
+  }
+
+  const exited = hasExited(child);
+
+  if (!exited) spawnSync('taskkill', taskkillArgs(pid), { stdio: 'ignore', windowsHide: true });
+};
+
+/** Until the returned function is called, an exit of this process kills the server at once, without `gracefulShutdown`. */
+export const killOnExit = (server: RunningServer): (() => void) => {
+  const onExit = (): void => killServerNow(server);
+
+  process.on('exit', onExit);
+
+  return (): void => void process.removeListener('exit', onExit);
 };

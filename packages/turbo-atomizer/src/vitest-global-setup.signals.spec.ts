@@ -21,7 +21,7 @@ const EXITS = [
 ] as const;
 
 // Ctrl-C on Windows is not covered by a test: there `child.kill` ends the process without a signal.
-describe.skipIf(IS_WINDOWS)('FEATURE: vitest global setup on signals and reruns', { timeout: RUN_TIMEOUT_MS }, (): void => {
+describe.skipIf(IS_WINDOWS)('FEATURE: vitest global setup on signals, reruns and exits', { timeout: RUN_TIMEOUT_MS }, (): void => {
   let copy: FixtureCopy;
   let env: Record<string, string>;
   let run: VitestRun | undefined;
@@ -125,6 +125,21 @@ describe.skipIf(IS_WINDOWS)('FEATURE: vitest global setup on signals and reruns'
       await run.finished;
 
       expect(wereAlive).toStrictEqual([true]);
+      await expect(areStopped(pids)).resolves.toBe(true);
+    });
+  });
+
+  describe('GIVEN vitest in watch mode and a server that needs longer to stop than teardownTimeout', (): void => {
+    it('WHEN the user quits THEN vitest exits during the teardown and the server is killed', async (): Promise<void> => {
+      const args = ['watch', '--teardownTimeout=200', '--reporter=default', '--reporter=./quit-reporter.ts'];
+
+      run = startVitest(copy.directory, args, { ...env, ['ATOMIZER_FIXTURE_SERVER']: 'slow-stop' });
+
+      const { output } = await run.finished;
+      const pids = await startedPids(copy.directory);
+
+      expect(output).toContain('close timed out after 200ms');
+      expect(pids).toHaveLength(1);
       await expect(areStopped(pids)).resolves.toBe(true);
     });
   });

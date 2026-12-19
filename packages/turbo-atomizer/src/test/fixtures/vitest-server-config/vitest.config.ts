@@ -21,6 +21,8 @@ const script = 'node ../../fixtures/server-config/static-server.mjs --starts-log
 const command = `${script} --port ${port}`;
 const secondCommand = `${script} --port ${secondPort}`;
 const quickKill = { signal: 'SIGTERM', timeout: 500 } as const;
+/** Longer than any case waits. */
+const slowKill = { signal: 'SIGTERM', timeout: 60_000 } as const;
 const failing = `node -e "console.error('fixture server failed'); process.exit(1)"`;
 const needsFirstSteps = [
   `require('node:fs').appendFileSync('.atomizer/starts.log', process.pid + '\\n')`,
@@ -42,6 +44,7 @@ const servers: Record<string, WebServerOptions | WebServerOptions[]> = {
   ok,
   'second-fails': [ok, { command: failing, url: secondUrl }],
   slow: { command: `${command} --delay 10000`, url },
+  'slow-stop': { command: `${command} --ignore-sigterm`, gracefulShutdown: slowKill, url },
   stubborn: { command: `${command} --ignore-sigterm`, gracefulShutdown: quickKill, url },
   two: [
     { command: `${command} --delay 500`, url },
