@@ -30,17 +30,23 @@ export const spawnServer = (command: string, cwd: string, env: Record<string, st
   return spawn(command, { cwd, detached: !isWindows, env, shell: true, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
 };
 
-/** POSIX: `gracefulShutdown.signal` to the group, up to `gracefulShutdown.timeout` for it to close, then SIGKILL. Windows: `taskkill /T /F`. */
+/** POSIX: `gracefulShutdown.signal` to the group, up to `gracefulShutdown.timeout` for it to close, then SIGKILL. Windows: `taskkill /T /F`, unless it has exited. */
 export const stopServer = async (server: RunningServer): Promise<void> => {
   const { child, fact } = server;
   const pid = child.pid;
 
   if (pid === undefined) return;
 
-  if (isWindows) return killWindowsTree(pid);
+  const exited = hasExited(child);
+
+  if (isWindows) {
+    // Windows can have given the pid of an exited server to another process
+    if (exited) return;
+
+    return killWindowsTree(pid);
+  }
 
   const shutdown = fact.gracefulShutdown ?? DEFAULT_GRACEFUL_SHUTDOWN;
-  const exited = hasExited(child);
 
   if (!exited) {
     const closed = once(child, 'close');
