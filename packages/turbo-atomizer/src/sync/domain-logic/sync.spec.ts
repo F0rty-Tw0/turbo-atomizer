@@ -265,7 +265,7 @@ describe('FEATURE: sync one test package', (): void => {
     );
 
     it(
-      'WHEN specGlobs leave out .e2e files THEN only the given globs are excluded from the inputs',
+      'WHEN specGlobs is set THEN it replaces the default in the inputs',
       async (): Promise<void> => {
         await writeAtomizerConfig(packageDir, { specGlobs: ['**/*.spec.ts'] });
 

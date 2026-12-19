@@ -7,7 +7,7 @@ turbo-atomizer makes one turbo task per Playwright or vitest spec file. A packag
 ## Rules
 
 1. Never edit the generated package (default `tools/<test package dir>-atoms`). Change the specs or the config, then run `sync`.
-2. After you add, rename or delete a spec, or change the atomizer config, run `npx turbo-atomizer sync` and include the generated `turbo.json` in the change.
+2. After you add, rename or delete a spec, change the atomizer config, or upgrade turbo-atomizer, run `npx turbo-atomizer sync` and include the generated `turbo.json` in the change.
 3. Keep a Playwright config's default export wrapped in `withAtomizer`. Wrap a vitest config only when its tests need a web server.
 4. Specs must not depend on each other. Each file runs in its own Playwright or vitest process, in any order.
 5. Never add a `package.json` script named like the task (default `e2e-ci`) to the test package.
