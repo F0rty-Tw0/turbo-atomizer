@@ -121,6 +121,20 @@ describe('FEATURE: plain run', (): void => {
     let silent: Server;
     let sockets: Socket[];
 
+    /** Its url accepts connections and never answers, so the probe before the spawn waits. */
+    const silentServer = (): VitestServerFact => {
+      const address = silent.address();
+      const port = isAddressInfo(address) ? address.port : 0;
+      const fact: VitestServerFact = { ...STUBBORN, url: `http://127.0.0.1:${String(port)}/` };
+
+      return fact;
+    };
+
+    const endProbe = (): void => {
+      silent.close();
+      sockets.forEach((socket): Socket => socket.destroy());
+    };
+
     beforeEach(async (): Promise<void> => {
       sockets = [];
       silent = createServer((socket): void => void sockets.push(socket));
@@ -133,17 +147,35 @@ describe('FEATURE: plain run', (): void => {
     });
 
     it('WHEN SIGINT arrives THEN the second one is stopped too before the process exits', async (): Promise<void> => {
-      const address = silent.address();
-      const port = isAddressInfo(address) ? address.port : 0;
-      const second: VitestServerFact = { ...STUBBORN, url: `http://127.0.0.1:${String(port)}/` };
+      const second = silentServer();
 
       const starting = startPlainServers([STUBBORN, second], configDir).catch((reason: unknown): unknown => reason);
 
       // The probe of the second server's url waits for an answer, so nothing is spawned for it yet.
       await vi.waitFor((): void => expect(sockets).toHaveLength(1), { timeout: 10_000 });
       process.emit('SIGINT');
-      silent.close();
-      sockets.forEach((socket): Socket => socket.destroy());
+      endProbe();
+      await vi.waitFor((): void => expect(exit).toHaveBeenCalledExactlyOnceWith(130), { timeout: 10_000 });
+
+      const pids = await readPids();
+      const wereStopped = await areStopped(pids);
+
+      pids.filter(isAlive).forEach((pid): boolean => process.kill(pid, 'SIGKILL'));
+      await starting;
+
+      expect(pids).toHaveLength(2);
+      expect(wereStopped).toBe(true);
+    }, 20_000);
+
+    it('WHEN SIGINT arrives and the second one belongs to another project THEN both are stopped before the process exits', async (): Promise<void> => {
+      teardown = await startPlainServers([STUBBORN], configDir);
+
+      const second = silentServer();
+      const starting = startPlainServers([second], configDir).catch((reason: unknown): unknown => reason);
+
+      await vi.waitFor((): void => expect(sockets).toHaveLength(1), { timeout: 10_000 });
+      process.emit('SIGINT');
+      endProbe();
       await vi.waitFor((): void => expect(exit).toHaveBeenCalledExactlyOnceWith(130), { timeout: 10_000 });
 
       const pids = await readPids();

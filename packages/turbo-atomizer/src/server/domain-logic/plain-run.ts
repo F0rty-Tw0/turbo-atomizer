@@ -7,14 +7,21 @@ import { toStringEnv } from '../../shared/atomizer/utils/string-env.util.ts';
 import type { VitestServerFact } from '../../shared/vitest/common/vitest-provided.type.ts';
 import { ServerFailedException } from '../common/server-failed.exception.ts';
 import type { LaunchOptions, RunningServer } from '../common/server.type.ts';
+import { stopServer } from '../data-access/server.process.ts';
 import { takeOverTermination } from '../data-access/termination.process.ts';
 import { serverEnvOf } from '../utils/server-env.util.ts';
 
 /** A plain run does not print server output; a failed launch brings the tail of it along. */
 const dropOutput = (): Writable => new Writable({ write: (_chunk, _encoding, done): void => done() });
 
-/** Launches in order, each server after the one before it is ready, and adds each one to `servers` as soon as it is spawned. */
-const launchAll = async (facts: VitestServerFact[], configDir: string, servers: RunningServer[]): Promise<Record<string, string>> => {
+const nothingToStop = async (): Promise<void> => Promise.resolve();
+
+/** Launches in order, each server after the one before it is ready, and calls `onSpawn` with each one as soon as it is spawned. */
+const launchAll = async (
+  facts: VitestServerFact[],
+  configDir: string,
+  onSpawn: (server: RunningServer) => void
+): Promise<Record<string, string>> => {
   const processEnv = toStringEnv(process.env);
   const log = dropOutput();
   const captured: Record<string, string> = {};
@@ -23,7 +30,7 @@ const launchAll = async (facts: VitestServerFact[], configDir: string, servers: 
     const env = serverEnvOf(processEnv, fact.env);
     const options: LaunchOptions = {
       allowUnprobed: true,
-      onSpawn: (server): void => void servers.push(server),
+      onSpawn,
       reuseExisting: fact.reuseExistingServer ?? false
     };
     const outcome = await launchWebServer(fact, { configDir, env }, log, options);
@@ -34,16 +41,6 @@ const launchAll = async (facts: VitestServerFact[], configDir: string, servers: 
   }
 
   return captured;
-};
-
-/** A server can be spawned while the ones before it are still stopping, so this goes on until no new one has appeared. */
-const stopAll = async (servers: RunningServer[]): Promise<void> => {
-  let count: number;
-
-  do {
-    count = servers.length;
-    await stopWebServers(servers);
-  } while (servers.length > count);
 };
 
 const toServerFailure = (error: unknown): ServerFailedException => {
@@ -59,19 +56,27 @@ const toServerFailure = (error: unknown): ServerFailedException => {
  */
 export const startPlainServers = async (facts: VitestServerFact[], configDir: string): Promise<() => Promise<void>> => {
   const servers: RunningServer[] = [];
-  const stop = async (): Promise<void> => stopAll(servers);
-  const restoreListeners = takeOverTermination(stop);
+  // Before the first spawn, so that no other listener can end the process while a server is being spawned
+  const restores = [takeOverTermination(nothingToStop)];
+
+  // One takeover per server: a server spawned while a signal is stopping the others is then stopped too
+  const onSpawn = (server: RunningServer): void => {
+    const restore = takeOverTermination(async (): Promise<void> => stopServer(server));
+
+    restores.push(restore);
+    servers.push(server);
+  };
 
   const teardown = async (): Promise<void> => {
     try {
-      await stop();
+      await stopWebServers(servers);
     } finally {
-      restoreListeners();
+      restores.forEach((restore): void => restore());
     }
   };
 
   try {
-    const captured = await launchAll(facts, configDir, servers);
+    const captured = await launchAll(facts, configDir, onSpawn);
 
     Object.assign(process.env, captured);
 
