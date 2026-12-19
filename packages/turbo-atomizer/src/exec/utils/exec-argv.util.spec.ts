@@ -73,6 +73,20 @@ describe('FEATURE: exec argv', () => {
     });
   });
 
+  describe('GIVEN the runner exec flag', () => {
+    it('WHEN parsed THEN the Playwright args omit it', () => {
+      const execArgs = parseExecArgv([...TASK_ARGV, '--config=pw.ts', '--atomizer-runner=playwright', '--headed'], NO_ENV_ARGS);
+
+      expect(execArgs.playwrightArgs).toStrictEqual(['--config=pw.ts', '--headed']);
+    });
+
+    it('WHEN it is the value of --grep THEN it stays a Playwright arg', () => {
+      const execArgs = parseExecArgv([...TASK_ARGV, '--grep', '--atomizer-runner=playwright'], NO_ENV_ARGS);
+
+      expect(execArgs.playwrightArgs).toStrictEqual(['--grep', '--atomizer-runner=playwright']);
+    });
+  });
+
   describe('GIVEN a Playwright config arg', () => {
     it.each([['--config=pw.ts'], ['--config', 'pw.ts'], ['-c', 'pw.ts'], ['-cpw.ts']])(
       'WHEN %s is parsed THEN the config file is pw.ts',

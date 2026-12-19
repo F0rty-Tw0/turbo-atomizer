@@ -3,7 +3,8 @@ import { join, resolve } from 'node:path';
 import { queryTurboFacts } from './doctor-turbo-facts.ts';
 import { generatedPackageFor } from '../../init/utils/generated-package.util.ts';
 import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
-import type { DescribeOptions, RunnerEntries } from '../../shared/runner/common/runner.type.ts';
+import { METADATA_ONLY } from '../../shared/runner/common/runner.const.ts';
+import type { RunnerEntries } from '../../shared/runner/common/runner.type.ts';
 import { getRunner } from '../../shared/runner/domain-logic/runner-registry.ts';
 import { readTurboJson } from '../../shared/turbo/data-access/turbo-json.store.ts';
 import { getTurboVersion } from '../../shared/turbo/data-access/turbo-version.path.ts';
@@ -28,8 +29,6 @@ const ATOMS_TURBO_JSON = 'turbo.json';
 const TASK_COMMAND_FLAG = 'experimentalTaskCommand';
 
 const AFFECTED_FLAG = 'affectedUsingTaskInputs';
-
-const METADATA_ONLY: DescribeOptions = { captureServerEnv: false, listSpecs: false };
 
 const UNKNOWN_SYNC_STATUS: SyncStatus = { stale: undefined, rejectedSpecs: [] };
 

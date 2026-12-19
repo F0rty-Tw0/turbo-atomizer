@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ownRendezvousPath, ownRendezvousToken } from './rendezvous.ts';
 import { runSupervisor } from './supervisor.ts';
+import { PLAYWRIGHT_RUNNER_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { ServerMessage } from '../common/server-protocol.type.ts';
@@ -84,7 +85,7 @@ describe('FEATURE: supervisor', (): void => {
     });
 
     it('WHEN the supervisor runs THEN it exits at once and never unlinks the live socket', async (): Promise<void> => {
-      await runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough());
+      await runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
 
       await expect(exists(socketPath)).resolves.toBe(true);
       await expect(exists(lockPathOf(socketPath))).resolves.toBe(false);
@@ -94,7 +95,7 @@ describe('FEATURE: supervisor', (): void => {
       const logPath = join(copy.directory, '.atomizer/server.log');
 
       await writeFile(logPath, PREVIOUS_LOG);
-      await runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough());
+      await runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
 
       await expect(readFile(logPath, 'utf8')).resolves.toBe(PREVIOUS_LOG);
       await expect(exists(`${logPath}.1`)).resolves.toBe(false);
@@ -103,7 +104,7 @@ describe('FEATURE: supervisor', (): void => {
 
   describe('GIVEN a free rendezvous and a package with idleMs 500', (): void => {
     it('WHEN one client is served and leaves THEN the supervisor exits and frees the rendezvous', async (): Promise<void> => {
-      const run = runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough());
+      const run = runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
 
       const client = await connectWhenListening(socketPath);
       const token = ownRendezvousToken(socketPath);
@@ -124,7 +125,7 @@ describe('FEATURE: supervisor', (): void => {
 
       await writeFile(logPath, PREVIOUS_LOG);
 
-      const run = runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough());
+      const run = runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
       const client = await connectWhenListening(socketPath);
 
       const token = ownRendezvousToken(socketPath);

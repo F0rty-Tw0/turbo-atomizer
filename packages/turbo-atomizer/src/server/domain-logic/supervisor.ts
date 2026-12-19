@@ -4,7 +4,9 @@ import type { Writable } from 'node:stream';
 import { claimRendezvous, ownRendezvousPath, ownRendezvousToken, preparePrivateDir, releaseRendezvous } from './rendezvous.ts';
 import { SupervisorLoop } from './supervisor-loop.ts';
 import { DEFAULT_SERVER_IDLE_MS } from '../../shared/atomizer/common/atomizer.const.ts';
+import { errorMessageOf } from '../../shared/atomizer/utils/error-message.util.ts';
 import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
+import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import type { SupervisorLoopOptions } from '../common/server.type.ts';
 import { rotateServerLog } from '../data-access/supervisor.process.ts';
 
@@ -18,8 +20,7 @@ const loadSettings = async (packageDir: string): Promise<SupervisorSettings> => 
 
     return settings;
   } catch (error) {
-    const unknownFailure = String(error);
-    const startupFailure = error instanceof Error ? error.message : unknownFailure;
+    const startupFailure = errorMessageOf(error);
     const settings: SupervisorSettings = { idleMs: DEFAULT_SERVER_IDLE_MS, startupFailure };
 
     return settings;
@@ -27,7 +28,7 @@ const loadSettings = async (packageDir: string): Promise<SupervisorSettings> => 
 };
 
 /** The detached supervisor of spec §7: one per test package, sharing its web servers until it has been idle for `server.idleMs`. */
-export const runSupervisor = async (packageDir: string, configFile: string, log: Writable): Promise<void> => {
+export const runSupervisor = async (packageDir: string, configFile: string, log: Writable, runner: Runner): Promise<void> => {
   const root = resolve(packageDir);
   const socketPath = ownRendezvousPath(root);
   const settings = await loadSettings(root);
@@ -35,7 +36,7 @@ export const runSupervisor = async (packageDir: string, configFile: string, log:
   await preparePrivateDir(socketPath);
 
   const token = ownRendezvousToken(socketPath);
-  const options: SupervisorLoopOptions = { packageDir: root, configFile, log, token, ...settings };
+  const options: SupervisorLoopOptions = { packageDir: root, configFile, log, runner, token, ...settings };
   const loop = new SupervisorLoop(options);
   const server = await claimRendezvous(socketPath, loop.onConnection);
 

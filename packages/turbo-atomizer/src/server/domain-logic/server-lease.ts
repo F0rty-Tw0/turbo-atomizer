@@ -59,12 +59,10 @@ const connectWithBackoff = async (socketPath: string, spawn: () => Promise<void>
 };
 
 /** Spec §7 Start step 1: connect, or spawn the supervisor and retry with backoff. */
-const connectSupervisor = async (socketPath: string, packageDir: string, configFile: string, supervisorPath: string): Promise<Socket> => {
+const connectSupervisor = async (socketPath: string, spawn: () => Promise<void>): Promise<Socket> => {
   const existing = await tryConnect(socketPath);
 
   if (existing !== undefined) return existing;
-
-  const spawn = async (): Promise<void> => startSupervisor(supervisorPath, packageDir, configFile);
 
   await spawn();
 
@@ -120,10 +118,17 @@ const awaitAnswer = async (socket: Socket, socketPath: string, token: string): P
 /**
  * Leases the package's shared web servers from its supervisor, starting one when none listens.
  * The lease holds the connection open; `release` closes it, and a crashed exec releases by dropping it.
+ * `runnerArgs` end the supervisor's command line.
  */
-export const ensureServer = async (packageDir: string, configFile: string, supervisorPath: string): Promise<ServerLease> => {
+export const ensureServer = async (
+  packageDir: string,
+  configFile: string,
+  supervisorPath: string,
+  runnerArgs: string[]
+): Promise<ServerLease> => {
   const root = resolve(packageDir);
   const socketPath = ownRendezvousPath(root);
+  const spawn = async (): Promise<void> => startSupervisor(supervisorPath, root, configFile, runnerArgs);
 
   await preparePrivateDir(socketPath);
 
@@ -132,7 +137,7 @@ export const ensureServer = async (packageDir: string, configFile: string, super
   for (let attempt = 0; attempt < LEASE_ATTEMPTS; attempt += 1) {
     if (attempt > 0) await sleep(nextProbeDelay(attempt - 1));
 
-    const socket = await connectSupervisor(socketPath, root, configFile, supervisorPath);
+    const socket = await connectSupervisor(socketPath, spawn);
     const lease = await awaitAnswer(socket, socketPath, token);
 
     if (lease !== undefined) return lease;

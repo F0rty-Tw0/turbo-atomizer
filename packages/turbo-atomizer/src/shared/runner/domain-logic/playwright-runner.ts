@@ -2,7 +2,6 @@ import { checkPlaywrightMetadata } from '../../../doctor/utils/doctor-metadata.u
 import { runPlaywrightFile } from '../../../exec/domain-logic/playwright-file-run.ts';
 import { parsePlaywrightExecArgs } from '../../../exec/utils/playwright-exec-args.util.ts';
 import { initNextSteps } from '../../../init/utils/init-summary.util.ts';
-import { BLOB_FILE } from '../../../reports/common/reports.const.ts';
 import { mergePlaywrightReports } from '../../../reports/domain-logic/playwright-merge.ts';
 import { toListLine } from '../../../sync/utils/list-line.util.ts';
 import { validateListLine } from '../../../sync/utils/spec-validation.util.ts';
@@ -19,6 +18,9 @@ import { listSpecs } from '../../playwright/data-access/playwright-list.process.
 import { getPlaywrightVersion } from '../../playwright/data-access/playwright-version.path.ts';
 import { checkPlaywrightVersion } from '../../workspace/utils/peer-versions.util.ts';
 import type { DescribeOptions, FileRun, MergeInput, Runner, RunnerEntries, RunnerExecArgs } from '../common/runner.type.ts';
+
+/** Blob report exec writes under `.atomizer/<slug>/`. */
+const BLOB_FILE = 'blob.zip';
 
 const SERVER_ENV = { [TURBO_ATOMIZER_SERVER_ENV_ENV]: '1' };
 

@@ -4,7 +4,8 @@ import { planInit } from './init-preflight.ts';
 import { MERGE_CONFIG_FILE } from '../../reports/common/reports.const.ts';
 import { ATOMIZER_CONFIG_FILE, ATOMIZER_OUTPUT_DIR } from '../../shared/atomizer/common/atomizer.const.ts';
 import { writeAtomizerConfigFile } from '../../shared/config/data-access/atomizer-config.store.ts';
-import type { DescribeOptions, Runner, RunnerEntries } from '../../shared/runner/common/runner.type.ts';
+import { METADATA_ONLY } from '../../shared/runner/common/runner.const.ts';
+import type { Runner, RunnerEntries } from '../../shared/runner/common/runner.type.ts';
 import type { JsonEdit } from '../../shared/turbo/common/turbo-json.type.ts';
 import { editTurboJson } from '../../shared/turbo/data-access/turbo-json.store.ts';
 import { getTurboVersion } from '../../shared/turbo/data-access/turbo-version.path.ts';
@@ -24,8 +25,6 @@ type InitChange = {
 };
 
 const CLI_PACKAGE = 'turbo-atomizer';
-
-const METADATA_ONLY: DescribeOptions = { captureServerEnv: false, listSpecs: false };
 
 const GITIGNORE_LINES = [`${ATOMIZER_OUTPUT_DIR}/`, MERGE_CONFIG_FILE];
 

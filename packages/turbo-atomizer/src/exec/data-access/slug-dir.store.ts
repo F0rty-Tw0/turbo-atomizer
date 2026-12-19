@@ -5,13 +5,13 @@ import { ATOMIZER_OUTPUT_DIR } from '../../shared/atomizer/common/atomizer.const
 import type { SlugPaths } from '../common/exec.type.ts';
 
 /** Deletes and recreates `.atomizer/<slug>/`, so no stale report survives, and returns its paths. */
-export const resetSlugDir = async (packageDir: string, slug: string): Promise<SlugPaths> => {
+export const resetSlugDir = async (packageDir: string, slug: string, blobFile: string): Promise<SlugPaths> => {
   const dir = join(packageDir, ATOMIZER_OUTPUT_DIR, slug);
   const paths: SlugPaths = {
     dir,
     testList: join(dir, 'test-list.txt'),
     testResults: join(dir, 'test-results'),
-    blob: join(dir, 'blob.zip'),
+    blob: join(dir, blobFile),
     html: join(dir, 'html'),
     json: join(dir, 'report.json'),
     junit: join(dir, 'junit.xml'),

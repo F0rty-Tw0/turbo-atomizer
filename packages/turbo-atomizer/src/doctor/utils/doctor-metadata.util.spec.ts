@@ -1,13 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkMetadata } from './doctor-metadata.util.ts';
+import { checkPlaywrightMetadata } from './doctor-metadata.util.ts';
 import type { AtomizerMetadata, WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
+import { HELPER_MISSING_FINDING } from '../common/doctor.const.ts';
 import { DOCTOR_METADATA_STUB, WEB_SERVER_STUB } from '../test/stubs/doctor-facts.stub.ts';
 
 describe('FEATURE: doctor metadata checks', (): void => {
+  describe('GIVEN a config that reports no metadata', (): void => {
+    it('WHEN it is checked THEN the missing helper is the only finding', (): void => {
+      const findings = checkPlaywrightMetadata(undefined);
+
+      expect(findings).toStrictEqual([HELPER_MISSING_FINDING]);
+    });
+  });
+
   describe('GIVEN metadata with nothing custom', (): void => {
     it('WHEN it is checked THEN there are no findings', (): void => {
-      const findings = checkMetadata(DOCTOR_METADATA_STUB);
+      const findings = checkPlaywrightMetadata(DOCTOR_METADATA_STUB);
 
       expect(findings).toStrictEqual([]);
     });
@@ -17,7 +26,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
     it('WHEN a server has a url THEN there are no findings', (): void => {
       const metadata: AtomizerMetadata = { ...DOCTOR_METADATA_STUB, webServers: [WEB_SERVER_STUB] };
 
-      const findings = checkMetadata(metadata);
+      const findings = checkPlaywrightMetadata(metadata);
 
       expect(findings).toStrictEqual([]);
     });
@@ -26,7 +35,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
       const server: WebServerFact = { command: 'npm run start', port: 3000 };
       const metadata: AtomizerMetadata = { ...DOCTOR_METADATA_STUB, webServers: [server] };
 
-      const findings = checkMetadata(metadata);
+      const findings = checkPlaywrightMetadata(metadata);
 
       expect(findings).toStrictEqual([]);
     });
@@ -35,7 +44,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
       const server: WebServerFact = { command: 'npm run worker' };
       const metadata: AtomizerMetadata = { ...DOCTOR_METADATA_STUB, webServers: [WEB_SERVER_STUB, server] };
 
-      const findings = checkMetadata(metadata);
+      const findings = checkPlaywrightMetadata(metadata);
 
       expect(findings).toMatchObject([{ level: 'error', code: 'server-unshareable' }]);
       expect(findings[0]?.message).toContain('npm run worker');
@@ -46,7 +55,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
     it('WHEN they are checked THEN a setup-projects warning names them', (): void => {
       const metadata: AtomizerMetadata = { ...DOCTOR_METADATA_STUB, setupProjects: ['setup'] };
 
-      const findings = checkMetadata(metadata);
+      const findings = checkPlaywrightMetadata(metadata);
 
       expect(findings).toMatchObject([{ level: 'warning', code: 'setup-projects' }]);
       expect(findings[0]?.message).toContain('setup');
@@ -57,7 +66,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
     it('WHEN every project keeps the defaults THEN there are no findings', (): void => {
       const metadata: AtomizerMetadata = { ...DOCTOR_METADATA_STUB, snapshotDirs: [null], snapshotPathTemplates: [null] };
 
-      const findings = checkMetadata(metadata);
+      const findings = checkPlaywrightMetadata(metadata);
 
       expect(findings).toStrictEqual([]);
     });
@@ -65,7 +74,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
     it('WHEN a project sets snapshotDir THEN a custom-snapshot-path warning is returned', (): void => {
       const metadata: AtomizerMetadata = { ...DOCTOR_METADATA_STUB, snapshotDirs: [null, 'snaps'] };
 
-      const findings = checkMetadata(metadata);
+      const findings = checkPlaywrightMetadata(metadata);
 
       expect(findings).toMatchObject([{ level: 'warning', code: 'custom-snapshot-path' }]);
     });
@@ -73,7 +82,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
     it('WHEN a project sets snapshotPathTemplate THEN a custom-snapshot-path warning is returned', (): void => {
       const metadata: AtomizerMetadata = { ...DOCTOR_METADATA_STUB, snapshotPathTemplates: ['{testDir}/__snapshots__/{arg}{ext}'] };
 
-      const findings = checkMetadata(metadata);
+      const findings = checkPlaywrightMetadata(metadata);
 
       expect(findings).toMatchObject([{ level: 'warning', code: 'custom-snapshot-path' }]);
     });
@@ -87,7 +96,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
       ];
       const metadata: AtomizerMetadata = { ...DOCTOR_METADATA_STUB, reporters };
 
-      const findings = checkMetadata(metadata);
+      const findings = checkPlaywrightMetadata(metadata);
 
       expect(findings).toStrictEqual([]);
     });
@@ -99,7 +108,7 @@ describe('FEATURE: doctor metadata checks', (): void => {
       ];
       const metadata: AtomizerMetadata = { ...DOCTOR_METADATA_STUB, reporters };
 
-      const findings = checkMetadata(metadata);
+      const findings = checkPlaywrightMetadata(metadata);
 
       expect(findings).toMatchObject([{ level: 'warning', code: 'custom-reporter' }]);
       expect(findings[0]?.message).toContain('./my-reporter.ts');

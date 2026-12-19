@@ -1,5 +1,3 @@
-import type { ServerLease } from '../../shared/server/common/server-lease.type.ts';
-
 export type ExecArgs = {
   readonly taskPath: string;
   readonly listLine: string;
@@ -8,13 +6,6 @@ export type ExecArgs = {
   readonly playwrightArgs: string[];
   readonly forwardedReporters: string[];
   readonly hasFilter: boolean;
-};
-
-export type ExecDeps = {
-  readonly ensureServer: (packageDir: string, configFile: string) => Promise<ServerLease>;
-  readonly countReporterPath: string;
-  /** Raw `TURBO_ATOMIZER_ARGS`; `undefined` when unset. */
-  readonly atomizerArgs: string | undefined;
 };
 
 export type SelectedCount = {

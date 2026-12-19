@@ -14,11 +14,13 @@ import {
   PLAYWRIGHT_JSON_OUTPUT_FILE_ENV,
   PLAYWRIGHT_JUNIT_OUTPUT_FILE_ENV
 } from '../../shared/playwright/common/playwright.const.ts';
+import { createPlaywrightRunner } from '../../shared/runner/domain-logic/playwright-runner.ts';
+import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { ServerLease } from '../../shared/server/common/server-lease.type.ts';
 import { toAtomSlug } from '../../sync/utils/atom-slug.util.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
-import type { ExecDeps } from '../common/exec.type.ts';
+import type { ExecDeps } from '../common/exec-deps.type.ts';
 
 const RUN_TIMEOUT_MS = 60_000;
 const COUNT_REPORTER_PATH = join(import.meta.dirname, '../../count-reporter.ts');
@@ -49,7 +51,8 @@ const execProbe = (countReporterPath: string, atomizerArgs?: string): ExecProbe 
     return Promise.resolve(lease);
   };
 
-  const deps: ExecDeps = { ensureServer, countReporterPath, atomizerArgs };
+  const runner = createPlaywrightRunner({ ...RUNNER_ENTRIES_STUB, countReporter: countReporterPath });
+  const deps: ExecDeps = { ensureServer, runner, atomizerArgs };
   const probe: ExecProbe = { deps, calls };
 
   return probe;
