@@ -1,4 +1,5 @@
-import { writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -6,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { syncPackage } from './sync.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
-import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
+import { copyFixture, fixtureDirectory } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { TurboTaskDefinition } from '../common/atom-task.type.ts';
 import { readGeneratedTasks } from '../test/utils/generated-turbo-json.spec.util.ts';
 
@@ -120,6 +121,30 @@ describe('FEATURE: sync one vitest package', (): void => {
 
         expect(tasks[FILE_TASK]?.inputs).not.toContain('!**/__snapshots__/**/*.snap');
         expect(tasks[CARRIER_TASK]?.inputs).toStrictEqual(['src/pass.spec.ts']);
+      },
+      LIST_TIMEOUT_MS
+    );
+  });
+
+  describe('GIVEN a workspace outside the repo, where no vitest is installed', (): void => {
+    let outsideDir: string;
+
+    beforeEach(async (): Promise<void> => {
+      outsideDir = await mkdtemp(join(tmpdir(), 'atomizer-sync-no-vitest-'));
+      await cp(fixtureDirectory('vitest'), outsideDir, { recursive: true });
+    });
+
+    afterEach(async (): Promise<void> => {
+      await rm(outsideDir, { force: true, recursive: true });
+    });
+
+    it(
+      'WHEN it is synced THEN the error of the child script says what to install',
+      async (): Promise<void> => {
+        const unitDir = join(outsideDir, 'apps/unit');
+        const syncing = syncPackage(unitDir, { check: false, entries: RUNNER_ENTRIES_STUB });
+
+        await expect(syncing).rejects.toThrow(/vitest is not installed in .+; add it to the package's devDependencies\./);
       },
       LIST_TIMEOUT_MS
     );
