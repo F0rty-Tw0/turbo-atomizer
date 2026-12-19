@@ -14,7 +14,8 @@ const gracefulShutdownFactSchema = z.object({
   timeout: z.number()
 });
 
-const webServerFactSchema = z.object({
+/** Not typed as `z.ZodType`, so a runner can extend it. */
+export const webServerFactSchema = z.object({
   command: z.string(),
   cwd: z.string().optional(),
   env: z.record(z.string(), z.string()).optional(),

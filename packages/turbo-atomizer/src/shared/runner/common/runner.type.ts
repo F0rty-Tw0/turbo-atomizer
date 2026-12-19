@@ -6,10 +6,11 @@ import type { PeerVersionFinding } from '../../workspace/common/workspace.type.t
 
 export type RunnerName = 'playwright' | 'vitest';
 
-/** Absolute paths of the modules a runner loads into the test tool. */
+/** Absolute paths of the modules a runner loads into the test tool, and of the scripts it starts as child processes. */
 export type RunnerEntries = {
   readonly countReporter: string;
   readonly statusReporter: string;
+  readonly vitestList: string;
 };
 
 export type DescribeOptions = {

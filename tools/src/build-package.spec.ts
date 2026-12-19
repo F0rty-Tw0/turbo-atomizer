@@ -41,7 +41,8 @@ const ENTRY_FILES = [
   'playwright.d.ts',
   'playwright.js',
   'schema.json',
-  'supervisor.js'
+  'supervisor.js',
+  'vitest-list.js'
 ];
 
 describe('FEATURE: build package', (): void => {

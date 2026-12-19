@@ -7,7 +7,8 @@ export const runnerEntriesOf = (dir: string, extension: 'js' | 'ts'): RunnerEntr
   const reporterExtension = extension === 'js' ? 'cjs' : 'ts';
   const entries: RunnerEntries = {
     countReporter: join(dir, `count-reporter.${reporterExtension}`),
-    statusReporter: join(dir, `merge-status-reporter.${reporterExtension}`)
+    statusReporter: join(dir, `merge-status-reporter.${reporterExtension}`),
+    vitestList: join(dir, `vitest-list.${extension}`)
   };
 
   return entries;

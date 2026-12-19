@@ -3,12 +3,12 @@ export const ATOMIZER_CONFIG_FILE = 'turbo-atomizer.json';
 /** `package.json` key that can hold the config instead of `turbo-atomizer.json`. */
 export const ATOMIZER_PACKAGE_JSON_KEY = 'turbo-atomizer';
 
-/** Key in the Playwright config's `metadata` under which `withAtomizer` publishes its facts. */
+/** Key under which `withAtomizer` publishes its facts: in the Playwright config's `metadata`, in vitest's `test.provide`. */
 export const ATOMIZER_METADATA_KEY = 'turbo-atomizer';
 
 export const ATOMIZER_METADATA_VERSION = 1;
 
-/** `1` in every Playwright run turbo-atomizer starts; turns `withAtomizer` on. */
+/** `1` in every Playwright or vitest process turbo-atomizer starts; turns `withAtomizer` on. */
 export const TURBO_ATOMIZER_ENV = 'TURBO_ATOMIZER';
 
 /** `1` only in the `--list` runs that read the config facts. */
