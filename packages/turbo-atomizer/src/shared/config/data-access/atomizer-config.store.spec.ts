@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { findRunnerConfig, readAtomizerConfigFile, readPackageJsonConfig, writeAtomizerConfigFile } from './atomizer-config.store.ts';
 import { ConfigInvalidException } from '../common/config-invalid.exception.ts';
@@ -68,6 +68,37 @@ describe('FEATURE: atomizer config store', (): void => {
 
       expect(raw).toBeUndefined();
     });
+  });
+
+  describe('GIVEN a copied package with an invalid package.json', (): void => {
+    const invalidCases = [
+      { details: 'SyntaxError', problem: 'is not valid JSON', text: '{\n' },
+      { details: 'expected object', problem: 'is not an object', text: '[]\n' }
+    ];
+    let tempPackage: TempConfigPackage;
+
+    beforeEach(async (): Promise<void> => {
+      tempPackage = await copyConfigFixture('no-config');
+    });
+
+    afterEach(async (): Promise<void> => {
+      await tempPackage.dispose();
+    });
+
+    it.each(invalidCases)(
+      'WHEN the key is read from a file that $problem THEN it rejects with ConfigInvalidException naming the file',
+      async ({ details, text }): Promise<void> => {
+        const filePath = join(tempPackage.directory, 'package.json');
+
+        await writeFile(filePath, text);
+
+        const reading = readPackageJsonConfig(tempPackage.directory);
+
+        await expect(reading).rejects.toBeInstanceOf(ConfigInvalidException);
+        await expect(reading).rejects.toHaveProperty('location', filePath);
+        await expect(reading).rejects.toThrow(details);
+      }
+    );
   });
 
   describe('GIVEN a copied package with no config', (): void => {

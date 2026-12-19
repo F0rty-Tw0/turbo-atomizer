@@ -102,6 +102,21 @@ describe('FEATURE: web servers', (): void => {
     );
   });
 
+  describe('GIVEN a webServer that prints a variable of its env', (): void => {
+    it(
+      'WHEN the servers start THEN the server got the variable from the env of the caller',
+      async (): Promise<void> => {
+        vi.stubEnv('ATOMIZER_FIXTURE_SERVER', 'mark');
+        vi.stubEnv('ATOMIZER_FIXTURE_MARK', 'from-caller');
+
+        outcome = await startWebServers(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
+
+        expect(outcome).toHaveProperty('env', { ['SERVER_MARK']: 'from-caller' });
+      },
+      START_TIMEOUT_MS
+    );
+  });
+
   describe('GIVEN two servers whose first stop rejects while the second is slow', (): void => {
     let events: string[];
 

@@ -21,7 +21,10 @@ const second = {
   wait: secondWait
 };
 
-const servers: Record<string, WebServerConfig> = { ok, exit1, 'no-url': noUrl, array: [ok, second] };
+const markWait = { stdout: /mark (?<server_mark>\S+)/ };
+const mark = { command: `node -e "console.log('mark ' + process.env.ATOMIZER_FIXTURE_MARK)" && ${ok.command}`, url, wait: markWait };
+
+const servers: Record<string, WebServerConfig> = { ok, exit1, 'no-url': noUrl, array: [ok, second], mark };
 
 export default withAtomizer(
   defineConfig({

@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -34,6 +35,14 @@ const runList = async (entry: string, packageDir: string, input: VitestListInput
 };
 
 const readResult = async (packageDir: string, input: VitestListInput, stderrTail: string): Promise<SpecListing> => {
+  const hasResult = existsSync(input.resultFile);
+
+  if (!hasResult) {
+    const details = `${input.configFile} in ${packageDir} left no result; a config must not end the process`;
+
+    throw new VitestListException(details, stderrTail);
+  }
+
   const text = await readFile(input.resultFile, 'utf8');
   const raw: unknown = JSON.parse(text);
   const parsed = vitestListResultSchema.safeParse(raw);
