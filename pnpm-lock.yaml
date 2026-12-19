@@ -292,6 +292,9 @@ importers:
       turbo:
         specifier: catalog:dev
         version: 2.11.17
+      typescript7:
+        specifier: catalog:dev
+        version: typescript@7.1.2
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@24.19.5)(vite@8.3.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -301,6 +304,9 @@ importers:
       turbo-atomizer:
         specifier: workspace:*
         version: link:../turbo-atomizer
+      typescript7:
+        specifier: catalog:dev
+        version: typescript@7.1.2
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@24.19.5)(vite@8.3.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -315,6 +321,9 @@ importers:
       esbuild:
         specifier: catalog:dev
         version: 0.28.2
+      typescript7:
+        specifier: catalog:dev
+        version: typescript@7.1.2
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@24.19.5)(vite@8.3.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
