@@ -110,18 +110,18 @@ npx turbo run e2e-ci--tests/orders.spec.ts --filter=web-e2e
 
 ## Fix a doctor error
 
-| Code                     | Fix                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------ |
-| `stale-generated`        | Run `sync`.                                                                                      |
-| `helper-missing`         | Wrap the Playwright config's default export in `withAtomizer`.                                   |
-| `test-turbo-json-drift`  | Follow the message: restore `extends` or `dependsOn: ["<task>--all"]`, or run `init`.            |
-| `root-flag-missing`      | Set `futureFlags.experimentalTaskCommand: true` in the root `turbo.json`, or run `init`.         |
-| `peer-version`           | Upgrade turbo, Playwright or vitest. Ask the user first.                                         |
-| `spec-rejected`          | Rename the spec, move it into the package, or extend `specGlobs`.                                |
-| `server-unshareable`     | Give the `webServer` entry a `url` or a `port`.                                                  |
-| `app-dependency-missing` | Add the app as a workspace dependency with a `build` task, or list its sources in `extraInputs`. |
-| `outside-import`         | Add the imported file's package as a dependency, or list the file in `extraInputs`.              |
-| `turbo-query-failed`     | Run `npx turbo query '{ packages { items { name } } }'` and fix the error it prints.             |
+| Code                     | Fix                                                                                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stale-generated`        | Run `sync`.                                                                                                                                     |
+| `helper-missing`         | Wrap the Playwright config's default export in `withAtomizer`.                                                                                  |
+| `test-turbo-json-drift`  | Follow the message: restore `extends` or `dependsOn: ["<task>--all"]`, or run `init`.                                                           |
+| `root-flag-missing`      | Set `futureFlags.experimentalTaskCommand: true` in the root `turbo.json`, or run `init`.                                                        |
+| `peer-version`           | Upgrade turbo, Playwright or vitest. Ask the user first.                                                                                        |
+| `spec-rejected`          | Rename the spec, move it into the package, or extend `specGlobs`.                                                                               |
+| `server-unshareable`     | Give the `webServer` entry a `url` or a `port`.                                                                                                 |
+| `app-dependency-missing` | Add the app as a workspace dependency with a `build` task, or list its sources in `extraInputs`, also when they are in the test package itself. |
+| `outside-import`         | Add the imported file's package as a dependency, or list the file in `extraInputs`.                                                             |
+| `turbo-query-failed`     | Run `npx turbo query '{ packages { items { name } } }'` and fix the error it prints.                                                            |
 
 Two warnings are about vitest only:
 
