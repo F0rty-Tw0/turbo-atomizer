@@ -29,7 +29,7 @@ You need Node `>=24` and pnpm, in the version that `packageManager` in `package.
 
 ```sh
 pnpm install
-pnpm build        # writes dist/packages/turbo-atomizer
+pnpm build        # writes packages/turbo-atomizer/dist
 pnpm typecheck
 pnpm lint
 pnpm test         # unit tests
@@ -52,7 +52,7 @@ pnpm exec turbo telemetry disable
 
 ```sh
 pnpm build
-npm pack ./dist/packages/turbo-atomizer --pack-destination /path/to/your-repo
+npm pack ./packages/turbo-atomizer/dist --pack-destination /path/to/your-repo
 cd /path/to/your-repo
 pnpm add -D -w ./turbo-atomizer-0.1.0.tgz
 ```

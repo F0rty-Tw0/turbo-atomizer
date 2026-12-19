@@ -6,7 +6,7 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "!**/*.spec.ts", "!**/test/**", "$TURBO_ROOT$/LICENSE"],
-      "outputs": ["$TURBO_ROOT$/dist/packages/turbo-atomizer/**"]
+      "outputs": ["dist/**"]
     },
     "typecheck": { "inputs": ["$TURBO_DEFAULT$"] },
     "lint": { "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint.config.base.ts"] },
