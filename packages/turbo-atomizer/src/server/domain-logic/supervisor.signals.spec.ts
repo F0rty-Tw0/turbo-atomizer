@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { access, mkdir, readFile } from 'node:fs/promises';
 import type { Socket } from 'node:net';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -26,6 +27,8 @@ const SIGNAL_ON_SPAWN = join(import.meta.dirname, '../test/fixtures/signal-on-sp
 const RUN_TIMEOUT_MS = 30_000;
 const POLL = { interval: 50, timeout: 15_000 };
 const STOP_TIMEOUT_MS = 3000;
+/** Long enough for the supervisor to have handled a signal, and far shorter than the stop of a `long-stop` server. */
+const SIGNAL_HANDLED_MS = 300;
 
 describe.skipIf(IS_WINDOWS)('FEATURE: supervisor on signals', { timeout: RUN_TIMEOUT_MS }, (): void => {
   let copy: FixtureCopy;
@@ -191,13 +194,14 @@ describe.skipIf(IS_WINDOWS)('FEATURE: supervisor on signals', { timeout: RUN_TIM
   describe('GIVEN a supervisor with a web server that takes 7 seconds to stop', (): void => {
     beforeEach((): void => startSupervisor('long-stop'));
 
-    it('WHEN it gets SIGTERM while one file task waits and another one starts THEN the next supervisor serves both', async (): Promise<void> => {
+    it('WHEN it gets SIGTERM while one file task waits and another one starts after it THEN the next supervisor serves both', async (): Promise<void> => {
       await untilListening();
 
       const waiting = lease();
 
       await untilSpawned();
       supervisor.kill('SIGTERM');
+      await sleep(SIGNAL_HANDLED_MS);
 
       const held = await Promise.all([waiting, lease()]);
       const pids = await startedPids(copy.directory);
