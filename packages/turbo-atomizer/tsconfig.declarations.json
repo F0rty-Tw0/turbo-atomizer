@@ -8,6 +8,6 @@
     "emitDeclarationOnly": true,
     "noEmit": false
   },
-  "files": ["src/index.ts", "src/playwright.ts"],
+  "files": ["src/index.ts", "src/playwright.ts", "src/vitest.ts"],
   "include": []
 }

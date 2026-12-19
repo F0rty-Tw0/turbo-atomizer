@@ -1,13 +1,23 @@
 import type { DependencyField, EntryBuild, PackageBinMap, PackageExportConditions, PackageExportMap } from './build-package.type.ts';
 
 const esmBuild: EntryBuild = {
-  entryNames: ['cli', 'index', 'playwright', 'supervisor', 'vitest-list', 'vitest-merge', 'vitest-run'],
+  entryNames: [
+    'cli',
+    'index',
+    'playwright',
+    'supervisor',
+    'vitest',
+    'vitest-global-setup',
+    'vitest-list',
+    'vitest-merge',
+    'vitest-run'
+  ],
   extension: '.js',
   format: 'esm'
 };
 
 const cjsBuild: EntryBuild = {
-  entryNames: ['count-reporter', 'exec', 'merge-status-reporter', 'playwright'],
+  entryNames: ['count-reporter', 'exec', 'merge-status-reporter', 'playwright', 'vitest'],
   extension: '.cjs',
   format: 'cjs'
 };
@@ -33,13 +43,20 @@ const playwrightExport: PackageExportConditions = {
   require: './playwright.cjs'
 };
 
+const vitestExport: PackageExportConditions = {
+  types: './vitest.d.ts',
+  import: './vitest.js',
+  require: './vitest.cjs'
+};
+
 export const PACKAGE_EXPORTS: PackageExportMap = {
   '.': indexExport,
   './count-reporter': countReporterExport,
   './exec': execExport,
   './package.json': './package.json',
   './playwright': playwrightExport,
-  './schema.json': './schema.json'
+  './schema.json': './schema.json',
+  './vitest': vitestExport
 };
 
 export const PACKAGE_BIN: PackageBinMap = {
