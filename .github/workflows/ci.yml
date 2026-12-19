@@ -114,9 +114,10 @@ jobs:
           npm install --global npm@11.19.0
           npm --version
 
-      # The fixtures pin the same @playwright/test as the package, so they share this browser build
+      # The fixtures pin the same @playwright/test as the package, so they share this browser build.
+      # On Windows --with-deps only adds the media codecs of Windows Server, which no fixture needs, and takes minutes
       - name: Install Chromium
-        run: pnpm --filter turbo-atomizer exec playwright install --with-deps --only-shell chromium
+        run: pnpm --filter turbo-atomizer exec playwright install ${{ runner.os != 'Windows' && '--with-deps' || '' }} --only-shell chromium
 
       - name: E2E (push)
         if: github.event_name == 'push'
