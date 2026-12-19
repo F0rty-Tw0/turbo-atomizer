@@ -148,6 +148,18 @@ describe('FEATURE: init preflight', (): void => {
       await expect(planning).rejects.toBeInstanceOf(ConfigInvalidException);
     });
 
+    it('WHEN the atomizer config is invalid and Playwright is below the minimum THEN it rejects with ConfigInvalidException', async (): Promise<void> => {
+      const tooOld: PeerVersions = { ...PEER_VERSIONS_STUB, runner: '1.55.0' };
+      const { versions } = initDepsMock();
+
+      vi.mocked(versions).mockResolvedValue(tooOld);
+      await writeFile(join(packageDir, 'turbo-atomizer.json'), '{\n');
+
+      const planning = planInit(optionsFor(packageDir), versions);
+
+      await expect(planning).rejects.toBeInstanceOf(ConfigInvalidException);
+    });
+
     it('WHEN the config does not set generatedPackage and --generated-dir is passed THEN that dir is used', async (): Promise<void> => {
       await writeFile(join(packageDir, 'turbo-atomizer.json'), '{}\n');
 
