@@ -26,7 +26,7 @@ const mark = { command: `node -e "console.log('mark ' + process.env.ATOMIZER_FIX
 
 const slowStop = { command: `${ok.command} --slow-stop-log .atomizer/stops.log`, url };
 const longKill = { signal: 'SIGTERM', timeout: 7000 } as const;
-const longStop = { command: `${ok.command} --ignore-sigterm`, gracefulShutdown: longKill, url };
+const longStop = { command: `${slowStop.command} --ignore-sigterm`, gracefulShutdown: longKill, url };
 // No platform can spawn a process with a NUL in its env: `spawn` throws.
 const unspawnable = { ...second, env: { BROKEN: 'a\0b' } };
 
