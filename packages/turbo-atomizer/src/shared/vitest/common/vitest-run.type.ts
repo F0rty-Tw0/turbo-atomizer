@@ -39,3 +39,13 @@ export type VitestReporterPlugin = {
   readonly enforce: 'post';
   readonly name: string;
 };
+
+/** The JSON argument of the `vitest-run` child script. */
+export type VitestRunInput = {
+  readonly addReporters: string[];
+  readonly configFile: string;
+  readonly failOnFlaky: boolean;
+  readonly paths: ReportPaths;
+  readonly runnerArgs: string[];
+  readonly taskPath: string;
+};

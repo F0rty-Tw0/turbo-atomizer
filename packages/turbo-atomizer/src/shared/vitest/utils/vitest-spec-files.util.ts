@@ -6,7 +6,8 @@ type FileProjects = [string, string[]];
 /** Vitest's pool for `typecheck` files, which run no test code. */
 const TYPECHECK_POOL = 'typescript';
 
-const isNodeSpecification = (specification: VitestSpecification): boolean => {
+/** False for what turbo-atomizer does not run: `typecheck` files and browser projects. */
+export const isNodeSpecification = (specification: VitestSpecification): boolean => {
   if (specification.pool === TYPECHECK_POOL) return false;
 
   return !specification.project.isBrowserEnabled();
