@@ -1,14 +1,12 @@
 import type { PlaywrightTestConfig, PlaywrightTestProject, ReporterDescription } from '@playwright/test';
 
 import { ATOMIZER_METADATA_VERSION } from '../../atomizer/common/atomizer.const.ts';
-import type { AtomizerMetadata, RegexFact, WaitFact, WebServerFact } from '../../atomizer/common/atomizer.type.ts';
-import type { PlaywrightWebServer } from '../common/playwright.type.ts';
+import type { AtomizerMetadata, WebServerFact } from '../../atomizer/common/atomizer.type.ts';
+import { toWebServerFact } from '../../atomizer/utils/web-server-fact.util.ts';
 
 type ReporterPair = [string, unknown];
 
 type ReporterConfig = PlaywrightTestConfig['reporter'];
-
-type ServerWait = PlaywrightWebServer['wait'];
 
 type WebServerConfig = PlaywrightTestConfig['webServer'];
 
@@ -34,41 +32,6 @@ const toReporterPairs = (reporter: ReporterConfig, ciDefault: boolean): Reporter
   }
 
   return reporter.map(toReporterPair);
-};
-
-const toRegexFact = (pattern: RegExp | undefined): RegexFact | undefined => {
-  if (pattern === undefined) return undefined;
-
-  const fact: RegexFact = { flags: pattern.flags, source: pattern.source };
-
-  return fact;
-};
-
-const toWaitFact = (wait: ServerWait): WaitFact | undefined => {
-  if (wait === undefined) return undefined;
-
-  const stderr = toRegexFact(wait.stderr);
-  const stdout = toRegexFact(wait.stdout);
-  const fact: WaitFact = { stderr, stdout };
-
-  return fact;
-};
-
-const toWebServerFact = (server: PlaywrightWebServer): WebServerFact => {
-  const wait = toWaitFact(server.wait);
-  const fact: WebServerFact = {
-    command: server.command,
-    cwd: server.cwd,
-    env: server.env,
-    gracefulShutdown: server.gracefulShutdown,
-    ignoreHTTPSErrors: server.ignoreHTTPSErrors,
-    port: server.port,
-    timeout: server.timeout,
-    url: server.url,
-    wait
-  };
-
-  return fact;
 };
 
 const toWebServerFacts = (webServer: WebServerConfig): WebServerFact[] => {
