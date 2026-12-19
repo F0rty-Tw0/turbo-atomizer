@@ -75,7 +75,7 @@ describe('FEATURE: sync one vitest package', (): void => {
           ],
           inputs: [
             '$TURBO_DEFAULT$',
-            '!**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}',
+            '!**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}',
             '!**/__snapshots__/**/*.snap',
             '!turbo-atomizer.json'
           ],

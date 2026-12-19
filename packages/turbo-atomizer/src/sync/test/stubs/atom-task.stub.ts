@@ -1,4 +1,4 @@
-import { DEFAULT_SERVER_IDLE_MS } from '../../../shared/atomizer/common/atomizer.const.ts';
+import { DEFAULT_SERVER_IDLE_MS, DEFAULT_SPEC_GLOBS } from '../../../shared/atomizer/common/atomizer.const.ts';
 import type { AtomizerConfig } from '../../../shared/config/common/atomizer-config.type.ts';
 import { PLAYWRIGHT_RUNNER_STUB } from '../../../shared/runner/test/stubs/runner.stub.ts';
 import type { AtomTaskInput } from '../../common/atom-task.type.ts';
@@ -17,7 +17,7 @@ export const ATOMIZER_CONFIG_STUB: AtomizerConfig = {
   runner: 'playwright',
   server,
   snapshotGlobs: ['**/*-snapshots/**'],
-  specGlobs: ['**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
+  specGlobs: DEFAULT_SPEC_GLOBS,
   task: 'e2e-ci',
   uncached
 };

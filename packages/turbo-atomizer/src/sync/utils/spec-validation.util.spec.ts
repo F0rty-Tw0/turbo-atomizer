@@ -93,13 +93,19 @@ describe('FEATURE: spec validation', () => {
     });
 
     it('WHEN a file no specGlobs entry matches is validated THEN the error names it and the fix', () => {
-      const error = validateSpecLocation('tests/a.e2e.ts', DEFAULT_SPEC_GLOBS);
+      const error = validateSpecLocation('tests/a.check.ts', DEFAULT_SPEC_GLOBS);
 
-      expect(error).toContain('"tests/a.e2e.ts" matches no specGlobs entry');
+      expect(error).toContain('"tests/a.check.ts" matches no specGlobs entry');
     });
 
     it('WHEN a matching spec inside the package is validated THEN no error is returned', () => {
       const error = validateSpecLocation('tests/nested/c.spec.ts', DEFAULT_SPEC_GLOBS);
+
+      expect(error).toBeUndefined();
+    });
+
+    it('WHEN a spec named .e2e.ts is validated THEN no error is returned', () => {
+      const error = validateSpecLocation('tests/nested/c.e2e.ts', DEFAULT_SPEC_GLOBS);
 
       expect(error).toBeUndefined();
     });

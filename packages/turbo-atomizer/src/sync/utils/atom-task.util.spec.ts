@@ -5,7 +5,7 @@ import type { AtomizerConfig } from '../../shared/config/common/atomizer-config.
 import type { AtomTaskInput, TurboTask } from '../common/atom-task.type.ts';
 import { ATOMIZER_CONFIG_STUB, ATOM_TASK_INPUT_STUB } from '../test/stubs/atom-task.stub.ts';
 
-const SPEC_GLOB_EXCLUSION = '!**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}';
+const SPEC_GLOB_EXCLUSION = '!**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}';
 
 const inputWithConfig = (config: AtomizerConfig): AtomTaskInput => {
   const input: AtomTaskInput = { ...ATOM_TASK_INPUT_STUB, config };
