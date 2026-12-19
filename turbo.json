@@ -1,0 +1,17 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalPassThroughEnv": [
+    "GITHUB_RUN_ATTEMPT"
+  ],
+  "tasks": {
+    "build": {
+      "outputs": [
+        "dist/**"
+      ]
+    }
+  },
+  "futureFlags": {
+    "experimentalTaskCommand": true,
+    "affectedUsingTaskInputs": true
+  }
+}

@@ -1,0 +1,52 @@
+name: e2e
+
+on:
+  pull_request:
+  push:
+    branches: [trial/readme-ci-base]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # affected compares with the base branch
+
+      - uses: pnpm/setup@v3.2.0
+        with:
+          runtime: node@24
+
+      - run: pnpm --filter web-e2e exec playwright install --with-deps chromium
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: |
+            turbo-${{ github.sha }}-
+            turbo-
+
+      - run: pnpm exec turbo run build --filter=web-e2e^...
+      - run: pnpm exec turbo-atomizer sync --check
+      - run: pnpm exec turbo-atomizer doctor
+
+      - name: Affected spec files
+        if: github.event_name == 'pull_request'
+        env:
+          TURBO_SCM_BASE: origin/${{ github.base_ref }}
+        run: pnpm exec turbo-atomizer affected
+
+      - name: Whole suite
+        if: github.event_name == 'push'
+        run: pnpm exec turbo run e2e-ci --continue=dependencies-successful
+
+      - name: Merge reports
+        if: ${{ !cancelled() }}
+        run: pnpm exec turbo-atomizer merge-reports
+
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() }}
+        with:
+          path: .turbo/cache
+          key: turbo-${{ github.sha }}-${{ github.run_attempt }}
