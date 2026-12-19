@@ -29,7 +29,7 @@ const onlyIf = (condition: boolean, items: string[]): string[] => {
 const fileCommand = (input: AtomTaskInput): string[] => {
   const blobFlags = onlyIf(input.needsBlob, [ATOMIZER_BLOB_FLAG]);
   const flakyFlags = onlyIf(input.config.failOnFlaky, [FAIL_ON_FLAKY_FLAG]);
-  const configFlag = `--config=${input.config.playwrightConfig}`;
+  const configFlag = `--config=${input.config.configFile}`;
 
   return [...EXEC_COMMAND, input.taskPath, input.listLine, ...blobFlags, configFlag, ...flakyFlags];
 };

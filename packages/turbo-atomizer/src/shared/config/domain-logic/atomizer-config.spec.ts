@@ -25,13 +25,14 @@ describe('FEATURE: atomizer config loading', (): void => {
         const server = { idleMs: 5000 };
         const uncached = { patterns: ['**/*.live.spec.ts'] };
         const expected: AtomizerConfig = {
+          configFile: 'playwright.config.mjs',
           dependsOn: ['^build'],
           env: [],
           extraInputs: [],
           failOnFlaky: true,
           generatedPackage: 'tools/custom-atoms',
           passThroughEnv: [],
-          playwrightConfig: 'playwright.config.mjs',
+          runner: 'playwright',
           server,
           snapshotGlobs: ['**/*-snapshots/**'],
           specGlobs: ['**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
@@ -57,7 +58,8 @@ describe('FEATURE: atomizer config loading', (): void => {
       it('THEN the key fields are applied', async (): Promise<void> => {
         const loaded = await loadAtomizerConfig(configFixtureDir('package-json-config'));
 
-        expect(loaded.config).toMatchObject({ playwrightConfig: 'e2e.config.ts', task: 'smoke' });
+        expect(loaded.config).toMatchObject({ configFile: 'e2e.config.ts', runner: 'playwright', task: 'smoke' });
+        expect(loaded.config).not.toHaveProperty('playwrightConfig');
       });
 
       it('THEN generatedPackage is not marked as set, since the key leaves it out', async (): Promise<void> => {
@@ -88,13 +90,14 @@ describe('FEATURE: atomizer config loading', (): void => {
         const server = { idleMs: 5000 };
         const uncached = { patterns: [] };
         const expected: AtomizerConfig = {
+          configFile: 'playwright.config.ts',
           dependsOn: ['^build'],
           env: [],
           extraInputs: [],
           failOnFlaky: false,
           generatedPackage: 'tools/no-config-atoms',
           passThroughEnv: [],
-          playwrightConfig: 'playwright.config.ts',
+          runner: 'playwright',
           server,
           snapshotGlobs: ['**/*-snapshots/**'],
           specGlobs: ['**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],

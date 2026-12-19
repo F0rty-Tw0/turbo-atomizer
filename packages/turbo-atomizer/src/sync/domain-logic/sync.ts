@@ -46,10 +46,10 @@ const toAtomTaskInput = (file: SpecFile, context: SyncContext): AtomTaskInput =>
 };
 
 const renderPackage = async (packageDir: string, config: AtomizerConfig, configInFile: boolean): Promise<string> => {
-  const listing = await listSpecs(packageDir, config.playwrightConfig);
+  const listing = await listSpecs(packageDir, config.configFile);
   const { metadata, rootDir } = listing;
 
-  if (metadata === undefined) throw new HelperMissingException(packageDir, config.playwrightConfig);
+  if (metadata === undefined) throw new HelperMissingException(packageDir, config.configFile);
 
   const needsBlob = needsBlobReporter(metadata);
   const snapshotsShared = hasSharedSnapshots(metadata);
