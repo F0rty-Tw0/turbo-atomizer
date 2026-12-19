@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "agentGuidance": false,
+  "globalPassThroughEnv": ["ATOMIZER_E2E_FAIL", "ATOMIZER_E2E_HANG", "ATOMIZER_PROBE", "ATOMIZER_EMPTY"],
+  "tasks": {
+    "build": {
+      "outputs": ["dist/**"]
+    }
+  }
+}
