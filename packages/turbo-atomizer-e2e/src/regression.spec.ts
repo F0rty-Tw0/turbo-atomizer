@@ -12,6 +12,7 @@ import type { FixtureCase, FixtureWorkspace } from './test/common/fixture-worksp
 import { createSyncedWorkspace } from './test/utils/atomizer-setup.spec.util.ts';
 import { isPmSelected } from './test/utils/e2e-env.spec.util.ts';
 import { createFixtureWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
+import { serverLogOf } from './test/utils/server-log.spec.util.ts';
 import { startCount } from './test/utils/server-starts.spec.util.ts';
 import {
   cacheStatusOf,
@@ -171,8 +172,9 @@ describe('FEATURE: regression', (): void => {
         await workspace.run(`git checkout -- ${SEARCH_SPEC}`);
 
         const run = await summarizedRun(workspace.root, 'turbo run e2e-ci --continue=dependencies-successful');
+        const serverLog = await serverLogOf(workspace);
 
-        expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
+        expect(run.result, `${outputOf(run.result)}\n${serverLog}`).toMatchObject({ exitCode: 0 });
         expect(missedFileTaskIds(run.tasks)).toStrictEqual([fileTaskId('tests/search.spec.ts')]);
       });
 
@@ -182,11 +184,12 @@ describe('FEATURE: regression', (): void => {
         await workspace.edit(ATOMS_TURBO_JSON, atoms.replace('"login.spec.ts"', '"stale/login.spec.ts"'));
 
         const run = await summarizedRun(workspace.root, 'turbo run e2e-ci --continue=dependencies-successful');
+        const serverLog = await serverLogOf(workspace);
         const tasks = await dryRunTasks(workspace.root, 'e2e-ci');
         const restore = await workspace.run('turbo-atomizer sync');
 
         expect(run.result.exitCode).not.toBe(0);
-        expect(run.result.stdout).toContain('no tests selected for tests/login.spec.ts');
+        expect(run.result.stdout, serverLog).toContain('no tests selected for tests/login.spec.ts');
         expect(failedFileTaskIds(run.tasks)).toStrictEqual([fileTaskId('tests/login.spec.ts')]);
         expect(cacheStatusOf(tasks, fileTaskId('tests/login.spec.ts'))).toBe('MISS');
         expect(restore, outputOf(restore)).toMatchObject({ exitCode: 0 });

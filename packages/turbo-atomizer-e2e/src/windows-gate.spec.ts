@@ -15,6 +15,7 @@ import type { TurboRunSnapshot } from './test/common/workspace-process.type.ts';
 import { createSyncedWorkspace } from './test/utils/atomizer-setup.spec.util.ts';
 import { isPmSelected } from './test/utils/e2e-env.spec.util.ts';
 import { pollUntil } from './test/utils/poll.spec.util.ts';
+import { serverLogOf } from './test/utils/server-log.spec.util.ts';
 import { startedPids } from './test/utils/server-starts.spec.util.ts';
 import { fileTaskId, missedFileTaskIds, summarizedRun } from './test/utils/turbo-summary.spec.util.ts';
 import {
@@ -40,8 +41,6 @@ const WINDOWS_COMMAND_LINE_LIMIT = 32_767;
 const ALL_FILE_TASKS = PNPM_BASIC_SPECS.map(fileTaskId);
 const GREP_ARGS = JSON.stringify(['--grep', 'sign in is offered']);
 const AFFECTED_FILTER = '--filter=web-e2e';
-// the supervisor's and the server's stdout and stderr, which explain a supervisor that is gone
-const SERVER_LOG = `${TEST_PACKAGE_DIR}/.atomizer/server.log`;
 
 // a space and non-ASCII in every path the WMI launch carries: the launcher's command line and cwd
 const WORKSPACE_LABEL = 'wörk space';
@@ -50,8 +49,6 @@ const WMI_PROBE_VALUE = 'héllo 世界';
 const WMI_ENV = { ['ATOMIZER_PROBE']: WMI_PROBE_VALUE, ['ATOMIZER_EMPTY']: '' };
 // what the fixture web server, which inherits the supervisor's env, recorded on start
 const SERVER_SEEN_FILE = '.atomizer/starts.env.json';
-
-const noServerLog = (): string => `no ${SERVER_LOG}`;
 
 describe('FEATURE: Windows gate', (): void => {
   describe.runIf(IS_WINDOWS && isPmSelected('pnpm'))(
@@ -78,9 +75,7 @@ describe('FEATURE: Windows gate', (): void => {
         const run = await summarizedRun(workspace.root, 'turbo run e2e-ci', WMI_ENV);
         const processes = await windowsProcesses();
         const pids = await startedPids(workspace.root, 'starts');
-        const currentLog = await workspace.read(SERVER_LOG).catch(noServerLog);
-        const previousLog = await workspace.read(`${SERVER_LOG}.1`).catch(noServerLog);
-        const serverLog = `${previousLog}\n${currentLog}`;
+        const serverLog = await serverLogOf(workspace);
 
         serverPid = pids.at(-1) ?? 0;
 

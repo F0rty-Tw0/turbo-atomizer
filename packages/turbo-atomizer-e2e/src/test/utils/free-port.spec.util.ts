@@ -38,7 +38,7 @@ const releasePort = async (server: Server): Promise<number> => {
 export const currentPortRange = (): PortRange => {
   const { testPath } = expect.getState();
 
-  if (testPath === undefined) throw new Error('freePorts works only while a test or a hook runs');
+  if (testPath === undefined) throw new Error('The port range of a spec file is known only while a test or a hook runs');
 
   return portRangeOfPath(testPath);
 };

@@ -12,7 +12,7 @@ Each file then gets turbo's local and remote cache, affected-only selection, and
 
 Playwright is the default, and the examples use it. For vitest, start with [Quick start with vitest](#quick-start-with-vitest) and [vitest packages](#vitest-packages).
 
-Version `0.x`: the API can still change. The Playwright e2e suite in this repo runs on Linux, macOS and Windows, with pnpm and npm workspaces.
+Version `0.x`: the API can still change. The e2e suite in this repo covers Playwright and vitest packages on Linux, macOS and Windows, with pnpm and npm workspaces.
 
 **Find your way:** [Quick start](#quick-start) · [Everyday tasks](#everyday-tasks) · [Set up a test package](#set-up-a-test-package) · [Run in CI](#run-in-ci) · [Commands](#commands) · [Config](#config-reference) · [`withAtomizer`](#withatomizer) · [Troubleshooting](#troubleshooting) · [Known limits](#known-limits) · [AI agents](#ai-agents)
 
