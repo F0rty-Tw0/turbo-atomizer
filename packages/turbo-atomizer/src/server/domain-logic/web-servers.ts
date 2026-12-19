@@ -54,7 +54,7 @@ const launchAll = async (metadata: AtomizerMetadata, configDir: string, log: Wri
 
   for (const fact of metadata.webServers) {
     const serverEnv = serverEnvOf(captured, fact.env);
-    const outcome = await launchWebServer(fact, configDir, serverEnv, log);
+    const outcome = await launchWebServer(fact, { configDir, env: serverEnv }, log);
 
     if (outcome.server !== undefined) servers.push(outcome.server);
 
