@@ -1,6 +1,6 @@
 {
   "name": "turbo-atomizer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "One turbo task per Playwright or vitest spec file, with a shared web server and merged reports",
   "keywords": [
     "turbo",

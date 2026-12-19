@@ -1,3 +1,10 @@
+## 0.1.1 (2026-12-19)
+
+### 🩹 Fixes
+
+- **doctor:** accept extraInputs for a web server inside the test package
+- **affected:** do not warn on master when the repository also has a main
+
 ## 0.1.0 (2026-12-19)
 
 ### ⚠️ Breaking Changes
