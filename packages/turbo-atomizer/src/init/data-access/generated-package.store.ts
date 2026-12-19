@@ -27,7 +27,10 @@ const parseManifest = (filePath: string, text: string): unknown => {
 
     return raw;
   } catch (error) {
-    throw new InitConflictException(filePath, `is not valid JSON (${String(error)}); fix it or pass --generated-dir to choose another dir.`);
+    throw new InitConflictException(
+      filePath,
+      `is not valid JSON (${String(error)}); fix it or pass --generated-dir to choose another dir.`
+    );
   }
 };
 

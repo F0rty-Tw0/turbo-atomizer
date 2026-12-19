@@ -129,7 +129,9 @@ describe('FEATURE: init preflight', (): void => {
 
       const planning = planInit(optionsFor(packageDir, 'tools/y-atoms'), initDepsMock().versions);
 
-      await expect(planning).rejects.toThrow('the atomizer config sets generatedPackage "tools/x-atoms" but --generated-dir is "tools/y-atoms"');
+      await expect(planning).rejects.toThrow(
+        'the atomizer config sets generatedPackage "tools/x-atoms" but --generated-dir is "tools/y-atoms"'
+      );
     });
 
     it('WHEN the config sets generatedPackage to the default dir and --generated-dir differs THEN it rejects with InitConflictException', async (): Promise<void> => {
@@ -137,7 +139,9 @@ describe('FEATURE: init preflight', (): void => {
 
       const planning = planInit(optionsFor(packageDir, 'tools/y-atoms'), initDepsMock().versions);
 
-      await expect(planning).rejects.toThrow('the atomizer config sets generatedPackage "tools/web-e2e-atoms" but --generated-dir is "tools/y-atoms"');
+      await expect(planning).rejects.toThrow(
+        'the atomizer config sets generatedPackage "tools/web-e2e-atoms" but --generated-dir is "tools/y-atoms"'
+      );
     });
 
     it('WHEN the atomizer config is invalid and the package has no Playwright config THEN it rejects with ConfigInvalidException', async (): Promise<void> => {
@@ -196,7 +200,10 @@ describe('FEATURE: init preflight', (): void => {
     });
 
     it('WHEN a negated workspace glob excludes the generated dir THEN it rejects with InitConflictException naming the glob', async (): Promise<void> => {
-      await writeFile(join(copy.directory, 'pnpm-workspace.yaml'), "packages:\n  - 'apps/*'\n  - 'tools/*'\n  - '!tools/web-e2e-atoms'\n");
+      await writeFile(
+        join(copy.directory, 'pnpm-workspace.yaml'),
+        "packages:\n  - 'apps/*'\n  - 'tools/*'\n  - '!tools/web-e2e-atoms'\n"
+      );
 
       const planning = planInit(optionsFor(packageDir), initDepsMock().versions);
 

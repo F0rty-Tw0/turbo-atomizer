@@ -32,7 +32,10 @@ const CASE_TIMEOUT_MS = 30_000;
 const CONCURRENT_EXECS = 10;
 const LATE_RELEASE_MS = 500;
 
-const MIN_LEASE_BACKOFF_MS = PROBE_BACKOFF_MS.slice(0, LEASE_ATTEMPTS - 1).reduce((sum: number, delay: number): number => sum + delay, 0);
+const MIN_LEASE_BACKOFF_MS = PROBE_BACKOFF_MS.slice(0, LEASE_ATTEMPTS - 1).reduce(
+  (sum: number, delay: number): number => sum + delay,
+  0
+);
 
 const spanOf = (times: number[]): number => Math.max(...times) - Math.min(...times);
 
@@ -100,34 +103,46 @@ describe('FEATURE: server lease', (): void => {
   });
 
   describe('GIVEN a fresh copy without .atomizer/', (): void => {
-    it('WHEN one exec leases the server THEN .atomizer/server.log is created and the lease is ready', async (): Promise<void> => {
-      const held = await lease(copy.directory);
+    it(
+      'WHEN one exec leases the server THEN .atomizer/server.log is created and the lease is ready',
+      async (): Promise<void> => {
+        const held = await lease(copy.directory);
 
-      held.release();
-      expect(held.env).toStrictEqual({});
-      expect(existsSync(join(copy.directory, '.atomizer/server.log'))).toBe(true);
-    }, CASE_TIMEOUT_MS);
+        held.release();
+        expect(held.env).toStrictEqual({});
+        expect(existsSync(join(copy.directory, '.atomizer/server.log'))).toBe(true);
+      },
+      CASE_TIMEOUT_MS
+    );
 
-    it('WHEN 10 execs lease at once THEN the server process starts exactly once', async (): Promise<void> => {
-      const requests = Array.from({ length: CONCURRENT_EXECS }, async (): Promise<ServerLease> => lease(copy.directory));
+    it(
+      'WHEN 10 execs lease at once THEN the server process starts exactly once',
+      async (): Promise<void> => {
+        const requests = Array.from({ length: CONCURRENT_EXECS }, async (): Promise<ServerLease> => lease(copy.directory));
 
-      const leases = await Promise.all(requests);
+        const leases = await Promise.all(requests);
 
-      releaseAll(leases);
-      await expect(startedPids(copy.directory)).resolves.toHaveLength(1);
-    }, CASE_TIMEOUT_MS);
+        releaseAll(leases);
+        await expect(startedPids(copy.directory)).resolves.toHaveLength(1);
+      },
+      CASE_TIMEOUT_MS
+    );
 
-    it('WHEN every lease is released THEN the server pid is gone within idleMs + 6 s', async (): Promise<void> => {
-      const leases = await Promise.all([lease(copy.directory), lease(copy.directory)]);
-      const [pid = 0] = await startedPids(copy.directory);
+    it(
+      'WHEN every lease is released THEN the server pid is gone within idleMs + 6 s',
+      async (): Promise<void> => {
+        const leases = await Promise.all([lease(copy.directory), lease(copy.directory)]);
+        const [pid = 0] = await startedPids(copy.directory);
 
-      releaseAll(leases);
+        releaseAll(leases);
 
-      const isGone = await waitUntil((): boolean => !isAlive(pid), IDLE_MS + STOP_GRACE_MS);
+        const isGone = await waitUntil((): boolean => !isAlive(pid), IDLE_MS + STOP_GRACE_MS);
 
-      expect(isGone).toBe(true);
-      await expect(supervisorExited()).resolves.toBe(true);
-    }, CASE_TIMEOUT_MS);
+        expect(isGone).toBe(true);
+        await expect(supervisorExited()).resolves.toBe(true);
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a server already running on the port', (): void => {
@@ -141,55 +156,71 @@ describe('FEATURE: server lease', (): void => {
       await existing.stop();
     });
 
-    it('WHEN it is leased and released THEN it is reused and still alive after the supervisor exits', async (): Promise<void> => {
-      const held = await lease(copy.directory);
+    it(
+      'WHEN it is leased and released THEN it is reused and still alive after the supervisor exits',
+      async (): Promise<void> => {
+        const held = await lease(copy.directory);
 
-      held.release();
+        held.release();
 
-      const hasExited = await supervisorExited();
+        const hasExited = await supervisorExited();
 
-      expect(hasExited).toBe(true);
-      await expect(startedPids(copy.directory)).resolves.toStrictEqual([]);
-      expect(isAlive(existing.pid)).toBe(true);
-    }, CASE_TIMEOUT_MS);
+        expect(hasExited).toBe(true);
+        await expect(startedPids(copy.directory)).resolves.toStrictEqual([]);
+        expect(isAlive(existing.pid)).toBe(true);
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a webServer command that exits 1', (): void => {
-    it('WHEN 3 execs lease at once THEN every one rejects with the log tail', async (): Promise<void> => {
-      vi.stubEnv('ATOMIZER_FIXTURE_SERVER', 'exit1');
+    it(
+      'WHEN 3 execs lease at once THEN every one rejects with the log tail',
+      async (): Promise<void> => {
+        vi.stubEnv('ATOMIZER_FIXTURE_SERVER', 'exit1');
 
-      const results = await Promise.allSettled([lease(copy.directory), lease(copy.directory), lease(copy.directory)]);
-      const reasons = results.map((result): unknown => (result.status === 'rejected' ? result.reason : undefined));
+        const results = await Promise.allSettled([lease(copy.directory), lease(copy.directory), lease(copy.directory)]);
+        const reasons = results.map((result): unknown => (result.status === 'rejected' ? result.reason : undefined));
 
-      for (const reason of reasons) {
-        expect(reason).toBeInstanceOf(ServerFailedException);
-        expect(reason).toHaveProperty('logTail', expect.stringContaining('fixture server failed'));
-      }
-    }, CASE_TIMEOUT_MS);
+        for (const reason of reasons) {
+          expect(reason).toBeInstanceOf(ServerFailedException);
+          expect(reason).toHaveProperty('logTail', expect.stringContaining('fixture server failed'));
+        }
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a webServer with neither url nor port', (): void => {
-    it('WHEN an exec leases it THEN it rejects before any server is spawned', async (): Promise<void> => {
-      vi.stubEnv('ATOMIZER_FIXTURE_SERVER', 'no-url');
+    it(
+      'WHEN an exec leases it THEN it rejects before any server is spawned',
+      async (): Promise<void> => {
+        vi.stubEnv('ATOMIZER_FIXTURE_SERVER', 'no-url');
 
-      const request = lease(copy.directory);
+        const request = lease(copy.directory);
 
-      await expect(request).rejects.toThrow('neither url nor port');
-      await expect(startedPids(copy.directory)).resolves.toStrictEqual([]);
-    }, CASE_TIMEOUT_MS);
+        await expect(request).rejects.toThrow('neither url nor port');
+        await expect(startedPids(copy.directory)).resolves.toStrictEqual([]);
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a stale lock whose owner pid is dead', (): void => {
-    it('WHEN an exec leases the server THEN the lock is taken over and the lease is ready', async (): Promise<void> => {
-      const deadPid = await exitedPid();
+    it(
+      'WHEN an exec leases the server THEN the lock is taken over and the lease is ready',
+      async (): Promise<void> => {
+        const deadPid = await exitedPid();
 
-      await writeFile(lockPath, JSON.stringify({ pid: deadPid, startTime: 'gone' }));
+        await writeFile(lockPath, JSON.stringify({ pid: deadPid, startTime: 'gone' }));
 
-      const held = await lease(copy.directory);
+        const held = await lease(copy.directory);
 
-      held.release();
-      expect(held.env).toStrictEqual({});
-    }, CASE_TIMEOUT_MS);
+        held.release();
+        expect(held.env).toStrictEqual({});
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a live lock with no socket, as an exiting supervisor leaves until it releases the lock', (): void => {
@@ -205,23 +236,31 @@ describe('FEATURE: server lease', (): void => {
       await releaseLock(lockPath);
     });
 
-    it('WHEN an exec leases the server THEN it spawns the supervisor again and the lease is ready', async (): Promise<void> => {
-      const held = await lease(copy.directory);
+    it(
+      'WHEN an exec leases the server THEN it spawns the supervisor again and the lease is ready',
+      async (): Promise<void> => {
+        const held = await lease(copy.directory);
 
-      held.release();
-      expect(held.env).toStrictEqual({});
-    }, CASE_TIMEOUT_MS);
+        held.release();
+        expect(held.env).toStrictEqual({});
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a stale socket file with no listener', (): void => {
-    it('WHEN an exec leases the server THEN the refused socket is replaced and the lease is ready', async (): Promise<void> => {
-      await createStaleSocket(socketPath);
+    it(
+      'WHEN an exec leases the server THEN the refused socket is replaced and the lease is ready',
+      async (): Promise<void> => {
+        await createStaleSocket(socketPath);
 
-      const held = await lease(copy.directory);
+        const held = await lease(copy.directory);
 
-      held.release();
-      expect(held.env).toStrictEqual({});
-    }, CASE_TIMEOUT_MS);
+        held.release();
+        expect(held.env).toStrictEqual({});
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a per-user rendezvous dir other users can enter', (): void => {
@@ -241,12 +280,16 @@ describe('FEATURE: server lease', (): void => {
       await rm(sharedTmp, { force: true, recursive: true });
     });
 
-    it('WHEN an exec leases the server THEN it rejects naming the dir and spawns no supervisor', async (): Promise<void> => {
-      const request = lease(copy.directory);
+    it(
+      'WHEN an exec leases the server THEN it rejects naming the dir and spawns no supervisor',
+      async (): Promise<void> => {
+        const request = lease(copy.directory);
 
-      await expect(request).rejects.toThrow('with mode 0700');
-      expect(existsSync(join(copy.directory, '.atomizer/server.log'))).toBe(false);
-    }, CASE_TIMEOUT_MS);
+        await expect(request).rejects.toThrow('with mode 0700');
+        expect(existsSync(join(copy.directory, '.atomizer/server.log'))).toBe(false);
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a supervisor that hangs up on every connection', (): void => {
@@ -266,31 +309,47 @@ describe('FEATURE: server lease', (): void => {
       await once(hangingUp, 'close');
     });
 
-    it('WHEN an exec leases the server THEN it backs off between its attempts before rejecting', async (): Promise<void> => {
-      await expect(lease(copy.directory)).rejects.toThrow('closed the connection before answering');
+    it(
+      'WHEN an exec leases the server THEN it backs off between its attempts before rejecting',
+      async (): Promise<void> => {
+        await expect(lease(copy.directory)).rejects.toThrow('closed the connection before answering');
 
-      expect(connectedAt).toHaveLength(LEASE_ATTEMPTS);
-      expect(spanOf(connectedAt)).toBeGreaterThanOrEqual(MIN_LEASE_BACKOFF_MS);
-    }, CASE_TIMEOUT_MS);
+        expect(connectedAt).toHaveLength(LEASE_ATTEMPTS);
+        expect(spanOf(connectedAt)).toBeGreaterThanOrEqual(MIN_LEASE_BACKOFF_MS);
+      },
+      CASE_TIMEOUT_MS
+    );
 
-    it('WHEN its socket belongs to another uid THEN the lease rejects before any connect', async (): Promise<void> => {
-      vi.mocked(refuseForeignSocket).mockRejectedValueOnce(new ServerFailedException(`${socketPath} is owned by uid 0`, ''));
+    it(
+      'WHEN its socket belongs to another uid THEN the lease rejects before any connect',
+      async (): Promise<void> => {
+        vi.mocked(refuseForeignSocket).mockRejectedValueOnce(new ServerFailedException(`${socketPath} is owned by uid 0`, ''));
 
-      await expect(lease(copy.directory)).rejects.toThrow('is owned by uid 0');
+        await expect(lease(copy.directory)).rejects.toThrow('is owned by uid 0');
 
-      expect(connectedAt).toStrictEqual([]);
-    }, CASE_TIMEOUT_MS);
+        expect(connectedAt).toStrictEqual([]);
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a squatter on the socket that cannot prove the token', (): void => {
-    it('WHEN an exec leases the server THEN it rejects naming the socket, so the poisoned env is never used', async (): Promise<void> => {
-      const squatter = await listenAsSupervisor(socketPath, OTHER_TOKEN_STUB, (socket: Socket): void => void socket.write(POISONED_READY_LINE_STUB));
+    it(
+      'WHEN an exec leases the server THEN it rejects naming the socket, so the poisoned env is never used',
+      async (): Promise<void> => {
+        const squatter = await listenAsSupervisor(
+          socketPath,
+          OTHER_TOKEN_STUB,
+          (socket: Socket): void => void socket.write(POISONED_READY_LINE_STUB)
+        );
 
-      const request = lease(copy.directory);
+        const request = lease(copy.directory);
 
-      await expect(request).rejects.toThrow(`${socketPath} did not prove it holds this user's rendezvous token`);
-      squatter.close();
-    }, CASE_TIMEOUT_MS);
+        await expect(request).rejects.toThrow(`${socketPath} did not prove it holds this user's rendezvous token`);
+        squatter.close();
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a supervisor that hangs up on the first connection and answers ready on the next', (): void => {
@@ -313,12 +372,16 @@ describe('FEATURE: server lease', (): void => {
       await once(flaky, 'close');
     });
 
-    it('WHEN an exec leases the server THEN its second attempt is ready', async (): Promise<void> => {
-      const held = await lease(copy.directory);
+    it(
+      'WHEN an exec leases the server THEN its second attempt is ready',
+      async (): Promise<void> => {
+        const held = await lease(copy.directory);
 
-      held.release();
-      expect(held.env).toStrictEqual({ PORT: '1' });
-    }, CASE_TIMEOUT_MS);
+        held.release();
+        expect(held.env).toStrictEqual({ PORT: '1' });
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a supervisor that accepts and only writes when told', (): void => {
@@ -343,58 +406,70 @@ describe('FEATURE: server lease', (): void => {
       await once(quiet, 'close');
     });
 
-    it('WHEN nothing arrives for 30 s THEN the lease rejects as silent, and not a moment before', async (): Promise<void> => {
-      const request = lease(copy.directory);
-      const state = stateOf(request);
+    it(
+      'WHEN nothing arrives for 30 s THEN the lease rejects as silent, and not a moment before',
+      async (): Promise<void> => {
+        const request = lease(copy.directory);
+        const state = stateOf(request);
 
-      await until((): boolean => served.length > 0);
-      await vi.advanceTimersByTimeAsync(CLIENT_SILENCE_MS - 1);
+        await until((): boolean => served.length > 0);
+        await vi.advanceTimersByTimeAsync(CLIENT_SILENCE_MS - 1);
 
-      const before = state();
+        const before = state();
 
-      await vi.advanceTimersByTimeAsync(1);
+        await vi.advanceTimersByTimeAsync(1);
 
-      expect(before).toBe('pending');
-      await expect(request).rejects.toThrow('the supervisor sent nothing for 30 s');
-    }, CASE_TIMEOUT_MS);
+        expect(before).toBe('pending');
+        await expect(request).rejects.toThrow('the supervisor sent nothing for 30 s');
+      },
+      CASE_TIMEOUT_MS
+    );
 
-    it('WHEN starting arrives at 25 s THEN the lease still waits at 54 s and takes the ready that follows', async (): Promise<void> => {
-      const request = lease(copy.directory);
-      const state = stateOf(request);
+    it(
+      'WHEN starting arrives at 25 s THEN the lease still waits at 54 s and takes the ready that follows',
+      async (): Promise<void> => {
+        const request = lease(copy.directory);
+        const state = stateOf(request);
 
-      await until((): boolean => served.length > 0);
-      const handshakeClears = cleared();
+        await until((): boolean => served.length > 0);
+        const handshakeClears = cleared();
 
-      await vi.advanceTimersByTimeAsync(HEARTBEAT_AT_MS);
-      served[0]?.write(STARTING_LINE);
-      await until((): boolean => cleared() > handshakeClears);
-      await vi.advanceTimersByTimeAsync(CLIENT_SILENCE_MS - 1);
+        await vi.advanceTimersByTimeAsync(HEARTBEAT_AT_MS);
+        served[0]?.write(STARTING_LINE);
+        await until((): boolean => cleared() > handshakeClears);
+        await vi.advanceTimersByTimeAsync(CLIENT_SILENCE_MS - 1);
 
-      const waiting = state();
+        const waiting = state();
 
-      served[0]?.write(READY_LINE);
+        served[0]?.write(READY_LINE);
 
-      const held = await request;
+        const held = await request;
 
-      held.release();
-      expect(waiting).toBe('pending');
-      expect(held.env).toStrictEqual({ PORT: '1' });
-    }, CASE_TIMEOUT_MS);
+        held.release();
+        expect(waiting).toBe('pending');
+        expect(held.env).toStrictEqual({ PORT: '1' });
+      },
+      CASE_TIMEOUT_MS
+    );
 
-    it('WHEN starting arrives at 25 s and nothing after THEN the lease rejects 30 s after the starting', async (): Promise<void> => {
-      const request = lease(copy.directory);
-      // eslint-disable-next-line vitest/valid-expect -- attached before the timers advance so the rejection is handled; awaited below
-      const rejection = expect(request).rejects.toThrow('the supervisor sent nothing for 30 s');
+    it(
+      'WHEN starting arrives at 25 s and nothing after THEN the lease rejects 30 s after the starting',
+      async (): Promise<void> => {
+        const request = lease(copy.directory);
+        // eslint-disable-next-line vitest/valid-expect -- attached before the timers advance so the rejection is handled; awaited below
+        const rejection = expect(request).rejects.toThrow('the supervisor sent nothing for 30 s');
 
-      await until((): boolean => served.length > 0);
-      const handshakeClears = cleared();
+        await until((): boolean => served.length > 0);
+        const handshakeClears = cleared();
 
-      await vi.advanceTimersByTimeAsync(HEARTBEAT_AT_MS);
-      served[0]?.write(STARTING_LINE);
-      await until((): boolean => cleared() > handshakeClears);
-      await vi.advanceTimersByTimeAsync(CLIENT_SILENCE_MS);
+        await vi.advanceTimersByTimeAsync(HEARTBEAT_AT_MS);
+        served[0]?.write(STARTING_LINE);
+        await until((): boolean => cleared() > handshakeClears);
+        await vi.advanceTimersByTimeAsync(CLIENT_SILENCE_MS);
 
-      await rejection;
-    }, CASE_TIMEOUT_MS);
+        await rejection;
+      },
+      CASE_TIMEOUT_MS
+    );
   });
 });

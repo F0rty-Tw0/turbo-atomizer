@@ -88,7 +88,8 @@ const awaitAnswer = async (socket: Socket, socketPath: string, token: string): P
     };
 
     const onSilence = (): void => fail(new ServerFailedException('the supervisor sent nothing for 30 s', ''));
-    const onRefused = (): void => fail(new ServerFailedException(`${socketPath} did not prove it holds this user's rendezvous token`, ''));
+    const onRefused = (): void =>
+      fail(new ServerFailedException(`${socketPath} did not prove it holds this user's rendezvous token`, ''));
     let silence = setTimeout(onSilence, CLIENT_SILENCE_MS);
 
     const onMessage = (message: ServerMessage): void => {

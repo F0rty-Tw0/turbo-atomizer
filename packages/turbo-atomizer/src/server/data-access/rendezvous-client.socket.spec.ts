@@ -105,7 +105,11 @@ describe('FEATURE: rendezvous client socket', (): void => {
 
   describe('GIVEN a squatter that knows the socket but proves another token', (): void => {
     it('WHEN its poisoned ready is read THEN the client refuses it and no message arrives', async (): Promise<void> => {
-      server = await listenAsSupervisor(socketPath, OTHER_TOKEN_STUB, (socket: Socket): void => void socket.end(POISONED_READY_LINE_STUB));
+      server = await listenAsSupervisor(
+        socketPath,
+        OTHER_TOKEN_STUB,
+        (socket: Socket): void => void socket.end(POISONED_READY_LINE_STUB)
+      );
 
       const { messages, refused } = await exchange(socketPath, TOKEN_STUB);
 
