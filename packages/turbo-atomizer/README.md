@@ -433,7 +433,7 @@ A vitest file task accepts only these args. Any other arg fails the task, and th
 | `-u`, `--update`                                                      | Updates snapshots. Takes an optional `all`, `new` or `none`. |
 | `--reporter`                                                          | Adds a reporter to the configured ones. Can be repeated.     |
 
-With a filter, a file without a matching test passes. A file that holds no tests at all always fails.
+With a filter, a file without a matching test passes. A file that holds no tests at all fails, unless `--project` leaves it out.
 
 Every file task reads the variable, and the two test tools take different args. In a repo with both, set it for one package at a time, with `--filter`.
 
@@ -706,7 +706,7 @@ The same config serves both kinds of run:
 
 - Right after a file task, a plain run can fail with `<url> is already in use`, because the shared server stays up for `server.idleMs`. Wait, or set `reuseExistingServer: true`.
 - When a server fails to start in a file task, later file tasks get the same error until the supervisor has been idle for `server.idleMs`. After a fix, wait that long before you run again.
-- Keep `gracefulShutdown.timeout` below vitest's `teardownTimeout` (10 seconds by default). Otherwise vitest can exit first and a server can survive.
+- Keep `gracefulShutdown.timeout` below vitest's `teardownTimeout` (10 seconds by default). Otherwise vitest can exit first, and the server is then killed without its graceful stop.
 - A plain run stops its servers on Ctrl-C and SIGTERM. SIGHUP, such as a closed terminal, and SIGKILL can leave a server running.
 
 ## Console contract
@@ -750,7 +750,7 @@ Run `npx turbo-atomizer doctor` first. It explains most setup problems, and its 
 | `has config files of Playwright and vitest`                    | `init` cannot tell which one you want. Pass `--runner playwright` or `--runner vitest`.                                                                                     |
 | `"<arg>" is not accepted for vitest`                           | A vitest file task takes only [some args](#vitest-args-for-a-whole-run). In a repo with both test tools, add `--filter`.                                                    |
 | `webServer "…" cannot start: … is already in use`              | A plain vitest run found a server on the port, often the shared one of a file task. See [Web servers for vitest](#web-servers-for-vitest).                                  |
-| Nothing is cached on a second run                              | `.turbo/` or a report folder is not in `.gitignore`, so its files are inputs. Add it.                                                                                       |
+| Nothing is cached on a second run                              | `.turbo/` or a report folder is not in `.gitignore`, so its files are inputs. Add it. If git already tracks the files, also run `git rm -r --cached <folder>` and commit.   |
 | `no tests selected for <path>` or `<path> does not exist`      | The generated tasks are out of date. Run `sync`.                                                                                                                            |
 | `skipped <path> in the generated package`                      | Harmless. Add `--filter=<test package>` to leave the extra copy out.                                                                                                        |
 | `no affected file tasks in <package>`, although a spec changed | You are on the default branch without `TURBO_SCM_BASE`, so only uncommitted changes are compared. Set it, or run `turbo run e2e-ci`.                                        |
