@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import { gatherDoctorFacts } from './doctor-facts.ts';
 import { PlaywrightListException } from '../../shared/playwright/common/playwright-list.exception.ts';
+import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { syncPackage } from '../../sync/domain-logic/sync.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
@@ -34,7 +35,7 @@ describe('FEATURE: gather doctor facts', (): void => {
 
       const packageDir = join(copy.directory, 'apps/e2e');
 
-      await syncPackage(packageDir, { check: false });
+      await syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
       facts = await gatherDoctorFacts(packageDir, deps);
       fileQueries = [...vi.mocked(deps.queryFileDeps).mock.calls];
       packageQueries = [...vi.mocked(deps.queryPackageTasks).mock.calls];
@@ -88,7 +89,7 @@ describe('FEATURE: gather doctor facts', (): void => {
     });
 
     it('THEN the installed turbo and Playwright versions are read', (): void => {
-      const versions = [facts.versions.turbo, facts.versions.playwright];
+      const versions = [facts.versions.turbo, facts.versions.runner];
 
       expect(versions).toStrictEqual([expect.stringMatching(/^\d+\.\d+\.\d+/), expect.stringMatching(/^\d+\.\d+\.\d+/)]);
     });
@@ -134,7 +135,7 @@ describe('FEATURE: gather doctor facts', (): void => {
       async (): Promise<void> => {
         const deps = doctorDepsMock();
 
-        await syncPackage(packageDir, { check: false });
+        await syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
         await rm(join(packageDir, 'tests/a.spec.ts'));
 
         const facts = await gatherDoctorFacts(packageDir, deps);

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { syncPackage } from './sync.ts';
+import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { TurboTaskDefinition } from '../common/atom-task.type.ts';
@@ -60,7 +61,7 @@ describe('FEATURE: sync one test package', (): void => {
       let tasks: GeneratedTasks;
 
       beforeAll(async (): Promise<void> => {
-        result = await syncPackage(packageDir, { check: false });
+        result = await syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
         tasks = await readGeneratedTasks(join(copy.directory, ATOMS_FILE));
       }, LIST_TIMEOUT_MS);
 
@@ -122,7 +123,7 @@ describe('FEATURE: sync one test package', (): void => {
     it(
       'WHEN it is synced again THEN nothing is written',
       async (): Promise<void> => {
-        const result = await syncPackage(packageDir, { check: false });
+        const result = await syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
 
         expect(result).toStrictEqual({ written: false, stale: false, diff: NO_DIFF });
       },
@@ -142,10 +143,10 @@ describe('FEATURE: sync one test package', (): void => {
 
       const packageDir = join(copy.directory, 'apps/e2e');
 
-      await syncPackage(packageDir, { check: false });
+      await syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
       synced = await readFile(atomsFile, 'utf8');
       await copyFile(join(packageDir, 'tests/a.spec.ts'), join(packageDir, 'tests/d.spec.ts'));
-      result = await syncPackage(packageDir, { check: true });
+      result = await syncPackage(packageDir, { check: true, entries: RUNNER_ENTRIES_STUB });
     }, LIST_TIMEOUT_MS);
 
     afterAll(async (): Promise<void> => {
@@ -182,7 +183,7 @@ describe('FEATURE: sync one test package', (): void => {
       const packageDir = join(copy.directory, 'apps/e2e');
 
       await writeAtomizerConfig(packageDir, { playwrightConfig: 'playwright.blob.config.ts' });
-      await syncPackage(packageDir, { check: false });
+      await syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
       tasks = await readGeneratedTasks(join(copy.directory, ATOMS_FILE));
     }, LIST_TIMEOUT_MS);
 
@@ -228,7 +229,7 @@ describe('FEATURE: sync one test package', (): void => {
         const linkDir = join(copy.directory, 'apps/e2e-link');
 
         await symlink(packageDir, linkDir);
-        await syncPackage(linkDir, { check: false });
+        await syncPackage(linkDir, { check: false, entries: RUNNER_ENTRIES_STUB });
 
         const tasks = await readGeneratedTasks(join(copy.directory, ATOMS_FILE));
         const fileTaskNames = fileTasksOf(tasks).map(([name]): string => name);
@@ -243,7 +244,7 @@ describe('FEATURE: sync one test package', (): void => {
       async (): Promise<void> => {
         await writeAtomizerConfig(packageDir, { playwrightConfig: 'playwright.outside.config.ts' });
 
-        const sync = syncPackage(packageDir, { check: false });
+        const sync = syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
 
         await expect(sync).rejects.toBeInstanceOf(SpecRejectedException);
         await expect(sync).rejects.toThrow('"../outside/x.spec.ts" is outside the test package');
@@ -256,7 +257,7 @@ describe('FEATURE: sync one test package', (): void => {
       async (): Promise<void> => {
         await writeAtomizerConfig(packageDir, { specGlobs: ['**/*.test.ts'] });
 
-        const sync = syncPackage(packageDir, { check: false });
+        const sync = syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
 
         await expect(sync).rejects.toThrow('"tests/a.spec.ts" matches no specGlobs entry');
       },
@@ -268,7 +269,7 @@ describe('FEATURE: sync one test package', (): void => {
       async (): Promise<void> => {
         await copyFile(join(packageDir, 'tests/a.spec.ts'), join(packageDir, 'tests/a[1].spec.ts'));
 
-        const sync = syncPackage(packageDir, { check: false });
+        const sync = syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
 
         await expect(sync).rejects.toThrow('"tests/a[1].spec.ts" holds the glob metacharacter "["');
       },
@@ -280,7 +281,7 @@ describe('FEATURE: sync one test package', (): void => {
       async (): Promise<void> => {
         await copyFile(join(packageDir, 'tests/a.spec.ts'), join(packageDir, 'tests/a›b.spec.ts'));
 
-        const sync = syncPackage(packageDir, { check: false });
+        const sync = syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
 
         await expect(sync).rejects.toThrow('would misparse "a›b.spec.ts"');
       },
@@ -292,7 +293,7 @@ describe('FEATURE: sync one test package', (): void => {
       async (): Promise<void> => {
         await writeAtomizerConfig(packageDir, { playwrightConfig: 'playwright.unwrapped.config.ts' });
 
-        const sync = syncPackage(packageDir, { check: false });
+        const sync = syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
 
         await expect(sync).rejects.toBeInstanceOf(HelperMissingException);
       },
@@ -304,7 +305,7 @@ describe('FEATURE: sync one test package', (): void => {
       async (): Promise<void> => {
         await rm(join(packageDir, 'tests'), { recursive: true });
 
-        await syncPackage(packageDir, { check: false });
+        await syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
 
         const tasks = await readGeneratedTasks(join(copy.directory, ATOMS_FILE));
 

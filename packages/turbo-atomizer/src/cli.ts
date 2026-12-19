@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 import { affectedHandler } from './affected/feature/affected.handler.ts';
 import type { CliCommand } from './cli/common/cli.type.ts';
@@ -8,13 +8,14 @@ import { getCliVersion } from './config/build-info.ts';
 import { doctorHandler } from './doctor/feature/doctor.handler.ts';
 import { initHandler } from './init/feature/init.handler.ts';
 import { mergeReportsHandler } from './reports/feature/merge-reports.handler.ts';
+import { runnerEntriesOf } from './shared/runner/utils/runner-entries.util.ts';
 import { resolvePackageTargets } from './shared/workspace/domain-logic/package-targets.ts';
 import { syncHandler } from './sync/feature/sync.handler.ts';
 
 type PackagesHandler = (packageDirs: string[]) => Promise<number>;
 
-/** Built next to cli.js; merge-reports loads it from the temporary merge config. */
-const MERGE_STATUS_REPORTER_PATH = join(import.meta.dirname, 'merge-status-reporter.cjs');
+/** The runner modules built next to cli.js; this file only runs as that build. */
+const RUNNER_ENTRIES = runnerEntriesOf(import.meta.dirname, 'js');
 
 const NO_PACKAGES = 'turbo-atomizer: no test package with an atomizer config found; pass --package <dir>\n';
 
@@ -35,7 +36,7 @@ const runInit = async (packageDir: string | undefined, generatedDir: string | un
   const target = resolve(process.cwd(), packageDir ?? '.');
   const cliVersion = getCliVersion();
 
-  return initHandler([target], { cliVersion, generatedDir });
+  return initHandler([target], { cliVersion, entries: RUNNER_ENTRIES, generatedDir });
 };
 
 const runCommand = async (command: CliCommand): Promise<number> => {
@@ -59,7 +60,9 @@ const runCommand = async (command: CliCommand): Promise<number> => {
     case 'sync': {
       const { check } = command;
 
-      return runForTargets(command.package, async (packageDirs): Promise<number> => syncHandler(packageDirs, { check }));
+      return runForTargets(command.package, async (packageDirs): Promise<number> =>
+        syncHandler(packageDirs, { check, entries: RUNNER_ENTRIES })
+      );
     }
 
     case 'affected': {
@@ -69,11 +72,11 @@ const runCommand = async (command: CliCommand): Promise<number> => {
     }
 
     case 'doctor':
-      return runForTargets(command.package, doctorHandler);
+      return runForTargets(command.package, async (packageDirs): Promise<number> => doctorHandler(packageDirs, RUNNER_ENTRIES));
 
     case 'merge-reports':
       return runForTargets(command.package, async (packageDirs): Promise<number> =>
-        mergeReportsHandler(packageDirs, MERGE_STATUS_REPORTER_PATH)
+        mergeReportsHandler(packageDirs, RUNNER_ENTRIES.statusReporter)
       );
   }
 };

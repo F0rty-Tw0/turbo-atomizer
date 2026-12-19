@@ -1,6 +1,6 @@
 import type { AtomizerMetadata, WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
-import { BUILT_IN_REPORTERS } from '../common/doctor.const.ts';
+import { BUILT_IN_REPORTERS, HELPER_MISSING_FINDING } from '../common/doctor.const.ts';
 
 const isUnshareable = (server: WebServerFact): boolean => server.url === undefined && server.port === undefined;
 
@@ -53,4 +53,11 @@ export const checkMetadata = (metadata: AtomizerMetadata): DoctorFinding[] => {
   const reporterFindings = metadata.reporters.filter(isCustomReporter).map(customReporterFinding);
 
   return [...serverFindings, ...setupProjectFindings, ...snapshotPathFindings, ...reporterFindings];
+};
+
+/** `checkMetadata`, or the missing-helper error when the config reports no metadata. */
+export const checkPlaywrightMetadata = (metadata: AtomizerMetadata | undefined): DoctorFinding[] => {
+  if (metadata === undefined) return [HELPER_MISSING_FINDING];
+
+  return checkMetadata(metadata);
 };

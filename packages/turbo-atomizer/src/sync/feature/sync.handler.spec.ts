@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
 import { syncHandler } from './sync.handler.ts';
+import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 
@@ -33,7 +34,7 @@ describe('FEATURE: sync handler', (): void => {
     it(
       'WHEN it is checked THEN the exit code is 1 and the added file tasks are printed',
       async (): Promise<void> => {
-        const exitCode = await syncHandler([packageDir], { check: true });
+        const exitCode = await syncHandler([packageDir], { check: true, entries: RUNNER_ENTRIES_STUB });
 
         expect(exitCode).toBe(1);
         expect(stdout).toHaveBeenCalledWith(expect.stringContaining('  added: e2e-ci--tests/a.spec.ts\n'));
@@ -44,7 +45,7 @@ describe('FEATURE: sync handler', (): void => {
     it(
       'WHEN it is synced THEN the exit code is 0 and the package is reported updated',
       async (): Promise<void> => {
-        const exitCode = await syncHandler([packageDir], { check: false });
+        const exitCode = await syncHandler([packageDir], { check: false, entries: RUNNER_ENTRIES_STUB });
 
         expect(exitCode).toBe(0);
         expect(stdout).toHaveBeenCalledWith(expect.stringContaining(`${packageDir}: updated\n`));
@@ -59,7 +60,7 @@ describe('FEATURE: sync handler', (): void => {
       async (): Promise<void> => {
         const brokenDir = join(copy.directory, 'apps/outside');
 
-        const exitCode = await syncHandler([packageDir, brokenDir], { check: false });
+        const exitCode = await syncHandler([packageDir, brokenDir], { check: false, entries: RUNNER_ENTRIES_STUB });
 
         expect(exitCode).toBe(1);
         expect(stdout).toHaveBeenCalledWith(expect.stringContaining(`${packageDir}: updated\n`));
@@ -73,7 +74,7 @@ describe('FEATURE: sync handler', (): void => {
       async (): Promise<void> => {
         const brokenDir = join(copy.directory, 'apps/outside');
 
-        const exitCode = await syncHandler([brokenDir, packageDir], { check: false });
+        const exitCode = await syncHandler([brokenDir, packageDir], { check: false, entries: RUNNER_ENTRIES_STUB });
 
         expect(exitCode).toBe(1);
       },
@@ -88,7 +89,7 @@ describe('FEATURE: sync handler', (): void => {
     beforeEach(async (): Promise<void> => {
       syncedCopy = await copyFixture('basic');
       syncedDir = join(syncedCopy.directory, 'apps/e2e');
-      await syncHandler([syncedDir], { check: false });
+      await syncHandler([syncedDir], { check: false, entries: RUNNER_ENTRIES_STUB });
     }, LIST_TIMEOUT_MS);
 
     afterEach(async (): Promise<void> => {
@@ -98,7 +99,7 @@ describe('FEATURE: sync handler', (): void => {
     it(
       'WHEN the stale one is checked first THEN the exit code is still 1',
       async (): Promise<void> => {
-        const exitCode = await syncHandler([packageDir, syncedDir], { check: true });
+        const exitCode = await syncHandler([packageDir, syncedDir], { check: true, entries: RUNNER_ENTRIES_STUB });
 
         expect(exitCode).toBe(1);
       },
