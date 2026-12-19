@@ -8,6 +8,7 @@ import { checkPeerVersions } from '../../shared/workspace/utils/peer-versions.ut
 import type { AtomsDiff } from '../../sync/common/atoms-diff.type.ts';
 import type { DoctorFacts } from '../common/doctor-facts.type.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
+import { UNTESTED_CODES } from '../common/doctor.const.ts';
 
 const dependsOnField = z.array(z.string()).optional();
 
@@ -78,12 +79,16 @@ const flagFindings = (facts: DoctorFacts): DoctorFinding[] => {
   return findings;
 };
 
-const toVersionFinding = (peerFinding: PeerVersionFinding): DoctorFinding => {
-  const isWarning = peerFinding.level === 'warning';
-  const finding: DoctorFinding = { level: peerFinding.level, code: 'peer-version', message: peerFinding.message };
-  const warning: DoctorFinding = { ...finding, code: 'turbo-untested' };
+export const toVersionFinding = (peerFinding: PeerVersionFinding): DoctorFinding => {
+  const { level, message, peer } = peerFinding;
+  const finding: DoctorFinding = { level, code: 'peer-version', message };
 
-  return isWarning ? warning : finding;
+  if (level === 'error') return finding;
+
+  const code = UNTESTED_CODES[peer] ?? 'peer-version';
+  const warning: DoctorFinding = { ...finding, code };
+
+  return warning;
 };
 
 const rejectedFinding = (spec: string): DoctorFinding => {

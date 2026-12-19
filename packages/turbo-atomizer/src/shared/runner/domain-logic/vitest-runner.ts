@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 
-import type { DoctorFinding } from '../../../doctor/common/doctor-finding.type.ts';
+import { checkVitestMetadata } from '../../../doctor/utils/vitest-metadata.util.ts';
 import { toListLine } from '../../../sync/utils/list-line.util.ts';
 import type { SpecListing } from '../../playwright/common/spec-listing.type.ts';
 import { VITEST_RUNNER_FLAG } from '../../vitest/common/vitest-options.const.ts';
@@ -9,7 +9,7 @@ import { mergeVitestReports } from '../../vitest/data-access/vitest-merge.proces
 import { runVitestFile } from '../../vitest/data-access/vitest-run.process.ts';
 import { getVitestVersion } from '../../vitest/data-access/vitest-version.path.ts';
 import { parseVitestExecArgs } from '../../vitest/utils/vitest-exec-args.util.ts';
-import type { PeerVersionFinding } from '../../workspace/common/workspace.type.ts';
+import { checkVitestVersion } from '../../workspace/utils/peer-versions.util.ts';
 import { RUNNER_DEFAULTS } from '../common/runner-defaults.const.ts';
 import type { DescribeOptions, FileRun, MergeInput, Runner, RunnerEntries } from '../common/runner.type.ts';
 
@@ -47,8 +47,8 @@ export const createVitestRunner = (entries: RunnerEntries): Runner => {
     version: getVitestVersion,
     blobFile: BLOB_FILE,
     carrierSnapshotInput,
-    checkMetadata: (): DoctorFinding[] => [],
-    checkVersion: (): PeerVersionFinding[] => [],
+    checkMetadata: checkVitestMetadata,
+    checkVersion: checkVitestVersion,
     closingFlags: [VITEST_RUNNER_FLAG],
     commandFlags: (): string[] => [],
     configField,

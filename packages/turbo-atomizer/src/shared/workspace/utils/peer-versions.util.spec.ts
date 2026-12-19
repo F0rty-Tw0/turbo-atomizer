@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkPeerVersions } from './peer-versions.util.ts';
+import { checkPeerVersions, checkVitestVersion } from './peer-versions.util.ts';
 import { PLAYWRIGHT_RUNNER_STUB } from '../../runner/test/stubs/runner.stub.ts';
 import type { PeerVersionFinding } from '../common/workspace.type.ts';
 
@@ -67,6 +67,42 @@ describe('FEATURE: peer versions', (): void => {
       const findings = checkPeerVersions('2.11.17', '9.9.9', { checkVersion });
 
       expect(findings).toStrictEqual([finding]);
+    });
+  });
+
+  describe('GIVEN a vitest version', (): void => {
+    it.each(['5.1.2', '5.9.0'])('WHEN %s is checked THEN there are no findings', (version): void => {
+      const findings = checkVitestVersion(version);
+
+      expect(findings).toStrictEqual([]);
+    });
+
+    it('WHEN 5.1.1 is checked THEN the error names the minimum', (): void => {
+      const findings = checkVitestVersion('5.1.1');
+
+      expect(findings).toStrictEqual([
+        { level: 'error', peer: 'vitest', version: '5.1.1', message: 'vitest 5.1.1 is below the minimum 5.1.2; upgrade vitest.' }
+      ]);
+    });
+
+    it('WHEN 6.0.0 is checked THEN the warning names the tested range', (): void => {
+      const message = 'vitest 6.0.0 is outside the tested range >=5.1.2 <6.0.0; turbo-atomizer may not work with it.';
+
+      const findings = checkVitestVersion('6.0.0');
+
+      expect(findings).toStrictEqual([{ level: 'warning', peer: 'vitest', version: '6.0.0', message }]);
+    });
+
+    it('WHEN a 6.0.0 prerelease is checked THEN one vitest warning is returned', (): void => {
+      const findings = checkVitestVersion('6.0.0-beta.1');
+
+      expect(findings).toMatchObject([{ level: 'warning', peer: 'vitest' }]);
+    });
+
+    it('WHEN it is not semver THEN one vitest error is returned', (): void => {
+      const findings = checkVitestVersion('next');
+
+      expect(findings).toMatchObject([{ level: 'error', peer: 'vitest' }]);
     });
   });
 

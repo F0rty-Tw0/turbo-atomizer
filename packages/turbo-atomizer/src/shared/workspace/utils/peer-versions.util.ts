@@ -1,8 +1,30 @@
 import type { Runner } from '../../runner/common/runner.type.ts';
-import { PLAYWRIGHT_MIN_VERSION, TURBO_MIN_VERSION, TURBO_UNTESTED_VERSION } from '../common/workspace.const.ts';
+import {
+  PLAYWRIGHT_MIN_VERSION,
+  TURBO_MIN_VERSION,
+  TURBO_UNTESTED_VERSION,
+  VITEST_MIN_VERSION,
+  VITEST_UNTESTED_VERSION
+} from '../common/workspace.const.ts';
 import type { PeerName, PeerVersionFinding, PeerVersionLevel } from '../common/workspace.type.ts';
 
-type CheckedPeer = Exclude<PeerName, 'vitest'>;
+type PeerRange = {
+  readonly minimum: string;
+  /** The first version outside the tested range; `undefined` when there is no upper limit. */
+  readonly untested: string | undefined;
+};
+
+const PLAYWRIGHT_RANGE: PeerRange = { minimum: PLAYWRIGHT_MIN_VERSION, untested: undefined };
+
+const TURBO_RANGE: PeerRange = { minimum: TURBO_MIN_VERSION, untested: TURBO_UNTESTED_VERSION };
+
+const VITEST_RANGE: PeerRange = { minimum: VITEST_MIN_VERSION, untested: VITEST_UNTESTED_VERSION };
+
+const PEER_RANGES: Record<PeerName, PeerRange> = {
+  '@playwright/test': PLAYWRIGHT_RANGE,
+  turbo: TURBO_RANGE,
+  vitest: VITEST_RANGE
+};
 
 const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)/;
 
@@ -32,55 +54,40 @@ const finding = (peer: PeerName, version: string, message: string, level: PeerVe
   return result;
 };
 
-const turboFindings = (version: string, parts: number[]): PeerVersionFinding[] => {
-  const minimum = versionParts(TURBO_MIN_VERSION) ?? [];
-  const untested = versionParts(TURBO_UNTESTED_VERSION) ?? [];
-  const range = `>=${TURBO_MIN_VERSION} <${TURBO_UNTESTED_VERSION}`;
-  const minimumOrder = compareParts(parts, minimum);
-  const untestedOrder = compareParts(parts, untested);
-  const isBelowMinimum = minimumOrder < 0;
-  const isUntested = untestedOrder >= 0;
+const isBelow = (parts: number[], limit: string): boolean => {
+  const limitParts = versionParts(limit) ?? [];
 
-  if (isBelowMinimum)
-    return [finding('turbo', version, `turbo ${version} is below the minimum ${TURBO_MIN_VERSION}; upgrade turbo.`, 'error')];
-
-  if (isUntested) {
-    return [
-      finding(
-        'turbo',
-        version,
-        `turbo ${version} is outside the tested range ${range}; turbo-atomizer may not work with it.`,
-        'warning'
-      )
-    ];
-  }
-
-  return [];
+  return compareParts(parts, limitParts) < 0;
 };
 
-const playwrightFindings = (version: string, parts: number[]): PeerVersionFinding[] => {
-  const minimum = versionParts(PLAYWRIGHT_MIN_VERSION) ?? [];
-  const minimumOrder = compareParts(parts, minimum);
-  const isBelowMinimum = minimumOrder < 0;
+const rangeFindings = (peer: PeerName, version: string, parts: number[]): PeerVersionFinding[] => {
+  const { minimum, untested } = PEER_RANGES[peer];
+  const isBelowMinimum = isBelow(parts, minimum);
 
-  if (!isBelowMinimum) return [];
+  if (isBelowMinimum) return [finding(peer, version, `${peer} ${version} is below the minimum ${minimum}; upgrade ${peer}.`, 'error')];
 
-  const message = `@playwright/test ${version} is below the minimum ${PLAYWRIGHT_MIN_VERSION}; upgrade @playwright/test.`;
+  if (untested === undefined) return [];
 
-  return [finding('@playwright/test', version, message, 'error')];
+  const isTested = isBelow(parts, untested);
+
+  if (isTested) return [];
+
+  const message = `${peer} ${version} is outside the tested range >=${minimum} <${untested}; turbo-atomizer may not work with it.`;
+
+  return [finding(peer, version, message, 'warning')];
 };
 
-const peerFindings = (peer: CheckedPeer, version: string): PeerVersionFinding[] => {
+const peerFindings = (peer: PeerName, version: string): PeerVersionFinding[] => {
   const parts = versionParts(version);
 
   if (parts === undefined) return [finding(peer, version, `${peer} version "${version}" is not a semver version.`, 'error')];
 
-  if (peer === 'turbo') return turboFindings(version, parts);
-
-  return playwrightFindings(version, parts);
+  return rangeFindings(peer, version, parts);
 };
 
 export const checkPlaywrightVersion = (version: string): PeerVersionFinding[] => peerFindings('@playwright/test', version);
+
+export const checkVitestVersion = (version: string): PeerVersionFinding[] => peerFindings('vitest', version);
 
 /** Checks the installed turbo and test tool versions against the peer ranges (init step 2, doctor). */
 export const checkPeerVersions = (

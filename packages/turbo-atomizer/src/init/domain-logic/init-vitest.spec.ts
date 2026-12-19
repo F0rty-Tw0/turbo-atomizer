@@ -1,16 +1,18 @@
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { initPackage } from './init.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
+import { PeerVersionException } from '../../shared/workspace/common/peer-version.exception.ts';
 import { readGeneratedTasks } from '../../sync/test/utils/generated-turbo-json.spec.util.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture, readFixtureTree } from '../../test/utils/fixture-copy.spec.util.ts';
 import { InitConflictException } from '../common/init-conflict.exception.ts';
 import type { InitDeps, InitOptions } from '../common/init.type.ts';
 import { initDepsMock } from '../test/mocks/init.mock.ts';
+import { PEER_VERSIONS_STUB } from '../test/stubs/init.stub.ts';
 
 const LIST_TIMEOUT_MS = 60_000;
 
@@ -24,9 +26,14 @@ describe('FEATURE: init one vitest package', (): void => {
 
   const readPackageFile = async (name: string): Promise<string> => readFile(join(packageDir, name), 'utf8');
 
+  const installVitest = (runner: string): void => {
+    vi.mocked(deps.versions).mockResolvedValue({ ...PEER_VERSIONS_STUB, runner });
+  };
+
   beforeEach(async (): Promise<void> => {
     copy = await copyFixture('init-pnpm');
     deps = initDepsMock();
+    installVitest('5.1.2');
     packageDir = join(copy.directory, 'apps/web-e2e');
     options = { cliVersion: '0.1.0', entries: RUNNER_ENTRIES_STUB, packageDir };
     await writeFile(join(packageDir, 'vitest.config.ts'), VITEST_CONFIG);
@@ -77,6 +84,32 @@ describe('FEATURE: init one vitest package', (): void => {
       },
       LIST_TIMEOUT_MS
     );
+
+    it(
+      'WHEN vitest is above the tested range THEN init works and warns once',
+      async (): Promise<void> => {
+        const vitestWarning: unknown = expect.stringContaining('vitest 6.0.0');
+
+        installVitest('6.0.0');
+
+        const report = await initPackage(options, deps);
+
+        expect(report.changes).not.toStrictEqual([]);
+        expect(report.warnings).toStrictEqual([vitestWarning]);
+      },
+      LIST_TIMEOUT_MS
+    );
+
+    it('WHEN vitest is below the minimum THEN init rejects and writes nothing', async (): Promise<void> => {
+      const before = await readFixtureTree(copy.directory);
+
+      installVitest('5.1.1');
+
+      const running = initPackage(options, deps);
+
+      await expect(running).rejects.toBeInstanceOf(PeerVersionException);
+      await expect(readFixtureTree(copy.directory)).resolves.toStrictEqual(before);
+    });
 
     it(
       'WHEN init runs a second time THEN nothing changes',
