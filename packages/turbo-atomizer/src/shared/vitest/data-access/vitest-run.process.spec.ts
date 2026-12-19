@@ -19,7 +19,11 @@ describe('FEATURE: vitest run process', (): void => {
   let fixture: FixtureCopy;
   let packageDir: string;
 
-  const fileRunOf = async (taskPath: string, leaseEnv: Record<string, string>): Promise<FileRun> => {
+  const fileRunOf = async (
+    taskPath: string,
+    leaseEnv: Record<string, string>,
+    userArgs: Partial<RunnerExecArgs> = {}
+  ): Promise<FileRun> => {
     const paths = await resetSlugDir(packageDir, toAtomSlug(taskPath), 'blob.json');
     const args: RunnerExecArgs = {
       configFile: CONFIG_FILE,
@@ -29,7 +33,8 @@ describe('FEATURE: vitest run process', (): void => {
       listLine: taskPath,
       needsBlob: false,
       runnerArgs: [],
-      taskPath
+      taskPath,
+      ...userArgs
     };
     const run: FileRun = { args, configFile: CONFIG_FILE, leaseEnv, packageDir, paths };
 
@@ -66,6 +71,44 @@ describe('FEATURE: vitest run process', (): void => {
         const exitCode = await runVitestFile(entry, run);
 
         expect(exitCode).toBe(1);
+      },
+      RUN_TIMEOUT_MS
+    );
+  });
+
+  describe('GIVEN args of the user', (): void => {
+    it(
+      'WHEN failOnFlaky is on and a test is flaky THEN the exit code is 1',
+      async (): Promise<void> => {
+        const run = await fileRunOf('src/flaky.spec.ts', {}, { failOnFlaky: true });
+
+        const exitCode = await runVitestFile(entry, run);
+
+        expect(exitCode).toBe(1);
+      },
+      RUN_TIMEOUT_MS
+    );
+
+    it(
+      'WHEN a name filter skips the failing test THEN the exit code is 0',
+      async (): Promise<void> => {
+        const run = await fileRunOf('src/fail.spec.ts', {}, { runnerArgs: ['-t', 'zzz-no-match'] });
+
+        const exitCode = await runVitestFile(entry, run);
+
+        expect(exitCode).toBe(0);
+      },
+      RUN_TIMEOUT_MS
+    );
+
+    it(
+      'WHEN a reporter is added THEN it runs',
+      async (): Promise<void> => {
+        const run = await fileRunOf('src/pass.spec.ts', {}, { forwardedReporters: ['./marker-reporter.ts'] });
+
+        await runVitestFile(entry, run);
+
+        expect(existsSync(join(packageDir, 'reporter-ran'))).toBe(true);
       },
       RUN_TIMEOUT_MS
     );
