@@ -26,3 +26,9 @@ const server = createServer((request, response) => {
 });
 
 server.listen(Number(port), '127.0.0.1');
+
+// A stop that waits for the server leaves a line here; a SIGKILL does not
+process.on('SIGTERM', () => {
+  appendFileSync(join(logDir, 'stops.log'), `${process.pid}\n`);
+  process.exit(0);
+});
