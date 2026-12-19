@@ -3,8 +3,8 @@ import { join, resolve } from 'node:path';
 import { queryTurboFacts } from './doctor-turbo-facts.ts';
 import { generatedPackageFor } from '../../init/utils/generated-package.util.ts';
 import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
-import { listSpecs } from '../../shared/playwright/data-access/playwright-list.process.ts';
-import { getPlaywrightVersion } from '../../shared/playwright/data-access/playwright-version.path.ts';
+import type { DescribeOptions, RunnerEntries } from '../../shared/runner/common/runner.type.ts';
+import { getRunner } from '../../shared/runner/domain-logic/runner-registry.ts';
 import { readTurboJson } from '../../shared/turbo/data-access/turbo-json.store.ts';
 import { getTurboVersion } from '../../shared/turbo/data-access/turbo-version.path.ts';
 import { findWorkspaceRoot } from '../../shared/turbo/data-access/workspace-root.store.ts';
@@ -29,12 +29,14 @@ const TASK_COMMAND_FLAG = 'experimentalTaskCommand';
 
 const AFFECTED_FLAG = 'affectedUsingTaskInputs';
 
+const METADATA_ONLY: DescribeOptions = { captureServerEnv: false, listSpecs: false };
+
 const UNKNOWN_SYNC_STATUS: SyncStatus = { stale: undefined, rejectedSpecs: [] };
 
 /** `sync --check` (spec §6.4): a rejected spec or a missing helper becomes a fact for the checks, not a failure. */
-const checkSync = async (packageDir: string): Promise<SyncStatus> => {
+const checkSync = async (packageDir: string, entries: RunnerEntries): Promise<SyncStatus> => {
   try {
-    const result = await syncPackage(packageDir, { check: true });
+    const result = await syncPackage(packageDir, { check: true, entries });
     const stale = result.stale ? result.diff : undefined;
     const status: SyncStatus = { stale, rejectedSpecs: [] };
 
@@ -59,14 +61,15 @@ export const gatherDoctorFacts = async (packageDir: string, deps: DoctorDeps): P
   if (packageName === undefined) throw new PackageNameMissingException(absPackageDir);
 
   const { config } = await loadAtomizerConfig(absPackageDir);
+  const runner = getRunner(config.runner, deps.entries);
   const root = await findWorkspaceRoot(absPackageDir);
   const rootPackageDir = toListLine(absPackageDir, root);
-  const { stale, rejectedSpecs } = await checkSync(absPackageDir);
-  const listing = await listSpecs(absPackageDir, config.configFile, { metadataOnly: true });
+  const { stale, rejectedSpecs } = await checkSync(absPackageDir, deps.entries);
+  const listing = await runner.describe(absPackageDir, config.configFile, METADATA_ONLY);
   const testTurboJson = await readTurboJson(absPackageDir);
   const rootTurboJson = await readTurboJson(root);
   const turbo = await getTurboVersion(root);
-  const playwright = getPlaywrightVersion(absPackageDir);
+  const runnerVersion = runner.version(absPackageDir);
   const taskCommandFlagSet = hasFutureFlag(rootTurboJson, TASK_COMMAND_FLAG);
   const atomsFile = join(root, config.generatedPackage, ATOMS_TURBO_JSON);
   const isStale = stale !== undefined;
@@ -81,7 +84,7 @@ export const gatherDoctorFacts = async (packageDir: string, deps: DoctorDeps): P
   };
   const { dependencyTasks, outsideImports, turboQueryFailure } = await queryTurboFacts(scan, deps);
   const generated = generatedPackageFor(packageName, absPackageDir);
-  const versions = { turbo, playwright };
+  const versions = { runner: runnerVersion, turbo };
   const facts: DoctorFacts = {
     packageDir: rootPackageDir,
     task: config.task,
@@ -92,6 +95,7 @@ export const gatherDoctorFacts = async (packageDir: string, deps: DoctorDeps): P
     generatedName: generated.name,
     taskCommandFlagSet,
     affectedFlagSet: hasFutureFlag(rootTurboJson, AFFECTED_FLAG),
+    runnerName: config.runner,
     versions,
     dependsOn: config.dependsOn,
     dependencyTasks,

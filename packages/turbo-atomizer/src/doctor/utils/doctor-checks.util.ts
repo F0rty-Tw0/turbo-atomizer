@@ -1,14 +1,13 @@
 import { z } from 'zod';
 
 import { checkCoverage } from './doctor-coverage.util.ts';
-import { checkMetadata } from './doctor-metadata.util.ts';
 import { ALL_TASK_SUFFIX } from '../../shared/atomizer/common/atomizer.const.ts';
+import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import type { PeerVersionFinding } from '../../shared/workspace/common/workspace.type.ts';
 import { checkPeerVersions } from '../../shared/workspace/utils/peer-versions.util.ts';
 import type { AtomsDiff } from '../../sync/common/atoms-diff.type.ts';
 import type { DoctorFacts } from '../common/doctor-facts.type.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
-import { HELPER_MISSING_FINDING } from '../common/doctor.const.ts';
 
 const dependsOnField = z.array(z.string()).optional();
 
@@ -29,12 +28,6 @@ const staleFindings = (stale: AtomsDiff | undefined): DoctorFinding[] => {
   const reason = isFileTaskDiff ? counts : 'carriers or formatting only';
 
   return [error('stale-generated', `The generated file tasks are stale (${reason}); run \`turbo-atomizer sync\`.`)];
-};
-
-const helperFindings = (facts: DoctorFacts): DoctorFinding[] => {
-  if (facts.metadata !== undefined) return [];
-
-  return [HELPER_MISSING_FINDING];
 };
 
 const dependsOnAll = (task: unknown, allTask: string): boolean => {
@@ -115,22 +108,19 @@ const coverageChecks = (facts: DoctorFacts): DoctorFinding[] => {
   return checkCoverage(facts);
 };
 
-const metadataChecks = (facts: DoctorFacts): DoctorFinding[] => {
-  if (facts.metadata === undefined) return [];
-
-  return checkMetadata(facts.metadata);
-};
-
 /** Runs every doctor check (spec §6.4) over gathered facts; any `error` finding fails doctor. */
-export const runDoctorChecks = (facts: DoctorFacts): DoctorFinding[] => {
-  const peerFindings = checkPeerVersions(facts.versions.turbo, facts.versions.playwright);
+export const runDoctorChecks = (facts: DoctorFacts, runner: Runner): DoctorFinding[] => {
+  const peerFindings = checkPeerVersions(facts.versions.turbo, facts.versions.runner, runner);
+  const runnerFindings = runner.checkMetadata(facts.metadata);
+  const hasMetadata = facts.metadata !== undefined;
+  const noFindings: DoctorFinding[] = [];
   const generatedFindings = staleFindings(facts.stale);
-  const configFindings = helperFindings(facts);
+  const configFindings = hasMetadata ? noFindings : runnerFindings;
   const testTurboJsonFindings = turboJsonFindings(facts);
   const rootFlagFindings = flagFindings(facts);
   const versionFindings = peerFindings.map(toVersionFinding);
   const specFindings = facts.rejectedSpecs.map(rejectedFinding);
-  const metadataFindings = metadataChecks(facts);
+  const metadataFindings = hasMetadata ? runnerFindings : noFindings;
   const queryFindings = turboQueryFindings(facts);
   const coverageFindings = coverageChecks(facts);
 
