@@ -11,7 +11,8 @@ const mergeBlobs = async (input: VitestMergeInput): Promise<void> => {
   const pluginOptions: VitestReporterPluginOptions = { defaultReporters: config.configDefaults.reporters, mode: 'merge' };
   const plugins = [vitestReporterPlugin(pluginOptions)];
   const configFile = resolve(input.packageDir, input.configFile);
-  const vitest = await node.createVitest({ config: configFile, watch: false }, { plugins });
+  // Without `passWithNoTests` a merge fails when the user's `--project` left out every file that ran.
+  const vitest = await node.createVitest({ config: configFile, passWithNoTests: true, watch: false }, { plugins });
 
   try {
     await vitest.mergeReports(input.blobDir);

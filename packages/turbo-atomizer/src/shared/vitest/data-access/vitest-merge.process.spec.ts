@@ -91,6 +91,21 @@ describe('FEATURE: vitest merge process', (): void => {
     );
   });
 
+  describe('GIVEN only a blob without tests, as for a file that --project left out', (): void => {
+    beforeEach(async (): Promise<void> => {
+      await writeVitestBlob(packageDir, 'src/no-such-file.spec.ts', join(blobDir, 'left-out.json'));
+    }, BLOB_TIMEOUT_MS);
+
+    it(
+      'WHEN it is merged THEN it exits 0, like the file task did',
+      async (): Promise<void> => {
+        expect(existsSync(join(blobDir, 'left-out.json'))).toBe(true);
+        await expect(mergeVitestReports(ENTRY, input)).resolves.toBe(0);
+      },
+      MERGE_TIMEOUT_MS
+    );
+  });
+
   describe('GIVEN a text file next to the blob of a passing file', (): void => {
     beforeEach(async (): Promise<void> => {
       await writeVitestBlob(packageDir, 'src/a.spec.ts', join(blobDir, 'a.json'));
