@@ -23,6 +23,7 @@ const ACCEPTED_CASES: AcceptedCase[] = [
   [['-u'], false],
   [['--update'], false],
   [['-u', 'new'], false],
+  [['-u', 'all'], false],
   [['--update=none'], false],
   [['-u', '--bail=1'], false]
 ];
@@ -105,6 +106,10 @@ describe('FEATURE: vitest exec args', () => {
       const execArgs = parseVitestExecArgs([...HEAD, END, '--bail=1'], ['--retry', '2']);
 
       expect(execArgs.runnerArgs).toStrictEqual(['--retry', '2', '--bail=1']);
+    });
+
+    it('WHEN an option is given both in the env and after the command THEN it fails with given twice', () => {
+      expect(() => parseVitestExecArgs([...HEAD, END, '--bail=2'], ['--bail=1'])).toThrow('"--bail" is given twice');
     });
 
     it('WHEN reporters are given THEN they leave runnerArgs', () => {

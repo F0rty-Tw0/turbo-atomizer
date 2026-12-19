@@ -31,6 +31,23 @@ describe('FEATURE: vitest runner', (): void => {
       });
     });
 
+    it('WHEN its config files are read THEN they are every vitest name, then every vite name, with .ts first', (): void => {
+      expect(runner.configFiles).toStrictEqual([
+        'vitest.config.ts',
+        'vitest.config.mts',
+        'vitest.config.cts',
+        'vitest.config.js',
+        'vitest.config.mjs',
+        'vitest.config.cjs',
+        'vite.config.ts',
+        'vite.config.mts',
+        'vite.config.cts',
+        'vite.config.js',
+        'vite.config.mjs',
+        'vite.config.cjs'
+      ]);
+    });
+
     it('WHEN the command flags are built THEN there are none', (): void => {
       const flags = runner.commandFlags(ATOMIZER_METADATA_STUB);
 
