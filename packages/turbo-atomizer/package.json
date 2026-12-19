@@ -1,11 +1,12 @@
 {
   "name": "turbo-atomizer",
   "version": "0.0.3",
-  "description": "One turbo task per Playwright spec file, with a shared web server and merged reports",
+  "description": "One turbo task per Playwright or vitest spec file, with a shared web server and merged reports",
   "keywords": [
     "turbo",
     "turborepo",
     "playwright",
+    "vitest",
     "e2e",
     "cache"
   ],
@@ -37,7 +38,16 @@
   },
   "peerDependencies": {
     "@playwright/test": "catalog:peer",
-    "turbo": "catalog:peer"
+    "turbo": "catalog:peer",
+    "vitest": "catalog:peer"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@playwright/test": "catalog:dev",
