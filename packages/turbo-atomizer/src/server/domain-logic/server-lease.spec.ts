@@ -67,7 +67,7 @@ const stateOf = (request: Promise<ServerLease>): (() => string) => {
   return (): string => state;
 };
 
-const lease = async (packageDir: string): Promise<ServerLease> => ensureServer(packageDir, CONFIG_FILE, SUPERVISOR_PATH);
+const lease = async (packageDir: string): Promise<ServerLease> => ensureServer(packageDir, CONFIG_FILE, SUPERVISOR_PATH, []);
 
 const releaseAll = (leases: ServerLease[]): void => {
   for (const held of leases) held.release();

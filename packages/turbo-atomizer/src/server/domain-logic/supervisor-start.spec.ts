@@ -36,7 +36,19 @@ describe('FEATURE: supervisor start', (): void => {
       const logPath = join(packageDir, '.atomizer/server.log');
       const expected = JSON.stringify({ args: [packageDir, 'playwright.config.ts'], cwd: packageDir });
 
-      await startSupervisor(ECHO_SUPERVISOR, packageDir, 'playwright.config.ts');
+      await startSupervisor(ECHO_SUPERVISOR, packageDir, 'playwright.config.ts', []);
+
+      const hasOutput = await waitUntil((): boolean => readLog(logPath).includes('args'), LOG_WAIT_MS);
+
+      expect(hasOutput).toBe(true);
+      expect(readLog(logPath)).toBe(`${expected}\n`);
+    });
+
+    it('WHEN the supervisor is started with runner args THEN they follow the config file', async (): Promise<void> => {
+      const logPath = join(packageDir, '.atomizer/server.log');
+      const expected = JSON.stringify({ args: [packageDir, 'vitest.config.ts', 'vitest'], cwd: packageDir });
+
+      await startSupervisor(ECHO_SUPERVISOR, packageDir, 'vitest.config.ts', ['vitest']);
 
       const hasOutput = await waitUntil((): boolean => readLog(logPath).includes('args'), LOG_WAIT_MS);
 

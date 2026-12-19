@@ -117,8 +117,8 @@ export class SupervisorLoop {
   }
 
   private async startServers(): Promise<void> {
-    const { configFile, log, packageDir } = this.options;
-    const outcome = await startWebServers(packageDir, configFile, log);
+    const { configFile, log, packageDir, runner } = this.options;
+    const outcome = await startWebServers(packageDir, configFile, log, runner);
 
     this.servers = outcome.servers;
 

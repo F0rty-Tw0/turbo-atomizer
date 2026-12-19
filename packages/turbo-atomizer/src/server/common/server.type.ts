@@ -2,6 +2,7 @@ import type { ChildProcessByStdio } from 'node:child_process';
 import type { Readable, Writable } from 'node:stream';
 
 import type { WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
+import type { Runner } from '../../shared/runner/common/runner.type.ts';
 
 export type GracefulShutdown = {
   readonly signal: NodeJS.Signals;
@@ -48,16 +49,18 @@ export type SupervisorLoopOptions = {
   readonly configFile: string;
   readonly idleMs: number;
   readonly log: Writable;
+  readonly runner: Runner;
   readonly startupFailure: string | undefined;
   readonly token: string;
 };
 
-/** The supervisor `startSupervisor` starts: `<execPath> <supervisorPath> <packageDir> <configFile>`. */
+/** The supervisor `startSupervisor` starts: `<execPath> <supervisorPath> <packageDir> <configFile> [...runnerArgs]`. */
 export type SupervisorStart = {
   readonly execPath: string;
   readonly supervisorPath: string;
   readonly packageDir: string;
   readonly configFile: string;
+  readonly runnerArgs: string[];
 };
 
 /** What `Win32_Process.Create` starts: the command line holds only paths and flags, the whole env travels apart from it. */

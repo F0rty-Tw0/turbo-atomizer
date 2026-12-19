@@ -36,7 +36,18 @@ describe('FEATURE: supervisor process', (): void => {
     it('WHEN the supervisor is spawned THEN .atomizer/server.log is created and receives its output', async (): Promise<void> => {
       const expected = JSON.stringify({ args: [packageDir, 'playwright.config.ts'], cwd: packageDir });
 
-      await spawnSupervisor(ECHO_SUPERVISOR, packageDir, 'playwright.config.ts');
+      await spawnSupervisor(ECHO_SUPERVISOR, packageDir, 'playwright.config.ts', []);
+
+      const hasOutput = await waitUntil((): boolean => readLog(logPath).includes('args'), LOG_WAIT_MS);
+
+      expect(hasOutput).toBe(true);
+      expect(readLog(logPath)).toBe(`${expected}\n`);
+    });
+
+    it('WHEN the supervisor is spawned with runner args THEN they follow the config file', async (): Promise<void> => {
+      const expected = JSON.stringify({ args: [packageDir, 'vitest.config.ts', 'vitest'], cwd: packageDir });
+
+      await spawnSupervisor(ECHO_SUPERVISOR, packageDir, 'vitest.config.ts', ['vitest']);
 
       const hasOutput = await waitUntil((): boolean => readLog(logPath).includes('args'), LOG_WAIT_MS);
 
@@ -50,7 +61,7 @@ describe('FEATURE: supervisor process', (): void => {
       await mkdir(join(packageDir, '.atomizer'));
       await writeFile(logPath, 'previous run\n');
 
-      await spawnSupervisor(ECHO_SUPERVISOR, packageDir, 'playwright.config.ts');
+      await spawnSupervisor(ECHO_SUPERVISOR, packageDir, 'playwright.config.ts', []);
 
       const hasOutput = await waitUntil((): boolean => readLog(logPath).includes('args'), LOG_WAIT_MS);
 
