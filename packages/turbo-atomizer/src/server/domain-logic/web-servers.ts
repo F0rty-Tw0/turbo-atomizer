@@ -72,7 +72,7 @@ const launchAll = async (metadata: AtomizerMetadata, start: WebServersStart): Pr
   return ready;
 };
 
-/** Starts every webServer of the package in order; the outcome always hands back what was spawned so it can be stopped. */
+/** Starts every webServer of the package in order and calls `onSpawn` with each one it spawns. The outcome lacks them when a later spawn throws. */
 export const startWebServers = async (start: WebServersStart): Promise<StartOutcome> => {
   try {
     const metadata = await describeServers(start.packageDir, start.configFile, start.runner);

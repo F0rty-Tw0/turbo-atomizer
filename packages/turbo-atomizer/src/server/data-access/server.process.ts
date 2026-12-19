@@ -31,8 +31,9 @@ export const spawnServer = (command: string, cwd: string, env: Record<string, st
   return spawn(command, { cwd, detached: !isWindows, env, shell: true, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
 };
 
-/** POSIX: `gracefulShutdown.signal` to the group, up to `gracefulShutdown.timeout` for it to close, then SIGKILL. Windows: `taskkill /T /F`, unless it has exited. */
-export const stopServer = async (server: RunningServer): Promise<void> => {
+const stops = new WeakMap<RunningServer, Promise<void>>();
+
+const endServer = async (server: RunningServer): Promise<void> => {
   const { child, fact } = server;
   const pid = child.pid;
 
@@ -59,6 +60,19 @@ export const stopServer = async (server: RunningServer): Promise<void> => {
   }
 
   signalGroup(pid, 'SIGKILL');
+};
+
+/**
+ * POSIX: `gracefulShutdown.signal` to the group, up to `gracefulShutdown.timeout` for it to close, then SIGKILL.
+ * Windows: `taskkill /T /F`, unless it has exited. A later call waits for the stop that is running: a second one would
+ * find the shell gone and SIGKILL the server while it is still shutting down.
+ */
+export const stopServer = async (server: RunningServer): Promise<void> => {
+  const stop = stops.get(server) ?? endServer(server);
+
+  stops.set(server, stop);
+
+  return stop;
 };
 
 /** Has no `await`, so it also works while the process exits. Never throws: `spawnSync` returns its failure instead. */
@@ -91,7 +105,7 @@ export const killOnExit = (server: RunningServer): (() => void) => {
 /**
  * Until the returned function is called, this process does not end without the server: SIGINT and SIGTERM stop it first, and
  * any other exit kills it. Call it once per server right after the spawn, so a server spawned while a signal is stopping the
- * others is stopped too.
+ * others is stopped too. Only a takeover from before the spawn also covers a signal that arrives during it.
  */
 export const stopWithProcess = (server: RunningServer): (() => void) => {
   const restoreSignals = takeOverTermination(async (): Promise<void> => stopServer(server));

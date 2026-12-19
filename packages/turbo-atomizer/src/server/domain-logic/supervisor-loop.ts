@@ -26,8 +26,8 @@ export class SupervisorLoop {
   private readonly clients = new Set<Socket>();
   private readonly finish: () => void;
   private state: SupervisorState = INITIAL_SUPERVISOR_STATE;
-  private servers: RunningServer[] = [];
-  private guards: (() => void)[] = [];
+  /** Every server that was spawned and not stopped yet, with the function that releases its guard. */
+  private servers = new Map<RunningServer, () => void>();
   private stopping: Promise<void> = Promise.resolve();
   private idleTimer: NodeJS.Timeout | undefined;
   private heartbeat: NodeJS.Timeout | undefined;
@@ -53,6 +53,16 @@ export class SupervisorLoop {
     if (failure === undefined) return void this.startServers();
 
     this.dispatch({ type: 'serverFailed', message: failure, logTail: '' });
+  }
+
+  /**
+   * For a signal, which stops the servers through their guards: drops every client without an answer, so its task tries
+   * again, and ignores every later event. `done` does not settle for it.
+   */
+  public abandon(): void {
+    this.state = { ...this.state, phase: 'stopped' };
+
+    for (const client of this.clients) client.destroy();
   }
 
   /** Spec §7 handshake: no reply and no lease until the client's nonce arrives; the proof is then the first line it reads. */
@@ -120,14 +130,14 @@ export class SupervisorLoop {
 
   /** Without it, a supervisor that gets a signal would leave its servers running with nothing left to stop them. */
   private readonly guard = (server: RunningServer): void => {
-    this.guards.push(stopWithProcess(server));
+    const release = stopWithProcess(server);
+
+    this.servers.set(server, release);
   };
 
   private async startServers(): Promise<void> {
     const { configFile, log, packageDir, runner } = this.options;
     const outcome = await startWebServers({ configFile, log, onSpawn: this.guard, packageDir, runner });
-
-    this.servers = outcome.servers;
 
     if (!outcome.ok) return void this.dispatch({ type: 'serverFailed', message: outcome.message, logTail: outcome.logTail });
 
@@ -141,7 +151,7 @@ export class SupervisorLoop {
     const { child, fact } = server;
 
     const onClose = (code: number | null, signal: NodeJS.Signals | null): void => {
-      const isCurrent = this.servers.includes(server);
+      const isCurrent = this.servers.has(server);
 
       if (!isCurrent) return;
 
@@ -161,18 +171,17 @@ export class SupervisorLoop {
   }
 
   private async stopServers(): Promise<void> {
-    const running = this.servers;
-    const guards = this.guards;
+    const servers = this.servers;
+    const running = servers.keys();
 
-    this.servers = [];
-    this.guards = [];
+    this.servers = new Map();
 
     try {
-      await stopWebServers(running);
+      await stopWebServers([...running]);
     } catch (error) {
       this.options.log.write(`[turbo-atomizer] stopping the web servers failed: ${String(error)}\n`);
     } finally {
-      guards.forEach((release): void => release());
+      servers.forEach((release): void => release());
     }
 
     this.dispatch(SERVERS_EXITED);
