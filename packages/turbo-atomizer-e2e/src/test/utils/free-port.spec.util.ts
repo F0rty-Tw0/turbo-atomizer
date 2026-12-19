@@ -2,29 +2,23 @@ import { once } from 'node:events';
 import type { Server } from 'node:net';
 import { createServer } from 'node:net';
 
-/** Ports come from 20000–31999, below Linux's ephemeral range (32768+), so no outgoing socket or `listen(0)` takes one between release and the fixture server's bind. */
-const PORT_RANGE_START = 20_000;
+import { expect } from 'vitest';
 
-/** Half of the range: each of the two vitest workers (`maxWorkers`) has its own, so parallel spec files never pick the same port. */
-const WORKER_RANGE_SIZE = 6000;
+import { portRangeOfPath } from './port-range.spec.util.ts';
+import type { PortRange } from '../common/port-range.type.ts';
 
-/** 1 to `maxWorkers`. */
-const workerId = Number(process.env['VITEST_POOL_ID'] ?? '1');
+const randomPortIn = (range: PortRange): number => range.start + Math.floor(Math.random() * range.size);
 
-const workerRangeStart = PORT_RANGE_START + (workerId - 1) * WORKER_RANGE_SIZE;
-
-const randomPort = (): number => workerRangeStart + Math.floor(Math.random() * WORKER_RANGE_SIZE);
-
-/** Binds a random port in the range, trying another one while the bind fails (EADDRINUSE). */
-const listenOnFreePort = async (): Promise<Server> => {
+/** Binds a random port in `range`, trying another one while the bind fails (EADDRINUSE). */
+const listenOnFreePort = async (range: PortRange): Promise<Server> => {
   const server = createServer();
 
-  server.listen(randomPort(), '127.0.0.1');
+  server.listen(randomPortIn(range), '127.0.0.1');
 
   try {
     await once(server, 'listening');
   } catch {
-    return listenOnFreePort();
+    return listenOnFreePort(range);
   }
 
   return server;
@@ -40,9 +34,19 @@ const releasePort = async (server: Server): Promise<number> => {
   return port;
 };
 
-/** `count` distinct free ports, bound and then released; all are held until each is allocated, so none repeats. */
+/** The ports of the spec file that runs now. Vitest sets its path while a test or a hook runs, so this is not read at import. */
+const currentPortRange = (): PortRange => {
+  const { testPath } = expect.getState();
+
+  if (testPath === undefined) throw new Error('freePorts works only while a test or a hook runs');
+
+  return portRangeOfPath(testPath);
+};
+
+/** `count` distinct free ports of the running spec file, bound and then released; all are held until each is allocated, so none repeats. */
 export const freePorts = async (count: number): Promise<number[]> => {
-  const servers = await Promise.all(Array.from({ length: count }, listenOnFreePort));
+  const range = currentPortRange();
+  const servers = await Promise.all(Array.from({ length: count }, async (): Promise<Server> => listenOnFreePort(range)));
 
   return Promise.all(servers.map(releasePort));
 };
