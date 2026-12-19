@@ -102,5 +102,13 @@ describe('FEATURE: playwright file run', (): void => {
       expect(exitCode).toBe(3);
       expect(stderrChunks).toStrictEqual([]);
     });
+
+    it('WHEN SIGTERM ended it THEN the file run exits 143', async (): Promise<void> => {
+      vi.mocked(runPlaywrightTest).mockResolvedValue({ code: null, signal: 'SIGTERM' });
+
+      const exitCode = await runPlaywrightFile(COUNT_REPORTER_PATH, run);
+
+      expect(exitCode).toBe(143);
+    });
   });
 });
