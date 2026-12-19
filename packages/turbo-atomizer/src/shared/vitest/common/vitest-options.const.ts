@@ -1,3 +1,8 @@
+import { ATOMIZER_RUNNER_FLAG_PREFIX } from '../../atomizer/common/atomizer.const.ts';
+
+/** Ends the command sync generates; exec reads the args after it as the user's. */
+export const VITEST_RUNNER_FLAG = `${ATOMIZER_RUNNER_FLAG_PREFIX}vitest`;
+
 export const VITEST_REPORTER_OPTION = '--reporter';
 
 /** vitest options a file task accepts, whose value is the next arg or follows `=`. */
