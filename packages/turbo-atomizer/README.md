@@ -670,7 +670,7 @@ vitest works the same way with its `test.retry` option. With `failOnFlaky: true`
 
 ## Web server
 
-Playwright's `webServer` (a single entry or an array) stays the source of truth. A detached supervisor process starts each server once and shares it between all file tasks that run at the same time. It stops the servers after `server.idleMs` without a connected file task.
+Playwright's `webServer` (a single entry or an array) stays the source of truth. A detached supervisor process starts each server once and shares it between all file tasks that run at the same time. It stops the servers after `server.idleMs` without a connected file task, and also when it gets SIGINT or SIGTERM itself. SIGKILL can leave them running.
 
 - Every entry needs a `url` or a `port`; otherwise it cannot be shared.
 - A server that already answers is reused and never stopped.

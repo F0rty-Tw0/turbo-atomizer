@@ -67,6 +67,13 @@ export type SupervisorLoopOptions = {
   readonly token: string;
 };
 
+type ServerGuard = {
+  /** Required, so that no caller forgets to guard the servers against its own end. */
+  readonly onSpawn: (server: RunningServer) => void;
+};
+
+export type WebServersStart = Pick<SupervisorLoopOptions, 'configFile' | 'log' | 'packageDir' | 'runner'> & ServerGuard;
+
 /** The supervisor `startSupervisor` starts: `<execPath> <supervisorPath> <packageDir> <configFile> [...runnerArgs]`. */
 export type SupervisorStart = {
   readonly execPath: string;

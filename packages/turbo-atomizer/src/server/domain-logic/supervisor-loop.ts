@@ -5,6 +5,7 @@ import type { ServerMessage, SupervisorEffect, SupervisorEvent, SupervisorState 
 import { INITIAL_SUPERVISOR_STATE, NONCE_TIMEOUT_MS, STARTING_INTERVAL_MS, STARTING_MESSAGE } from '../common/server.const.ts';
 import type { RunningServer, SupervisorLoopOptions } from '../common/server.type.ts';
 import { readNonce, sendMessage, sendProof } from '../data-access/rendezvous.socket.ts';
+import { stopWithProcess } from '../data-access/server.process.ts';
 import { proofOf } from '../utils/rendezvous-proof.util.ts';
 import { reduceSupervisor } from '../utils/supervisor-state.util.ts';
 
@@ -26,6 +27,7 @@ export class SupervisorLoop {
   private readonly finish: () => void;
   private state: SupervisorState = INITIAL_SUPERVISOR_STATE;
   private servers: RunningServer[] = [];
+  private guards: (() => void)[] = [];
   private stopping: Promise<void> = Promise.resolve();
   private idleTimer: NodeJS.Timeout | undefined;
   private heartbeat: NodeJS.Timeout | undefined;
@@ -116,9 +118,14 @@ export class SupervisorLoop {
     for (const client of this.clients) sendMessage(client, message);
   }
 
+  /** Without it, a supervisor that gets a signal would leave its servers running with nothing left to stop them. */
+  private readonly guard = (server: RunningServer): void => {
+    this.guards.push(stopWithProcess(server));
+  };
+
   private async startServers(): Promise<void> {
     const { configFile, log, packageDir, runner } = this.options;
-    const outcome = await startWebServers(packageDir, configFile, log, runner);
+    const outcome = await startWebServers({ configFile, log, onSpawn: this.guard, packageDir, runner });
 
     this.servers = outcome.servers;
 
@@ -155,13 +162,17 @@ export class SupervisorLoop {
 
   private async stopServers(): Promise<void> {
     const running = this.servers;
+    const guards = this.guards;
 
     this.servers = [];
+    this.guards = [];
 
     try {
       await stopWebServers(running);
     } catch (error) {
       this.options.log.write(`[turbo-atomizer] stopping the web servers failed: ${String(error)}\n`);
+    } finally {
+      guards.forEach((release): void => release());
     }
 
     this.dispatch(SERVERS_EXITED);

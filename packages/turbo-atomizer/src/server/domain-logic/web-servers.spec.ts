@@ -13,7 +13,7 @@ import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import { PLAYWRIGHT_RUNNER_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
-import type { RunningServer, StartOutcome } from '../common/server.type.ts';
+import type { RunningServer, StartOutcome, WebServersStart } from '../common/server.type.ts';
 import { stopServer } from '../data-access/server.process.ts';
 import { WEB_SERVER_FACT_STUB } from '../test/stubs/web-server.stub.ts';
 import { freePorts } from '../test/utils/static-server.spec.util.ts';
@@ -46,6 +46,13 @@ describe('FEATURE: web servers', (): void => {
   let copy: FixtureCopy;
   let outcome: StartOutcome | undefined;
 
+  const startOf = (configFile: string, runner: Runner = PLAYWRIGHT_RUNNER_STUB): WebServersStart => {
+    const onSpawn = (): void => undefined;
+    const start: WebServersStart = { configFile, log: new PassThrough(), onSpawn, packageDir: copy.directory, runner };
+
+    return start;
+  };
+
   beforeEach(async (): Promise<void> => {
     copy = await copyFixture('server-config');
     await mkdir(join(copy.directory, '.atomizer'));
@@ -71,7 +78,7 @@ describe('FEATURE: web servers', (): void => {
       async (): Promise<void> => {
         vi.stubEnv('ATOMIZER_FIXTURE_SERVER', 'no-url');
 
-        outcome = await startWebServers(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
+        outcome = await startWebServers(startOf('playwright.config.ts'));
 
         expect(outcome.ok).toBe(false);
         expect(outcome).toHaveProperty('message', expect.stringContaining('neither url nor port'));
@@ -88,7 +95,7 @@ describe('FEATURE: web servers', (): void => {
       async (): Promise<void> => {
         vi.stubEnv('ATOMIZER_FIXTURE_SERVER', 'array');
 
-        outcome = await startWebServers(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
+        outcome = await startWebServers(startOf('playwright.config.ts'));
 
         const starts = await startsOf(copy.directory);
         const expectedEnv = { ['SECOND_PORT']: process.env['ATOMIZER_FIXTURE_PORT2'] };
@@ -109,7 +116,7 @@ describe('FEATURE: web servers', (): void => {
         vi.stubEnv('ATOMIZER_FIXTURE_SERVER', 'mark');
         vi.stubEnv('ATOMIZER_FIXTURE_MARK', 'from-caller');
 
-        outcome = await startWebServers(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
+        outcome = await startWebServers(startOf('playwright.config.ts'));
 
         expect(outcome).toHaveProperty('env', { ['SERVER_MARK']: 'from-caller' });
       },
@@ -148,7 +155,7 @@ describe('FEATURE: web servers', (): void => {
     it(
       'WHEN the servers start THEN they fail with the listing error',
       async (): Promise<void> => {
-        outcome = await startWebServers(copy.directory, 'missing.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
+        outcome = await startWebServers(startOf('missing.config.ts'));
 
         expect(outcome.ok).toBe(false);
         expect(outcome).toHaveProperty('message', expect.stringContaining('playwright test --list failed'));
@@ -163,7 +170,7 @@ describe('FEATURE: web servers', (): void => {
       const describeFailing = async (): Promise<SpecListing> => Promise.reject(failure);
       const runner: Runner = { ...PLAYWRIGHT_RUNNER_STUB, describe: describeFailing };
 
-      outcome = await startWebServers(copy.directory, 'any.config.ts', new PassThrough(), runner);
+      outcome = await startWebServers(startOf('any.config.ts', runner));
 
       expect(outcome).toStrictEqual({ ok: false, message: 'listing failed', logTail: 'stderr tail', servers: [] });
     });

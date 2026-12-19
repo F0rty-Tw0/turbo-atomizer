@@ -2,6 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
 
+import { takeOverTermination } from './termination.process.ts';
 import { DEFAULT_GRACEFUL_SHUTDOWN, EXIT_TASKKILL_TIMEOUT_MS } from '../common/server.const.ts';
 import type { RunningServer, ServerChild } from '../common/server.type.ts';
 
@@ -85,4 +86,19 @@ export const killOnExit = (server: RunningServer): (() => void) => {
   process.on('exit', onExit);
 
   return (): void => void process.removeListener('exit', onExit);
+};
+
+/**
+ * Until the returned function is called, this process does not end without the server: SIGINT and SIGTERM stop it first, and
+ * any other exit kills it. Call it once per server right after the spawn, so a server spawned while a signal is stopping the
+ * others is stopped too.
+ */
+export const stopWithProcess = (server: RunningServer): (() => void) => {
+  const restoreSignals = takeOverTermination(async (): Promise<void> => stopServer(server));
+  const restoreExit = killOnExit(server);
+
+  return (): void => {
+    restoreSignals();
+    restoreExit();
+  };
 };
