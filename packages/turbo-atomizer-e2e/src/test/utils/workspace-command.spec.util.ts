@@ -12,7 +12,7 @@ import type { CommandEnv, RunResult, RunningCommand } from '../common/fixture-wo
 const COMMAND_TIMEOUT_MS = 150_000;
 
 /** Of a command that was killed at its limit; no command of a fixture exits with it. */
-const TIMEOUT_EXIT_CODE = 124;
+export const TIMEOUT_EXIT_CODE = 124;
 
 const DROPPED_KEYS = new Set(['FORCE_COLOR', 'NODE_ENV', 'TEST']);
 
