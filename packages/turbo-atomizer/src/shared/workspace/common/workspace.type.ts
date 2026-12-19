@@ -1,6 +1,6 @@
 export type PackageManager = 'npm' | 'pnpm';
 
-export type PeerName = '@playwright/test' | 'turbo';
+export type PeerName = '@playwright/test' | 'turbo' | 'vitest';
 
 export type PeerVersionLevel = 'error' | 'warning';
 

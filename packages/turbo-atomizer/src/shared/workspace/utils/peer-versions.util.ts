@@ -2,6 +2,8 @@ import type { Runner } from '../../runner/common/runner.type.ts';
 import { PLAYWRIGHT_MIN_VERSION, TURBO_MIN_VERSION, TURBO_UNTESTED_VERSION } from '../common/workspace.const.ts';
 import type { PeerName, PeerVersionFinding, PeerVersionLevel } from '../common/workspace.type.ts';
 
+type CheckedPeer = Exclude<PeerName, 'vitest'>;
+
 const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)/;
 
 const versionParts = (version: string): number[] | undefined => {
@@ -68,7 +70,7 @@ const playwrightFindings = (version: string, parts: number[]): PeerVersionFindin
   return [finding('@playwright/test', version, message, 'error')];
 };
 
-const peerFindings = (peer: PeerName, version: string): PeerVersionFinding[] => {
+const peerFindings = (peer: CheckedPeer, version: string): PeerVersionFinding[] => {
   const parts = versionParts(version);
 
   if (parts === undefined) return [finding(peer, version, `${peer} version "${version}" is not a semver version.`, 'error')];
