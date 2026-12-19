@@ -49,6 +49,15 @@ describe('FEATURE: apply atomizer to a vitest config', (): void => {
       expect(resolved.root).toBe('test');
     });
 
+    it('WHEN a synchronous function is wrapped THEN it stays synchronous, so that mergeConfig can take its result', (): void => {
+      const wrapped = applyVitestAtomizer((): ViteUserConfig => CONFIG, [FACT], SETUP);
+      const test = { ...TEST, globalSetup: [SETUP], provide: PROVIDED };
+
+      const resolved = typeof wrapped === 'function' ? wrapped(ENV) : undefined;
+
+      expect(resolved).toStrictEqual({ root: '/p', test });
+    });
+
     it('WHEN the config has no test field THEN it gets one', async (): Promise<void> => {
       const resolved = await resolveConfig(applyVitestAtomizer({}, [FACT], SETUP));
 
