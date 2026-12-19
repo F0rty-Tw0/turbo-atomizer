@@ -1,3 +1,5 @@
+import type { ChildExit } from '../../shared/runner/common/child-exit.type.ts';
+
 export type ExecArgs = {
   readonly taskPath: string;
   readonly listLine: string;
@@ -34,7 +36,4 @@ export type PlaywrightTestRun = {
   readonly env: NodeJS.ProcessEnv;
 };
 
-export type PlaywrightExit = {
-  readonly code: number | null;
-  readonly signal: NodeJS.Signals | null;
-};
+export type PlaywrightExit = ChildExit;
