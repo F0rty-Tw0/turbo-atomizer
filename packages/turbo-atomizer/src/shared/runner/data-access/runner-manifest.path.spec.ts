@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -64,6 +64,16 @@ describe('FEATURE: runner manifest path', (): void => {
         'message',
         `${packageName} is not installed in ${emptyDir}; add it to the package's devDependencies.`
       );
+      expect(error).toHaveProperty('cause', cause);
+    });
+
+    it('WHEN an uninstall left its empty folder in node_modules THEN the error says what to install too', async (): Promise<void> => {
+      await mkdir(join(emptyDir, 'node_modules', packageName), { recursive: true });
+
+      const error = missingError();
+      const cause: unknown = expect.objectContaining({ code: 'ENOENT' });
+
+      expect(error).toBeInstanceOf(RunnerMissingException);
       expect(error).toHaveProperty('cause', cause);
     });
 
