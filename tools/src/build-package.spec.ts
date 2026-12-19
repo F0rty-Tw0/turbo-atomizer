@@ -43,6 +43,7 @@ const ENTRY_FILES = [
   'schema.json',
   'supervisor.js',
   'vitest-list.js',
+  'vitest-merge.js',
   'vitest-run.js'
 ];
 
