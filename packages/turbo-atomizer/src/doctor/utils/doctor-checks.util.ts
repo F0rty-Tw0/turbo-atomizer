@@ -79,7 +79,7 @@ const flagFindings = (facts: DoctorFacts): DoctorFinding[] => {
   return findings;
 };
 
-const toVersionFinding = (peerFinding: PeerVersionFinding): DoctorFinding => {
+export const toVersionFinding = (peerFinding: PeerVersionFinding): DoctorFinding => {
   const { level, message, peer } = peerFinding;
   const finding: DoctorFinding = { level, code: 'peer-version', message };
 
