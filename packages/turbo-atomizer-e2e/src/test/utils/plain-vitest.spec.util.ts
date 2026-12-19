@@ -23,5 +23,5 @@ export const startPlainVitest = (root: string, args: string[], overrides: Comman
     stdio: ['ignore', 'pipe', 'pipe']
   });
 
-  return runningCommandOf(child);
+  return runningCommandOf(child, root);
 };

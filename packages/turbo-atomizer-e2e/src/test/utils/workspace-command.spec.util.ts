@@ -4,8 +4,15 @@ import { delimiter, join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import type { Readable } from 'node:stream';
 
+import { killQuietly, killWorkspaceProcesses } from './workspace-processes.spec.util.ts';
 import { GIT_ENV, QUIET_ENV } from '../common/fixture-workspace.const.ts';
 import type { CommandEnv, RunResult, RunningCommand } from '../common/fixture-workspace.type.ts';
+
+/** Below the 300 s of a test, so a command that hangs fails its test with what it printed, and not with a bare timeout. */
+const COMMAND_TIMEOUT_MS = 150_000;
+
+/** Of a command that was killed at its limit; no command of a fixture exits with it. */
+const TIMEOUT_EXIT_CODE = 124;
 
 const DROPPED_KEYS = new Set(['FORCE_COLOR', 'NODE_ENV', 'TEST']);
 
@@ -51,8 +58,15 @@ export const commandEnv = (root: string, overrides: CommandEnv): CommandEnv => {
   return env;
 };
 
-/** Collects the output of `child`, which was just spawned; `result` never rejects on a non-zero exit. */
-export const runningCommandOf = (child: ChildProcessByStdio<null, Readable, Readable>): RunningCommand => {
+/**
+ * Collects the output of `child`, which was just spawned in the workspace `root`; `result` never rejects on a non-zero exit.
+ * After `timeoutMs` every process of the workspace is killed, and `result` has exit code 124 and the output so far.
+ */
+export const runningCommandOf = (
+  child: ChildProcessByStdio<null, Readable, Readable>,
+  root: string,
+  timeoutMs = COMMAND_TIMEOUT_MS
+): RunningCommand => {
   const startedAt = performance.now();
   const stdoutChunks: Buffer[] = [];
   const stderrChunks: Buffer[] = [];
@@ -70,8 +84,19 @@ export const runningCommandOf = (child: ChildProcessByStdio<null, Readable, Read
       resolve(finished);
     };
 
+    const stopHanging = async (): Promise<void> => {
+      stderrChunks.push(Buffer.from(`\n[e2e] killed after ${String(timeoutMs)} ms\n`));
+      child.off('close', settle);
+      killQuietly(child.pid ?? 0);
+      await killWorkspaceProcesses(root);
+      settle(TIMEOUT_EXIT_CODE);
+    };
+
+    const limit = setTimeout((): void => void stopHanging().catch(reject), timeoutMs);
+
     child.on('error', reject);
     child.on('close', settle);
+    child.on('close', (): void => clearTimeout(limit));
   });
   const running: RunningCommand = { pid: child.pid ?? 0, result };
 
@@ -83,7 +108,7 @@ export const startCommand = (root: string, command: string, overrides: CommandEn
   const env = commandEnv(root, overrides);
   const child = spawn(command, { cwd: root, env, shell: true, stdio: ['ignore', 'pipe', 'pipe'] });
 
-  return runningCommandOf(child);
+  return runningCommandOf(child, root);
 };
 
 /** Runs `command` through a shell in `root` and collects its output; never rejects on a non-zero exit. */
