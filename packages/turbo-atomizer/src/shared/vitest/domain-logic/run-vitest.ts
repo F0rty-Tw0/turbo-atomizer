@@ -93,23 +93,31 @@ const failOnFlakyTests = (result: TestRunResult): void => {
   }
 };
 
-/**
- * Runs one spec file in this process and leaves the result in `process.exitCode`. It ends with `exit()` and not
- * `close()`, because `exit()` also stops a process that a forgotten handle keeps alive.
- */
-export const runVitest = async (packageDir: string, input: VitestRunInput): Promise<void> => {
-  const vitest = await openVitest(packageDir, input, true);
-
+const runSpecFile = async (vitest: Vitest, packageDir: string, input: VitestRunInput): Promise<void> => {
   await vitest.standalone();
 
   const specifications = await findSpecifications(vitest, packageDir, input.taskPath);
 
-  if (specifications.length === 0) {
-    await runNothing(vitest, packageDir, input);
-  } else {
-    const result = await vitest.runTestSpecifications(specifications);
+  if (specifications.length === 0) return runNothing(vitest, packageDir, input);
 
-    if (input.failOnFlaky) failOnFlakyTests(result);
+  const result = await vitest.runTestSpecifications(specifications);
+
+  if (input.failOnFlaky) failOnFlakyTests(result);
+};
+
+/**
+ * Runs one spec file in this process and leaves the result in `process.exitCode`. It ends with `exit()` and not
+ * `close()`, because `exit()` also stops a process that a forgotten handle keeps alive. An error during the run, such as
+ * one from a reporter, is printed here, so that `exit()` still runs the teardown of the user's `globalSetup`.
+ */
+export const runVitest = async (packageDir: string, input: VitestRunInput): Promise<void> => {
+  const vitest = await openVitest(packageDir, input, true);
+
+  try {
+    await runSpecFile(vitest, packageDir, input);
+  } catch (error) {
+    vitest.logger.printError(error, { fullStack: true, type: 'Unhandled Error' });
+    process.exitCode = 1;
   }
 
   await vitest.exit();
