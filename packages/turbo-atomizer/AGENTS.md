@@ -27,7 +27,7 @@ npx turbo-atomizer doctor    # exit 0: usable (warnings are fine); exit 1: fix t
 
 Run from the workspace root. Replace `apps/web-e2e` (test package directory), `web-e2e` (its package name) and `web` (the app under test).
 
-1. Check the requirements: Node `>=24`, turbo `>=2.11.17 <2.12.0`, `@playwright/test` `>=1.66.1` or `vitest` `>=5.1.2 <6` in the test package, and pnpm or npm workspaces. `.turbo/` must be in `.gitignore`, or no file task is ever cached. Stop and tell the user when one is not met. Yarn and Bun are not supported.
+1. Check the requirements: Node `>=24`, turbo `>=2.11.17 <2.12.0`, `@playwright/test` `>=1.66.1` or `vitest` `>=5.1.2 <6` in the test package, and pnpm or npm workspaces. Stop and tell the user when one is not met. Yarn and Bun are not supported.
 2. Install: `pnpm add -D -w turbo-atomizer`, or `npm install -D turbo-atomizer`.
 3. In the test package's `package.json`, add the app under test as a workspace dependency: `"web": "workspace:*"` with pnpm, `"web": "*"` with npm. The app needs a `build` task.
 4. Playwright: give every `webServer` entry a `url` or a `port`, and wrap the config. vitest: skip this step, see [Set up a vitest package](#set-up-a-vitest-package).
@@ -50,7 +50,7 @@ Run from the workspace root. Replace `apps/web-e2e` (test package directory), `w
 
 6. Verify: run `npx turbo run e2e-ci` a second time. The summary must report every task as cached, except specs listed in `uncached.patterns`.
 
-`init` runs an install and edits the root `turbo.json`, the workspace globs, `.gitignore` and the lockfile. It sets `futureFlags.affectedUsingTaskInputs`, which changes every `turbo run --affected` in the repo to task-level selection: tell the user. It is safe to run again.
+`init` runs an install and edits the root `turbo.json`, the workspace globs, `.gitignore` and the lockfile. Keep the `.turbo/` line it adds to `.gitignore`, or no file task is ever cached. It sets `futureFlags.affectedUsingTaskInputs`, which changes every `turbo run --affected` in the repo to task-level selection: tell the user. It is safe to run again.
 
 ### Set up a vitest package
 

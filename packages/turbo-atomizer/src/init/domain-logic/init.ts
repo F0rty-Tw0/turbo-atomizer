@@ -27,7 +27,10 @@ type InitChange = {
 
 const CLI_PACKAGE = 'turbo-atomizer';
 
-const GITIGNORE_LINES = [`${ATOMIZER_OUTPUT_DIR}/`, MERGE_CONFIG_FILE];
+/** turbo writes the log of each task there. A log that git does not ignore is an input of every file task, so none is ever cached. */
+const TURBO_LOG_DIR = '.turbo/';
+
+const GITIGNORE_LINES = [`${ATOMIZER_OUTPUT_DIR}/`, MERGE_CONFIG_FILE, TURBO_LOG_DIR];
 
 const experimentalTaskCommand: JsonEdit = { path: ['futureFlags', 'experimentalTaskCommand'], value: true };
 const affectedUsingTaskInputs: JsonEdit = { path: ['futureFlags', 'affectedUsingTaskInputs'], value: true };

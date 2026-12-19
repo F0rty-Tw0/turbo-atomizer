@@ -60,7 +60,7 @@ The 13 tasks are six file tasks, six [carrier tasks](#how-it-works) and the buil
 
 ### Quick start with vitest
 
-You need a Turborepo workspace with a package that has vitest specs and a vitest config, here `packages/utils` with the name `utils`. The config stays as it is. Check that `.gitignore` lists `.turbo/`, then run these from the workspace root:
+You need a Turborepo workspace with a package that has vitest specs and a vitest config, here `packages/utils` with the name `utils`. The config stays as it is. Run these from the workspace root:
 
 ```sh
 pnpm add -D -w turbo-atomizer                        # npm workspaces: npm install -D turbo-atomizer
@@ -113,7 +113,7 @@ The file tasks use turbo's experimental `command` field. See [The experimental-f
 
 `@playwright/test` and `vitest` are optional peer dependencies. Install the one you use, in the test package itself.
 
-The repo's `.gitignore` must list `.turbo/`. turbo writes the log of each task there, and a log that git does not ignore changes the inputs of every file task, so the file tasks run again every time.
+The repo's `.gitignore` must list `.turbo/`; `init` adds it. turbo writes the log of each task there, and a log that git does not ignore changes the inputs of every file task, so the file tasks run again every time.
 
 ## Install
 
@@ -202,7 +202,7 @@ The last lines come from `sync`. If the Playwright config is not wrapped yet, `i
 - Creates the generated package (`tools/<test-package-dir>-atoms`, name `<test-package-name>-atoms`) and adds it to the workspace globs. Pass `--generated-dir <dir>` to choose another directory.
 - Sets both [root future flags](#the-experimental-flag-risk) in `turbo.json` or `turbo.jsonc`.
 - Writes the test package's `turbo.json` (below). It never overwrites an existing one. If the file defines your task without `dependsOn: ["<task>--all"]`, or `package.json` has a script named like the task, `init` stops and prints the edit to make.
-- Adds `turbo-atomizer` to the root `devDependencies` unless it is already listed, and adds `.atomizer/` and `playwright.atomizer-merge.config.mjs` to `.gitignore`.
+- Adds `turbo-atomizer` to the root `devDependencies` unless it is already listed, and adds `.atomizer/`, `playwright.atomizer-merge.config.mjs` and `.turbo/` to `.gitignore`.
 - Runs the package manager's install once, so the lockfile includes the generated package.
 - Runs `sync` when the Playwright config already uses `withAtomizer`. Otherwise it prints the remaining steps and exits 0. `init` never edits your Playwright config. A vitest package is always synced right away.
 
