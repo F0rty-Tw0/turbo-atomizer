@@ -5,9 +5,18 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { currentGitBranch } from './git-branch.process.ts';
+import { currentGitBranch, hasGitRef } from './git-branch.process.ts';
 
-const GIT_IDENTITY = ['-c', 'user.name=turbo-atomizer', '-c', 'user.email=test@turbo-atomizer.invalid', '-c', 'commit.gpgsign=false'];
+const GIT_IDENTITY = [
+  '-c',
+  'user.name=turbo-atomizer',
+  '-c',
+  'user.email=test@turbo-atomizer.invalid',
+  '-c',
+  'commit.gpgsign=false',
+  '-c',
+  'tag.gpgsign=false'
+];
 
 describe('FEATURE: git branch process', (): void => {
   let directory: string;
@@ -34,6 +43,26 @@ describe('FEATURE: git branch process', (): void => {
       const branch = await currentGitBranch(directory);
 
       expect(branch).toBe('main');
+    });
+
+    it('WHEN asked for main THEN the ref exists', async (): Promise<void> => {
+      const hasMain = await hasGitRef(directory, 'main');
+
+      expect(hasMain).toBe(true);
+    });
+
+    it('WHEN asked for a branch that nobody made THEN the ref does not exist', async (): Promise<void> => {
+      const hasMaster = await hasGitRef(directory, 'master');
+
+      expect(hasMaster).toBe(false);
+    });
+
+    it('WHEN asked for a name that only a tag has THEN the ref exists', async (): Promise<void> => {
+      runGit(['tag', 'master']);
+
+      const hasMaster = await hasGitRef(directory, 'master');
+
+      expect(hasMaster).toBe(true);
     });
 
     it('WHEN HEAD is detached THEN undefined is returned', async (): Promise<void> => {

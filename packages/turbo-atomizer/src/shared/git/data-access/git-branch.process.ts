@@ -14,3 +14,14 @@ export const currentGitBranch = async (directory: string): Promise<string | unde
     return undefined;
   }
 };
+
+/** Whether `name` is a branch, tag or other ref of the repository in `directory`; `false` outside a repository or without git. */
+export const hasGitRef = async (directory: string, name: string): Promise<boolean> => {
+  try {
+    await execFileAsync('git', ['rev-parse', '--verify', '--quiet', name], { cwd: directory });
+
+    return true;
+  } catch {
+    return false;
+  }
+};

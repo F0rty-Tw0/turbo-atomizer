@@ -84,30 +84,23 @@ const isUncoveredImport = (outsideImport: OutsideImport, facts: DoctorFacts, glo
   return !isInputFile(outsideImport.file, globs);
 };
 
-/** An `extraInputs` glob outside the test package may list the app's sources, so the app-dependency check defers to it. */
-const reachesOutsidePackage = (facts: DoctorFacts): boolean => {
-  const { included } = inputGlobs(facts);
-  const isOutside = (glob: string): boolean => !glob.startsWith(`${facts.packageDir}/`);
-
-  return included.some(isOutside);
-};
-
 const isAppCovered = (facts: DoctorFacts): boolean => {
   return facts.dependencyTasks.some((dependency): boolean => hasMatchedTask(dependency, facts.dependsOn));
 };
 
 const appFindings = (facts: DoctorFacts): DoctorFinding[] => {
   const webServers = facts.metadata?.webServers ?? [];
-  const hasOutsideInput = reachesOutsidePackage(facts);
+  // Doctor cannot tell where the app's code is, so any listed glob counts as the answer
+  const { included } = inputGlobs(facts);
 
-  if (webServers.length === 0 || hasOutsideInput) return [];
+  if (webServers.length === 0 || included.length > 0) return [];
 
   const isCovered = isAppCovered(facts);
 
   if (isCovered) return [];
 
   const dependsOn = facts.dependsOn.join(', ');
-  const message = `The config has a web server, but no workspace dependency of the test package has a task matched by dependsOn (${dependsOn}), so app changes do not reach the file hashes. Add the app as a dependency with a build task, or list its sources in extraInputs.`;
+  const message = `The config has a web server, but no workspace dependency of the test package has a task matched by dependsOn (${dependsOn}), so app changes do not reach the file hashes. Add the app as a dependency with a build task, or list its sources in extraInputs, also when they are in the test package itself.`;
   const finding: DoctorFinding = { level: 'error', code: 'app-dependency-missing', message };
 
   return [finding];

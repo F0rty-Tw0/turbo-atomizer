@@ -55,7 +55,7 @@ describe('FEATURE: doctor coverage checks', (): void => {
       const findings = checkCoverage(facts);
 
       expect(findings).toMatchObject([{ level: 'error', code: 'app-dependency-missing' }]);
-      expect(findings[0]?.message).toContain('extraInputs');
+      expect(findings[0]?.message).toContain('list its sources in extraInputs, also when they are in the test package itself');
     });
 
     it('WHEN an extraInputs entry reaches outside the test package THEN there are no findings', (): void => {
@@ -74,15 +74,18 @@ describe('FEATURE: doctor coverage checks', (): void => {
       expect(findings).toStrictEqual([]);
     });
 
-    it('WHEN every extraInputs entry stays inside the test package THEN an app-dependency-missing error is returned', (): void => {
-      const inside: DoctorFacts = { ...facts, extraInputs: ['README.md', '$TURBO_ROOT$/apps/web-e2e/fixtures/**'] };
+    it.each(['server/**', '$TURBO_ROOT$/apps/web-e2e/server/**'])(
+      'WHEN extraInputs lists a server inside the test package as %s THEN there are no findings',
+      (entry): void => {
+        const inside: DoctorFacts = { ...facts, extraInputs: [entry] };
 
-      const findings = checkCoverage(inside);
+        const findings = checkCoverage(inside);
 
-      expect(findings).toMatchObject([{ code: 'app-dependency-missing' }]);
-    });
+        expect(findings).toStrictEqual([]);
+      }
+    );
 
-    it('WHEN the only outside extraInputs entry is negated THEN an app-dependency-missing error is returned', (): void => {
+    it('WHEN the only extraInputs entry is negated THEN an app-dependency-missing error is returned', (): void => {
       const negated: DoctorFacts = { ...facts, extraInputs: ['!$TURBO_ROOT$/apps/web/src/**'] };
 
       const findings = checkCoverage(negated);
