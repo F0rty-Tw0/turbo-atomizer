@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { planInit } from './init-preflight.ts';
+import { ConfigInvalidException } from '../../shared/config/common/config-invalid.exception.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { PeerVersionException } from '../../shared/workspace/common/peer-version.exception.ts';
 import { UnknownLockfileException } from '../../shared/workspace/common/unknown-lockfile.exception.ts';
@@ -137,6 +138,14 @@ describe('FEATURE: init preflight', (): void => {
       const planning = planInit(optionsFor(packageDir, 'tools/y-atoms'), initDepsMock().versions);
 
       await expect(planning).rejects.toThrow('the atomizer config sets generatedPackage "tools/web-e2e-atoms" but --generated-dir is "tools/y-atoms"');
+    });
+
+    it('WHEN the atomizer config is invalid and the package has no Playwright config THEN it rejects with ConfigInvalidException', async (): Promise<void> => {
+      await writeFile(join(copy.directory, 'turbo-atomizer.json'), '{\n');
+
+      const planning = planInit(optionsFor(copy.directory), initDepsMock().versions);
+
+      await expect(planning).rejects.toBeInstanceOf(ConfigInvalidException);
     });
 
     it('WHEN the config does not set generatedPackage and --generated-dir is passed THEN that dir is used', async (): Promise<void> => {
