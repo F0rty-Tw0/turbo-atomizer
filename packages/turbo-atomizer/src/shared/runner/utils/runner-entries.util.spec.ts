@@ -6,13 +6,14 @@ import { runnerEntriesOf } from './runner-entries.util.ts';
 
 describe('FEATURE: runner entries', (): void => {
   describe('GIVEN a dist dir', (): void => {
-    it('WHEN the entries are built THEN the reporters are the bundled .cjs files and the vitest script is .js', (): void => {
+    it('WHEN the entries are built THEN the reporters are the bundled .cjs files and the vitest scripts are .js', (): void => {
       const entries = runnerEntriesOf('/dist', 'js');
 
       expect(entries).toStrictEqual({
         countReporter: join('/dist', 'count-reporter.cjs'),
         statusReporter: join('/dist', 'merge-status-reporter.cjs'),
-        vitestList: join('/dist', 'vitest-list.js')
+        vitestList: join('/dist', 'vitest-list.js'),
+        vitestRun: join('/dist', 'vitest-run.js')
       });
     });
   });
@@ -24,7 +25,8 @@ describe('FEATURE: runner entries', (): void => {
       expect(entries).toStrictEqual({
         countReporter: join('/src', 'count-reporter.ts'),
         statusReporter: join('/src', 'merge-status-reporter.ts'),
-        vitestList: join('/src', 'vitest-list.ts')
+        vitestList: join('/src', 'vitest-list.ts'),
+        vitestRun: join('/src', 'vitest-run.ts')
       });
     });
   });

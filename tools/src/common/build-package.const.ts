@@ -1,7 +1,7 @@
 import type { DependencyField, EntryBuild, PackageBinMap, PackageExportConditions, PackageExportMap } from './build-package.type.ts';
 
 const esmBuild: EntryBuild = {
-  entryNames: ['cli', 'index', 'playwright', 'supervisor', 'vitest-list'],
+  entryNames: ['cli', 'index', 'playwright', 'supervisor', 'vitest-list', 'vitest-run'],
   extension: '.js',
   format: 'esm'
 };
