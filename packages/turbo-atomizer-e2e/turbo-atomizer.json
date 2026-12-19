@@ -1,0 +1,10 @@
+{
+  "runner": "vitest",
+  "vitestConfig": "vitest.e2e.config.ts",
+  "generatedPackage": "packages/turbo-atomizer-e2e-atoms",
+  "dependsOn": ["turbo-atomizer#build"],
+  "specGlobs": ["src/*.spec.ts", "src/test/utils/*.spec.ts"],
+  "snapshotGlobs": ["src/__snapshots__/*.snap", "src/test/utils/__snapshots__/*.snap"],
+  "env": ["ATOMIZER_E2E_PM", "ATOMIZER_E2E_TURBO_VERSION"],
+  "passThroughEnv": ["*"]
+}

@@ -1,0 +1,756 @@
+{
+  "extends": [
+    "//"
+  ],
+  "tags": [
+    "atomizer:definitions"
+  ],
+  "tasks": {
+    "e2e-ci--src/ci-retry.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/ci-retry.spec.ts",
+        "src/ci-retry.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/ci-retry.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-ci-retry-spec-ts-e267ef/**",
+        "!.atomizer/src-ci-retry-spec-ts-e267ef/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/console-contract.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/console-contract.spec.ts",
+        "src/console-contract.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/console-contract.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-console-contract-spec-ts-df1f6c/**",
+        "!.atomizer/src-console-contract-spec-ts-df1f6c/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/doctor.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/doctor.spec.ts",
+        "src/doctor.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/doctor.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-doctor-spec-ts-bdba8b/**",
+        "!.atomizer/src-doctor-spec-ts-bdba8b/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/merge-reports.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/merge-reports.spec.ts",
+        "src/merge-reports.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/merge-reports.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-merge-reports-spec-ts-08d2b8/**",
+        "!.atomizer/src-merge-reports-spec-ts-08d2b8/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/regression.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/regression.spec.ts",
+        "src/regression.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/regression.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-regression-spec-ts-ce130e/**",
+        "!.atomizer/src-regression-spec-ts-ce130e/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/startup-cost.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/startup-cost.spec.ts",
+        "src/startup-cost.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/startup-cost.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-startup-cost-spec-ts-8c66cc/**",
+        "!.atomizer/src-startup-cost-spec-ts-8c66cc/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/test/utils/free-port.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/test/utils/free-port.spec.ts",
+        "src/test/utils/free-port.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/test/utils/free-port.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-test-utils-free-port-spec-ts-4e03b1/**",
+        "!.atomizer/src-test-utils-free-port-spec-ts-4e03b1/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/test/utils/windows-gate.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/test/utils/windows-gate.spec.ts",
+        "src/test/utils/windows-gate.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/test/utils/windows-gate.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-test-utils-windows-gate-spec-ts-1460d7/**",
+        "!.atomizer/src-test-utils-windows-gate-spec-ts-1460d7/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/test/utils/windows-processes.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/test/utils/windows-processes.spec.ts",
+        "src/test/utils/windows-processes.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/test/utils/windows-processes.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-test-utils-windows-processes-spec-ts-1d2b45/**",
+        "!.atomizer/src-test-utils-windows-processes-spec-ts-1d2b45/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/test/utils/workspace-command.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/test/utils/workspace-command.spec.ts",
+        "src/test/utils/workspace-command.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/test/utils/workspace-command.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-test-utils-workspace-command-spec-ts-fedce7/**",
+        "!.atomizer/src-test-utils-workspace-command-spec-ts-fedce7/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/test/utils/workspace-processes.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/test/utils/workspace-processes.spec.ts",
+        "src/test/utils/workspace-processes.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/test/utils/workspace-processes.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-test-utils-workspace-processes-spec-ts-845d75/**",
+        "!.atomizer/src-test-utils-workspace-processes-spec-ts-845d75/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/vitest-server.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/vitest-server.spec.ts",
+        "src/vitest-server.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/vitest-server.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-vitest-server-spec-ts-7c5cea/**",
+        "!.atomizer/src-vitest-server-spec-ts-7c5cea/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/vitest-tasks.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/vitest-tasks.spec.ts",
+        "src/vitest-tasks.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/vitest-tasks.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-vitest-tasks-spec-ts-4c11bc/**",
+        "!.atomizer/src-vitest-tasks-spec-ts-4c11bc/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci--src/windows-gate.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "require('turbo-atomizer/exec')",
+        "src/windows-gate.spec.ts",
+        "src/windows-gate.spec.ts",
+        "--config=vitest.e2e.config.ts",
+        "--atomizer-runner=vitest"
+      ],
+      "dependsOn": [
+        "turbo-atomizer#build",
+        "e2e-ci-src--src/windows-gate.spec.ts"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/*.spec.ts",
+        "!src/test/utils/*.spec.ts",
+        "!src/__snapshots__/*.snap",
+        "!src/test/utils/__snapshots__/*.snap",
+        "!turbo-atomizer.json"
+      ],
+      "outputs": [
+        ".atomizer/src-windows-gate-spec-ts-c805ac/**",
+        "!.atomizer/src-windows-gate-spec-ts-c805ac/test-results/**"
+      ],
+      "env": [
+        "ATOMIZER_E2E_PM",
+        "ATOMIZER_E2E_TURBO_VERSION",
+        "TURBO_ATOMIZER_ARGS"
+      ],
+      "passThroughEnv": [
+        "*"
+      ],
+      "tags": [
+        "atomizer:e2e-ci"
+      ]
+    },
+    "e2e-ci-src--src/ci-retry.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/ci-retry.spec.ts",
+        "src/__snapshots__/ci-retry.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/console-contract.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/console-contract.spec.ts",
+        "src/__snapshots__/console-contract.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/doctor.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/doctor.spec.ts",
+        "src/__snapshots__/doctor.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/merge-reports.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/merge-reports.spec.ts",
+        "src/__snapshots__/merge-reports.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/regression.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/regression.spec.ts",
+        "src/__snapshots__/regression.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/startup-cost.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/startup-cost.spec.ts",
+        "src/__snapshots__/startup-cost.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/test/utils/free-port.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/test/utils/free-port.spec.ts",
+        "src/test/utils/__snapshots__/free-port.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/test/utils/windows-gate.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/test/utils/windows-gate.spec.ts",
+        "src/test/utils/__snapshots__/windows-gate.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/test/utils/windows-processes.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/test/utils/windows-processes.spec.ts",
+        "src/test/utils/__snapshots__/windows-processes.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/test/utils/workspace-command.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/test/utils/workspace-command.spec.ts",
+        "src/test/utils/__snapshots__/workspace-command.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/test/utils/workspace-processes.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/test/utils/workspace-processes.spec.ts",
+        "src/test/utils/__snapshots__/workspace-processes.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/vitest-server.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/vitest-server.spec.ts",
+        "src/__snapshots__/vitest-server.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/vitest-tasks.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/vitest-tasks.spec.ts",
+        "src/__snapshots__/vitest-tasks.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci-src--src/windows-gate.spec.ts": {
+      "command": [
+        "node",
+        "-e",
+        "0"
+      ],
+      "inputs": [
+        "src/windows-gate.spec.ts",
+        "src/__snapshots__/windows-gate.spec.ts.snap"
+      ],
+      "tags": [
+        "atomizer:carrier"
+      ]
+    },
+    "e2e-ci--all": {
+      "dependsOn": [
+        "e2e-ci--src/ci-retry.spec.ts",
+        "e2e-ci--src/console-contract.spec.ts",
+        "e2e-ci--src/doctor.spec.ts",
+        "e2e-ci--src/merge-reports.spec.ts",
+        "e2e-ci--src/regression.spec.ts",
+        "e2e-ci--src/startup-cost.spec.ts",
+        "e2e-ci--src/test/utils/free-port.spec.ts",
+        "e2e-ci--src/test/utils/windows-gate.spec.ts",
+        "e2e-ci--src/test/utils/windows-processes.spec.ts",
+        "e2e-ci--src/test/utils/workspace-command.spec.ts",
+        "e2e-ci--src/test/utils/workspace-processes.spec.ts",
+        "e2e-ci--src/vitest-server.spec.ts",
+        "e2e-ci--src/vitest-tasks.spec.ts",
+        "e2e-ci--src/windows-gate.spec.ts"
+      ]
+    }
+  }
+}

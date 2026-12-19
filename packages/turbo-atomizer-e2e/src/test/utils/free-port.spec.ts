@@ -79,4 +79,8 @@ describe('FEATURE: e2e ports', (): void => {
       }
     );
   });
+
+  it('TRIAL ONLY: fails in the first attempt', (): void => {
+    expect(process.env['ATOMIZER_TRIAL_FAIL']).not.toBe('1');
+  });
 });

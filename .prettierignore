@@ -9,3 +9,6 @@
 /packages/turbo-atomizer/CHANGELOG.md
 # Written by pnpm on every install
 /pnpm-lock.yaml
+
+# Written by turbo-atomizer sync
+/packages/turbo-atomizer-e2e-atoms/turbo.json
