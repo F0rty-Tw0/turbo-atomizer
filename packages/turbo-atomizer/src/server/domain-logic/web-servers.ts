@@ -8,6 +8,7 @@ import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import { ServerFailedException } from '../common/server-failed.exception.ts';
 import type { RunningServer, StartOutcome } from '../common/server.type.ts';
 import { stopServer } from '../data-access/server.process.ts';
+import { probeTargetOf } from '../utils/probe-target.util.ts';
 import { serverEnvOf } from '../utils/server-env.util.ts';
 
 const failedStart = (message: string, logTail: string, servers: RunningServer[]): StartOutcome => {
@@ -28,7 +29,7 @@ const failedStartOf = (error: unknown): StartOutcome => {
   return failedStart(String(error), '', []);
 };
 
-const isUnshareable = (fact: WebServerFact): boolean => fact.url === undefined && fact.port === undefined;
+const isUnshareable = (fact: WebServerFact): boolean => probeTargetOf(fact) === undefined;
 
 /** Spec §7 Supervisor steps 1-2: resolve the config in the task's env and refuse servers that cannot be probed. */
 const describeServers = async (packageDir: string, configFile: string, runner: Runner): Promise<AtomizerMetadata> => {
@@ -53,7 +54,7 @@ const launchAll = async (metadata: AtomizerMetadata, configDir: string, log: Wri
 
   for (const fact of metadata.webServers) {
     const serverEnv = serverEnvOf(captured, fact.env);
-    const outcome = await launchWebServer(fact, configDir, serverEnv, log);
+    const outcome = await launchWebServer(fact, { configDir, env: serverEnv }, log);
 
     if (outcome.server !== undefined) servers.push(outcome.server);
 

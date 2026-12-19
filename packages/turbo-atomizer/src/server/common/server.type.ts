@@ -44,6 +44,19 @@ export type LaunchOutcome = (ReadyOutcome | FailedOutcome) & LaunchedServer;
 
 export type StartOutcome = (ReadyOutcome | FailedOutcome) & StartedServers;
 
+export type LaunchOptions = {
+  /** A server without url and port counts as ready once its `wait` patterns matched. */
+  readonly allowUnprobed: boolean;
+  /** Called right after the spawn, so a signal during start-up can stop the server. */
+  readonly onSpawn?: (server: RunningServer) => void;
+  readonly reuseExisting: boolean;
+};
+
+export type LaunchPlace = {
+  readonly configDir: string;
+  readonly env: Record<string, string>;
+};
+
 export type SupervisorLoopOptions = {
   readonly packageDir: string;
   readonly configFile: string;

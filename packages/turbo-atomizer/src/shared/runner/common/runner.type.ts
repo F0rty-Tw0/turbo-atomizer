@@ -11,6 +11,7 @@ export type RunnerEntries = {
   readonly countReporter: string;
   readonly statusReporter: string;
   readonly vitestList: string;
+  readonly vitestMerge: string;
   readonly vitestRun: string;
 };
 

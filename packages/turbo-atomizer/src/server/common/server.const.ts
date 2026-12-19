@@ -1,5 +1,5 @@
 import type { ServerMessage, SupervisorState } from './server-protocol.type.ts';
-import type { GracefulShutdown } from './server.type.ts';
+import type { GracefulShutdown, LaunchOptions } from './server.type.ts';
 
 /** Delays before the first server probes; later ones wait `PROBE_STEADY_MS`. */
 export const PROBE_BACKOFF_MS: number[] = [100, 250, 500];
@@ -16,6 +16,9 @@ export const SERVER_DEFAULT_ENV: Record<string, string> = { BROWSER: 'none', ['D
 export const DEFAULT_SERVER_TIMEOUT_MS = 60_000;
 
 export const DEFAULT_GRACEFUL_SHUTDOWN: GracefulShutdown = { signal: 'SIGTERM', timeout: 5000 };
+
+/** For servers shared between file tasks. */
+export const DEFAULT_LAUNCH_OPTIONS: LaunchOptions = { allowUnprobed: false, reuseExisting: true };
 
 export const LOG_TAIL_LINES = 50;
 

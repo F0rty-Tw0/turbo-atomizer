@@ -40,6 +40,13 @@ export type VitestReporterPlugin = {
   readonly name: string;
 };
 
+/** The JSON argument of the `vitest-merge` child script. */
+export type VitestMergeInput = {
+  readonly blobDir: string;
+  readonly configFile: string;
+  readonly packageDir: string;
+};
+
 /** The JSON argument of the `vitest-run` child script. */
 export type VitestRunInput = {
   readonly addReporters: string[];
