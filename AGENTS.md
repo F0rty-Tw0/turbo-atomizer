@@ -59,5 +59,5 @@ Each feature folder (`affected`, `doctor`, `exec`, `init`, `reports`, `server`, 
 - A changed command, option, config field, finding code or message also changes the package's `README.md` and `AGENTS.md`. Config field descriptions live in `atomizer-config.schema.ts` and end up in `schema.json`.
 - Minimum versions are in two places: the `peer` catalog in `pnpm-workspace.yaml` and `src/shared/workspace/common/workspace.const.ts`.
 - `packages/turbo-atomizer/CHANGELOG.md` is written by `tools/src/release.ts` from Conventional Commits. Do not edit it.
-- The e2e suite is split by the npm version of turbo-atomizer, not by your build. After you add, rename or remove an e2e spec, run `pnpm --filter @turbo-atomizer/e2e exec turbo-atomizer sync` and commit the result; CI checks it.
+- The e2e suite is split by the npm version of turbo-atomizer, not by your build. After you add, rename or remove an e2e spec, run `pnpm --filter @turbo-atomizer/e2e exec turbo-atomizer sync` and commit the result; CI checks it. To move to a newer version, change it in the `dev` catalog and in `minimumReleaseAgeExclude` of `pnpm-workspace.yaml`, install, then run the same `sync`.
 - Never publish by hand. The Release workflow does it from `master`.

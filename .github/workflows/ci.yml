@@ -119,11 +119,12 @@ jobs:
         if: github.event_name == 'push'
         run: pnpm exec turbo run e2e
 
-      # The runner context is not available in the job's env, so a step sets the prefix
+      # The runner context is not available in the job's env, so a step sets the prefix.
+      # This file pins node and npm, which no task hash contains, so a change to it starts with an empty cache
       - name: Name the turbo cache
         if: github.event_name == 'pull_request'
         shell: bash
-        run: echo "E2E_CACHE_PREFIX=turbo-e2e-${{ runner.os }}-${{ runner.arch }}-${{ matrix.pm }}-node24.24.0-" >> "$GITHUB_ENV"
+        run: echo "E2E_CACHE_PREFIX=turbo-e2e-${{ runner.os }}-${{ runner.arch }}-${{ matrix.pm }}-${{ hashFiles('.github/workflows/ci.yml') }}-" >> "$GITHUB_ENV"
 
       # SHA = actions/cache@v6.1.0
       - name: Restore the turbo cache
