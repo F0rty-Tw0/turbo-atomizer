@@ -48,6 +48,14 @@ describe('FEATURE: git branch process', (): void => {
       expect(hasMaster).toBe(false);
     });
 
+    it('WHEN asked for a name that only a tag has THEN the ref exists', async (): Promise<void> => {
+      runGit(['tag', 'master']);
+
+      const hasMaster = await hasGitRef(directory, 'master');
+
+      expect(hasMaster).toBe(true);
+    });
+
     it('WHEN HEAD is detached THEN undefined is returned', async (): Promise<void> => {
       runGit(['checkout', '--quiet', '--detach']);
 
