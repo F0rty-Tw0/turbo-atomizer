@@ -3,4 +3,3 @@ node_modules/
 .turbo/
 dist/
 merged-report/
-plain-report.json
