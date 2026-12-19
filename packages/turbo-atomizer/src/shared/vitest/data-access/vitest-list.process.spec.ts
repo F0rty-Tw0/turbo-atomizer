@@ -17,6 +17,8 @@ type NamedFile = [string, string[]];
 
 const LIST_TIMEOUT_MS = 60_000;
 const ALL: DescribeOptions = { captureServerEnv: false, listSpecs: true };
+/** What the outer vitest run sets in this process, and a user's shell does not. */
+const VITEST_ENV_NAMES = ['NODE_ENV', 'TEST', 'TURBO_ATOMIZER', 'VITEST'];
 const entry = RUNNER_ENTRIES_STUB.vitestList;
 const packageDir = join(fixtureDirectory('vitest'), 'apps/unit');
 
@@ -110,7 +112,10 @@ describe('FEATURE: vitest list process', (): void => {
       let listing: SpecListing;
 
       beforeAll(async (): Promise<void> => {
+        for (const name of VITEST_ENV_NAMES) vi.stubEnv(name, undefined);
+
         listing = await listVitestSpecs(entry, packageDir, 'facts.config.ts', { captureServerEnv: true, listSpecs: true });
+        vi.unstubAllEnvs();
       }, LIST_TIMEOUT_MS);
 
       it('THEN the typecheck file is left out and the unnamed project is kept', (): void => {
@@ -134,6 +139,13 @@ describe('FEATURE: vitest list process', (): void => {
       it('THEN the server env holds what the config and vitest set', (): void => {
         expect(listing.metadata).toHaveProperty('serverEnv.FROM_CONFIG', 'yes');
         expect(listing.metadata).toHaveProperty('serverEnv.NODE_ENV', 'test');
+        expect(listing.metadata).toHaveProperty('serverEnv.VITEST', 'true');
+      });
+
+      it('THEN the child has the vitest env, though its parent has none of it', (): void => {
+        expect(listing.metadata).toHaveProperty('serverEnv.NODE_ENV', 'test');
+        expect(listing.metadata).toHaveProperty('serverEnv.TEST', 'true');
+        expect(listing.metadata).toHaveProperty('serverEnv.TURBO_ATOMIZER', '1');
         expect(listing.metadata).toHaveProperty('serverEnv.VITEST', 'true');
       });
     });
@@ -171,11 +183,11 @@ describe('FEATURE: vitest list process', (): void => {
 
   describe('GIVEN a config with a malformed provided value', (): void => {
     it(
-      'WHEN it is described THEN the error names webServers',
+      'WHEN it is described THEN the error names the config file and webServers',
       async (): Promise<void> => {
         const listing = listVitestSpecs(entry, packageDir, 'bad-provide.config.ts', METADATA_ONLY);
 
-        await expect(listing).rejects.toThrow(/webServers/);
+        await expect(listing).rejects.toThrow(/bad-provide\.config\.ts[\s\S]*webServers/);
       },
       LIST_TIMEOUT_MS
     );

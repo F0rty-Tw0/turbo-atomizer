@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -13,6 +13,8 @@ import { copyFixture } from '../../../test/utils/fixture-copy.spec.util.ts';
 import type { MergeInput } from '../../runner/common/runner.type.ts';
 
 const ENTRY = join(import.meta.dirname, '../../../vitest-merge.ts');
+/** What the outer vitest run sets in this process, and a user's shell does not. */
+const VITEST_ENV_NAMES = ['NODE_ENV', 'TEST', 'TURBO_ATOMIZER', 'VITEST'];
 const BLOB_TIMEOUT_MS = 60_000;
 const MERGE_TIMEOUT_MS = 30_000;
 
@@ -101,6 +103,39 @@ describe('FEATURE: vitest merge process', (): void => {
       async (): Promise<void> => {
         expect(existsSync(join(blobDir, 'left-out.json'))).toBe(true);
         await expect(mergeVitestReports(ENTRY, input)).resolves.toBe(0);
+      },
+      MERGE_TIMEOUT_MS
+    );
+  });
+
+  describe('GIVEN a merge script that a signal kills', (): void => {
+    it(
+      'WHEN it runs THEN it counts as exit 1',
+      async (): Promise<void> => {
+        const entry = join(fixture.directory, 'entries/killed.mjs');
+
+        await expect(mergeVitestReports(entry, input)).resolves.toBe(1);
+      },
+      MERGE_TIMEOUT_MS
+    );
+  });
+
+  describe('GIVEN a merge script that writes down its env', (): void => {
+    it(
+      'WHEN it runs and the parent has none of the vitest env THEN the script has it',
+      async (): Promise<void> => {
+        const entry = join(fixture.directory, 'entries/env.mjs');
+
+        for (const name of VITEST_ENV_NAMES) vi.stubEnv(name, undefined);
+
+        await mergeVitestReports(entry, input);
+
+        const childEnv: unknown = JSON.parse(await readFile(join(blobDir, 'env.json'), 'utf8'));
+
+        expect(childEnv).toHaveProperty('NODE_ENV', 'test');
+        expect(childEnv).toHaveProperty('TEST', 'true');
+        expect(childEnv).toHaveProperty('TURBO_ATOMIZER', '1');
+        expect(childEnv).toHaveProperty('VITEST', 'true');
       },
       MERGE_TIMEOUT_MS
     );

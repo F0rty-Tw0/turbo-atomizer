@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { loadAtomizerConfig } from './atomizer-config.ts';
@@ -68,6 +70,24 @@ describe('FEATURE: atomizer config loading', (): void => {
         expect(loaded.hasGeneratedPackage).toBe(false);
       });
     });
+  });
+
+  describe('GIVEN packages with and without their own config file field', (): void => {
+    const ownFieldCases = [
+      { fixture: 'package-json-config', hasConfigFileField: true },
+      { fixture: 'vitest-custom', hasConfigFileField: true },
+      { fixture: 'vitest-config', hasConfigFileField: false },
+      { fixture: 'no-config', hasConfigFileField: false }
+    ];
+
+    it.each(ownFieldCases)(
+      'WHEN the config of $fixture is loaded THEN hasConfigFileField is $hasConfigFileField',
+      async ({ fixture, hasConfigFileField }): Promise<void> => {
+        const loaded = await loadAtomizerConfig(configFixtureDir(fixture));
+
+        expect(loaded.hasConfigFileField).toBe(hasConfigFileField);
+      }
+    );
   });
 
   describe('GIVEN a package with both turbo-atomizer.json and a package.json key', (): void => {
@@ -150,6 +170,17 @@ describe('FEATURE: atomizer config loading', (): void => {
 
         await expect(loading).rejects.toBeInstanceOf(ConfigInvalidException);
         await expect(loading).rejects.toThrow(message);
+      }
+    );
+
+    it.each(wrongFieldCases)(
+      'WHEN the config of $fixture is loaded THEN the error names the config file',
+      async ({ fixture }): Promise<void> => {
+        const packageDir = configFixtureDir(fixture);
+
+        const loading = loadAtomizerConfig(packageDir);
+
+        await expect(loading).rejects.toThrow(join(packageDir, 'turbo-atomizer.json'));
       }
     );
   });

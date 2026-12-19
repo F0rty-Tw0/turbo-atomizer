@@ -34,6 +34,7 @@ const openVitest = async (packageDir: string, input: VitestRunInput, withProject
   return node.createVitest(
     {
       ...options,
+      // The cache is one `results.json` per package, and the file tasks that run at the same time would all write it.
       cache: false,
       config: resolve(packageDir, input.configFile),
       passWithNoTests: false,
