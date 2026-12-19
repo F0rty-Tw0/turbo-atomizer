@@ -15,6 +15,8 @@ import { isAlive, waitUntil } from '../test/utils/static-server.spec.util.ts';
 
 const IS_WINDOWS = process.platform === 'win32';
 const REAP_MS = 2000;
+const HUNG_TASKKILL_S = 20;
+const EXIT_LIMIT_MS = 10_000;
 const IDLE_SERVER = `node -e "setInterval(() => {}, 1000); console.log('up')"`;
 const IGNORE_SIGTERM = `node -e "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000); console.log('up')"`;
 const REPORT_SIGINT = `node -e "process.on('SIGINT', () => { console.log('got SIGINT'); process.exit(0); }); setInterval(() => {}, 1000); console.log('up')"`;
@@ -217,6 +219,20 @@ describe('FEATURE: server process', (): void => {
       vi.stubEnv('PATH', '');
 
       expect((): void => onExit?.(0)).not.toThrow();
+    });
+
+    it('WHEN taskkill hangs THEN the exit goes on after a limited time', { timeout: 30_000 }, async (): Promise<void> => {
+      await writeFile(
+        join(directory, 'taskkill'),
+        `#!/bin/sh\necho called >> ${directory}/calls.log\nexec sleep ${HUNG_TASKKILL_S}\n`
+      );
+
+      const startedAt = Date.now();
+
+      onExit?.(0);
+
+      expect(Date.now() - startedAt).toBeLessThan(EXIT_LIMIT_MS);
+      await expect(taskkillCalls()).resolves.toBe('called\n');
     });
   });
 });

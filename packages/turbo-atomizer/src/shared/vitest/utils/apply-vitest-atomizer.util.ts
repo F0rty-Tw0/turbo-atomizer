@@ -3,6 +3,8 @@ import type { ConfigEnv, ViteUserConfig, ViteUserConfigExport } from 'vitest/con
 import { ATOMIZER_METADATA_KEY } from '../../atomizer/common/atomizer.const.ts';
 import type { VitestProvided, VitestServerFact } from '../common/vitest-provided.type.ts';
 
+type ResolvedForm = Promise<ViteUserConfig> | ViteUserConfig;
+
 const withServers = (config: ViteUserConfig, webServers: VitestServerFact[], setupPath: string): ViteUserConfig => {
   const { globalSetup: ownSetup = [], provide: ownProvide } = config.test ?? {};
   const provided: VitestProvided = { webServers };
@@ -13,6 +15,13 @@ const withServers = (config: ViteUserConfig, webServers: VitestServerFact[], set
   const wrapped: ViteUserConfig = { ...config, test };
 
   return wrapped;
+};
+
+/** Adds a promise only when there is one: a caller can pass the result of a synchronous config function to `mergeConfig`. */
+const wrapResolved = (config: ResolvedForm, webServers: VitestServerFact[], setupPath: string): ResolvedForm => {
+  if (config instanceof Promise) return config.then((resolved): ViteUserConfig => withServers(resolved, webServers, setupPath));
+
+  return withServers(config, webServers, setupPath);
 };
 
 /**
@@ -27,14 +36,12 @@ export const applyVitestAtomizer = (
   if (webServers.length === 0) return config;
 
   if (typeof config === 'function') {
-    return async (env: ConfigEnv): Promise<ViteUserConfig> => {
-      const resolved = await config(env);
+    return (env: ConfigEnv): ResolvedForm => {
+      const resolved = config(env);
 
-      return withServers(resolved, webServers, setupPath);
+      return wrapResolved(resolved, webServers, setupPath);
     };
   }
 
-  if (config instanceof Promise) return config.then((resolved): ViteUserConfig => withServers(resolved, webServers, setupPath));
-
-  return withServers(config, webServers, setupPath);
+  return wrapResolved(config, webServers, setupPath);
 };

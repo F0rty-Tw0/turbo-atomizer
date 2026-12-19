@@ -17,6 +17,9 @@ export const DEFAULT_SERVER_TIMEOUT_MS = 60_000;
 
 export const DEFAULT_GRACEFUL_SHUTDOWN: GracefulShutdown = { signal: 'SIGTERM', timeout: 5000 };
 
+/** How long an exiting process waits for `taskkill`, per server; a `taskkill` that hangs must not keep it from ending. */
+export const EXIT_TASKKILL_TIMEOUT_MS = 5000;
+
 /** For servers shared between file tasks. */
 export const DEFAULT_LAUNCH_OPTIONS: LaunchOptions = { allowUnprobed: false, reuseExisting: true };
 

@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import { DEFAULT_GRACEFUL_SHUTDOWN } from '../common/server.const.ts';
+import { DEFAULT_GRACEFUL_SHUTDOWN, EXIT_TASKKILL_TIMEOUT_MS } from '../common/server.const.ts';
 import type { RunningServer, ServerChild } from '../common/server.type.ts';
 
 const isWindows = process.platform === 'win32';
@@ -69,7 +69,7 @@ const killServerNow = ({ child }: RunningServer): void => {
 
   const exited = hasExited(child);
 
-  if (!exited) spawnSync('taskkill', taskkillArgs(pid), { stdio: 'ignore', windowsHide: true });
+  if (!exited) spawnSync('taskkill', taskkillArgs(pid), { stdio: 'ignore', timeout: EXIT_TASKKILL_TIMEOUT_MS, windowsHide: true });
 };
 
 /** Until the returned function is called, an exit of this process kills the server at once, without `gracefulShutdown`. */
