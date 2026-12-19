@@ -16,7 +16,7 @@ Run from the root; turbo caches all but `e2e`.
 | `pnpm e2e`                   | Builds, then runs fixture workspaces with real turbo, Playwright and package managers. Takes minutes |
 | `pnpm exec turbo run e2e-ci` | The same e2e specs, one cached turbo task per spec file. CI runs this on pull requests               |
 
-One unit spec: `pnpm --filter turbo-atomizer exec vitest run --config vitest.config.ts src/sync/utils/atom-slug.util.spec.ts`. Format: `pnpm exec prettier --write <files>`.
+One unit spec: `pnpm --filter turbo-atomizer exec vitest run --config vitest.config.ts src/sync/utils/atom-slug.util.spec.ts`. Format: `pnpm exec prettier --write <files>`; CI fails on an unformatted file.
 
 ## Layout
 

@@ -165,7 +165,10 @@ describe('FEATURE: gather doctor facts', (): void => {
 
         const facts = await gatherDoctorFacts(packageDir, doctorDepsMock());
 
-        expect({ rejectedSpecs: facts.rejectedSpecs, stale: facts.stale }).toStrictEqual({ rejectedSpecs: ['tests/a.spec.ts'], stale: undefined });
+        expect({ rejectedSpecs: facts.rejectedSpecs, stale: facts.stale }).toStrictEqual({
+          rejectedSpecs: ['tests/a.spec.ts'],
+          stale: undefined
+        });
       },
       LIST_TIMEOUT_MS
     );

@@ -31,7 +31,8 @@ export const ensurePrivateDir = async (dir: string, uid: number): Promise<void> 
   const isShared = (stats.mode & GROUP_AND_OTHER_BITS) !== 0;
   const isPrivate = isDirectory && stats.uid === uid && !isShared;
 
-  if (!isPrivate) throw new ServerFailedException(`${dir} must be a directory owned by uid ${String(uid)} with mode 0700; remove it and retry`, '');
+  if (!isPrivate)
+    throw new ServerFailedException(`${dir} must be a directory owned by uid ${String(uid)} with mode 0700; remove it and retry`, '');
 };
 
 /** Rejects when a socket at `socketPath` belongs to another uid, so its `ready.env` is never trusted; a missing socket passes. */

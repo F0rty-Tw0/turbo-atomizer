@@ -178,12 +178,19 @@ describe('FEATURE: rendezvous', (): void => {
   describe('GIVEN Windows and a squatter that knows the pipe name but not the token', (): void => {
     it('WHEN a client checks it with the token from the tmp dir THEN it is refused before any message', async (): Promise<void> => {
       const token = rendezvousTokenOn(socketPath, 'win32', directory);
-      const squatter = await listenAsSupervisor(socketPath, OTHER_TOKEN_STUB, (socket: Socket): void => void socket.end(POISONED_READY_LINE_STUB));
+      const squatter = await listenAsSupervisor(
+        socketPath,
+        OTHER_TOKEN_STUB,
+        (socket: Socket): void => void socket.end(POISONED_READY_LINE_STUB)
+      );
       const client = await connectSocket(socketPath);
       const messages: ServerMessage[] = [];
 
       const isRefused = await new Promise<boolean>((resolve): void => {
-        onVerifiedMessages(client, token, { onMessage: (message): number => messages.push(message), onRefused: (): void => resolve(true) });
+        onVerifiedMessages(client, token, {
+          onMessage: (message): number => messages.push(message),
+          onRefused: (): void => resolve(true)
+        });
       });
 
       client.destroy();

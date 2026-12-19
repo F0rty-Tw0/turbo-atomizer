@@ -8,7 +8,11 @@ const readySchema = z.object({ state: z.literal('ready'), env: z.record(z.string
 
 const failedSchema = z.object({ state: z.literal('failed'), message: z.string(), logTail: z.string() });
 
-export const serverMessageSchema = z.discriminatedUnion('state', [startingSchema, readySchema, failedSchema]) satisfies z.ZodType<ServerMessage>;
+export const serverMessageSchema = z.discriminatedUnion('state', [
+  startingSchema,
+  readySchema,
+  failedSchema
+]) satisfies z.ZodType<ServerMessage>;
 
 export const nonceLineSchema = z.object({ nonce: z.string().regex(/^[0-9a-f]{32}$/) }) satisfies z.ZodType<NonceLine>;
 
