@@ -112,6 +112,48 @@ describe('FEATURE: atomizer config loading', (): void => {
     });
   });
 
+  describe('GIVEN a package that uses the vitest runner', (): void => {
+    const vitestSnapshotGlobs = ['**/__snapshots__/**/*.snap'];
+    const vitestCases = [
+      { configFile: 'vitest.config.mts', fixture: 'vitest-config', snapshotGlobs: vitestSnapshotGlobs },
+      { configFile: 'vite.config.ts', fixture: 'vitest-vite-only', snapshotGlobs: vitestSnapshotGlobs },
+      { configFile: 'unit.config.ts', fixture: 'vitest-custom', snapshotGlobs: ['snaps/**'] }
+    ];
+
+    it.each(vitestCases)(
+      'WHEN the config of $fixture is loaded THEN configFile is $configFile and snapshotGlobs is $snapshotGlobs',
+      async ({ configFile, fixture, snapshotGlobs }): Promise<void> => {
+        const { config } = await loadAtomizerConfig(configFixtureDir(fixture));
+
+        expect(config).toMatchObject({ runner: 'vitest', configFile, snapshotGlobs });
+        expect(config).not.toHaveProperty('vitestConfig');
+      }
+    );
+  });
+
+  describe('GIVEN a package that sets the config field of another runner', (): void => {
+    const wrongFieldCases = [
+      {
+        fixture: 'vitest-wrong-field',
+        message: '"playwrightConfig" needs "runner": "playwright"; this package uses "vitest"'
+      },
+      {
+        fixture: 'playwright-wrong-field',
+        message: '"vitestConfig" needs "runner": "vitest"; this package uses "playwright"'
+      }
+    ];
+
+    it.each(wrongFieldCases)(
+      'WHEN the config of $fixture is loaded THEN the error names the field and its runner',
+      async ({ fixture, message }): Promise<void> => {
+        const loading = loadAtomizerConfig(configFixtureDir(fixture));
+
+        await expect(loading).rejects.toBeInstanceOf(ConfigInvalidException);
+        await expect(loading).rejects.toThrow(message);
+      }
+    );
+  });
+
   describe('GIVEN a turbo-atomizer.json with { "task": 3 }', (): void => {
     describe('WHEN the config is loaded', (): void => {
       it('THEN it rejects with ConfigInvalidException', async (): Promise<void> => {

@@ -1,0 +1,1 @@
+{ "runner": "vitest", "vitestConfig": "unit.config.ts", "snapshotGlobs": ["snaps/**"] }

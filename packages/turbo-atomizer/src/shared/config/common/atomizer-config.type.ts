@@ -27,15 +27,17 @@ export type AtomizerConfig = {
   readonly uncached: UncachedConfig;
 };
 
-type ResolvedField = 'configFile' | 'generatedPackage' | 'runner';
+type ResolvedField = 'configFile' | 'generatedPackage' | 'snapshotGlobs';
 
-type PackageDerivedFields = {
+type OptionalFields = {
   readonly generatedPackage?: string;
   readonly playwrightConfig?: string;
+  readonly snapshotGlobs?: string[];
+  readonly vitestConfig?: string;
 };
 
-/** What the schema returns: the two fields whose default depends on the package can still be missing. */
-export type ParsedAtomizerConfig = Omit<AtomizerConfig, ResolvedField> & PackageDerivedFields;
+/** What the schema returns: the fields whose default depends on the package or the runner can still be missing. */
+export type ParsedAtomizerConfig = Omit<AtomizerConfig, ResolvedField> & OptionalFields;
 
 /** Where the config came from; `default` means the package has none. */
 export type AtomizerConfigSource = 'default' | 'file' | 'package-json';

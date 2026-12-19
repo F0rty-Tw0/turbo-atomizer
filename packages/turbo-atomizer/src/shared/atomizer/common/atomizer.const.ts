@@ -32,20 +32,37 @@ export const DEFAULT_SPEC_GLOBS = ['**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,
 
 export const DEFAULT_SNAPSHOT_GLOBS = ['**/*-snapshots/**'];
 
+export const DEFAULT_VITEST_SNAPSHOT_GLOBS = ['**/__snapshots__/**/*.snap'];
+
 export const DEFAULT_DEPENDS_ON = ['^build'];
 
 /** How long the shared web servers stay up with no file task connected. */
 export const DEFAULT_SERVER_IDLE_MS = 5000;
 
-export const DEFAULT_PLAYWRIGHT_CONFIG = 'playwright.config.ts';
-
-export const PLAYWRIGHT_CONFIG_FILES = [
+/** In search order; the first one is the default when the package has none. */
+export const PLAYWRIGHT_CONFIG_FILES: [string, ...string[]] = [
   'playwright.config.ts',
   'playwright.config.js',
   'playwright.config.mts',
   'playwright.config.mjs',
   'playwright.config.cts',
   'playwright.config.cjs'
+];
+
+/** In search order; the first one is the default when the package has none. */
+export const VITEST_CONFIG_FILES: [string, ...string[]] = [
+  'vitest.config.ts',
+  'vitest.config.mts',
+  'vitest.config.cts',
+  'vitest.config.js',
+  'vitest.config.mjs',
+  'vitest.config.cjs',
+  'vite.config.ts',
+  'vite.config.mts',
+  'vite.config.cts',
+  'vite.config.js',
+  'vite.config.mjs',
+  'vite.config.cjs'
 ];
 
 /** Suffix of the aggregate task: `<task>--all`. */
