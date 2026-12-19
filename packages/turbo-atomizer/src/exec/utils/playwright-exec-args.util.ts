@@ -1,8 +1,7 @@
 import { parseExecArgv } from './exec-argv.util.ts';
+import { FAIL_ON_FLAKY_FLAG } from '../../shared/atomizer/common/atomizer.const.ts';
 import type { RunnerExecArgs } from '../../shared/runner/common/runner.type.ts';
 import type { ExecArgs } from '../common/exec.type.ts';
-
-const FAIL_ON_FLAKY_FLAG = '--fail-on-flaky-tests';
 
 export const commaReporterPathMessage = (countReporterPath: string): string => {
   return `the counting reporter path ${countReporterPath} contains a comma, which Playwright's --add-reporter splits on; install turbo-atomizer under a path without commas`;

@@ -9,12 +9,12 @@ import {
   ATOMIZER_OUTPUT_DIR,
   ATOMIZER_TASK_TAG_PREFIX,
   CARRIER_TASK_INFIX,
+  FAIL_ON_FLAKY_FLAG,
   TURBO_ATOMIZER_ARGS_ENV
 } from '../../shared/atomizer/common/atomizer.const.ts';
 import type { AtomTask, AtomTaskInput, TurboTask, TurboTaskDefinition } from '../common/atom-task.type.ts';
 
 const EXEC_COMMAND = ['node', '-e', "require('turbo-atomizer/exec')"];
-const FAIL_ON_FLAKY_FLAG = '--fail-on-flaky-tests';
 // turbo rejects an empty-string argument, so the carrier runs a no-op script instead of `node -e ''`.
 const CARRIER_COMMAND = ['node', '-e', '0'];
 
