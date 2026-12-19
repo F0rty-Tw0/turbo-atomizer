@@ -217,6 +217,33 @@ describe('FEATURE: run vitest', (): void => {
     );
   });
 
+  describe('GIVEN a globalSetup with a teardown and a reporter that throws', (): void => {
+    it(
+      'WHEN a file runs THEN it fails with the stack, and the teardown still runs',
+      async (): Promise<void> => {
+        const run = await runChild('src/pass.spec.ts', { configFile: 'throwing-reporter.config.ts' });
+
+        expect(run.code, run.output).toBe(1);
+        expect(run.output).toMatch(/boom reporter[\s\S]*throwing-reporter\.config\.ts/);
+        expect(run.output).toContain('TEARDOWN');
+      },
+      RUN_TIMEOUT_MS
+    );
+  });
+
+  describe('GIVEN a spec that is also a typecheck file', (): void => {
+    it(
+      'WHEN it runs THEN it runs once, as a test',
+      async (): Promise<void> => {
+        const run = await runChild('src/pass.spec.ts', { configFile: 'typecheck.config.ts' });
+
+        expect(run.code, run.output).toBe(0);
+        expect(run.testFiles).toStrictEqual(['src/pass.spec.ts']);
+      },
+      RUN_TIMEOUT_MS
+    );
+  });
+
   describe('GIVEN a config with its own report paths', (): void => {
     describe('WHEN a file runs with an added reporter', (): void => {
       let run: ChildRun;
