@@ -10,7 +10,7 @@ import { runnerEntriesOf } from './shared/runner/utils/runner-entries.util.ts';
 /*
  * The detached process that starts the web servers once and shares them between file tasks. Internal; file tasks spawn it.
  */
-const usage = 'Usage: supervisor [--spawn] <package dir> <playwright config file>\n';
+const usage = 'Usage: supervisor [--spawn] <package dir> <config file> [<runner name>]\n';
 const [entryPath, ...args] = process.argv.slice(1);
 const isLauncher = args[0] === SUPERVISOR_SPAWN_FLAG;
 const launcherArgs = args.slice(1);
