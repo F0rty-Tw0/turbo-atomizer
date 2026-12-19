@@ -48,3 +48,6 @@ Thumbs.db
 .vitest
 # TypeScript build info
 *.tsbuildinfo
+
+.atomizer/
+playwright.atomizer-merge.config.mjs
