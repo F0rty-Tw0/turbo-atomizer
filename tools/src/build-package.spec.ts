@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, readdir, rm, symlink } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -42,10 +42,31 @@ const ENTRY_FILES = [
   'playwright.js',
   'schema.json',
   'supervisor.js',
+  'vitest-global-setup.js',
   'vitest-list.js',
   'vitest-merge.js',
-  'vitest-run.js'
+  'vitest-run.js',
+  'vitest.cjs',
+  'vitest.d.ts',
+  'vitest.js'
 ];
+
+const VITEST_FILES = [
+  'vitest-global-setup.js',
+  'vitest-list.js',
+  'vitest-merge.js',
+  'vitest-run.js',
+  'vitest.cjs',
+  'vitest.d.ts',
+  'vitest.js'
+];
+
+const PRINT_SETUP = "process.stdout.write(withAtomizer({}, { webServer: { command: 'x' } }).test.globalSetup[0]);";
+
+const SETUP_PATH_SCRIPTS = [
+  ['require()', ['-e', `const { withAtomizer } = require(process.argv[1]); ${PRINT_SETUP}`], './vitest.cjs'],
+  ['import()', ['--input-type=module', '-e', `const { withAtomizer } = await import(process.argv[1]); ${PRINT_SETUP}`], './vitest.js']
+] as const;
 
 describe('FEATURE: build package', (): void => {
   describe('GIVEN the turbo-atomizer package built into a temp dir', (): void => {
@@ -167,6 +188,24 @@ describe('FEATURE: build package', (): void => {
 
       expect(files).toStrictEqual(expect.arrayContaining(ENTRY_FILES));
     });
+
+    it.each(VITEST_FILES)('WHEN %s is read THEN it does not mention @playwright/test', async (file): Promise<void> => {
+      const text = await readFile(join(outDir, file), 'utf8');
+
+      expect(text).not.toContain('@playwright/test');
+    });
+
+    it.each(SETUP_PATH_SCRIPTS)(
+      'WHEN withAtomizer is loaded with %s THEN its global setup is the built module next to it',
+      async (_name, nodeArgs, specifier): Promise<void> => {
+        // Node resolves links in a module's own path, and the temp dir is one on macOS.
+        const setupPath = await realpath(join(outDir, 'vitest-global-setup.js'));
+
+        const { stdout } = await execFileAsync(process.execPath, [...nodeArgs, specifier], { cwd: outDir });
+
+        expect(stdout).toBe(setupPath);
+      }
+    );
 
     it('WHEN schema.json is read THEN it describes the task field', async (): Promise<void> => {
       const text = await readFile(join(outDir, 'schema.json'), 'utf8');
