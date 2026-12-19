@@ -12,9 +12,11 @@ describe('FEATURE: runner registry', (): void => {
     });
   });
 
-  describe('GIVEN the runner name vitest, which has no runner yet', (): void => {
-    it('WHEN the runner is looked up THEN it throws an error that names vitest', (): void => {
-      expect(() => getRunner('vitest', RUNNER_ENTRIES_STUB)).toThrow('vitest');
+  describe('GIVEN the runner name vitest', (): void => {
+    it('WHEN the runner is looked up THEN the vitest runner is returned', (): void => {
+      const runner = getRunner('vitest', RUNNER_ENTRIES_STUB);
+
+      expect(runner.name).toBe('vitest');
     });
   });
 });
