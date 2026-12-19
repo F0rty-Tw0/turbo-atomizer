@@ -17,10 +17,11 @@ const findVitestManifest = (packageDir: string): string | undefined => {
 };
 
 /**
+ * The `package.json` of the vitest that `packageDir` resolves; throws when it has none.
  * `createRequire(packageDir)` alone also searches `NODE_PATH`. The bin shims of pnpm set it to their own store, so a package
  * without vitest would get some other package's copy.
  */
-const resolveVitestManifest = (packageDir: string): string => {
+export const resolveVitestManifest = (packageDir: string): string => {
   const message = `vitest is not installed in ${packageDir}`;
   let manifestPath: string | undefined;
 

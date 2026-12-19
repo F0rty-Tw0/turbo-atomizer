@@ -1,10 +1,11 @@
-import { ATOMIZER_RUNNER_FLAG_PREFIX, FAIL_ON_FLAKY_FLAG } from '../../atomizer/common/atomizer.const.ts';
+import { FAIL_ON_FLAKY_FLAG } from '../../atomizer/common/atomizer.const.ts';
 import type { RunnerExecArgs } from '../../runner/common/runner.type.ts';
 import {
   VITEST_FILTER_OPTIONS,
   VITEST_OPTION_ALIASES,
   VITEST_REPEATABLE_OPTIONS,
   VITEST_REPORTER_OPTION,
+  VITEST_RUNNER_FLAG,
   VITEST_UPDATE_MODES,
   VITEST_UPDATE_OPTIONS,
   VITEST_VALUE_OPTIONS
@@ -21,8 +22,6 @@ type SplitToken = {
   readonly attached: string | undefined;
   readonly name: string;
 };
-
-const END_FLAG = `${ATOMIZER_RUNNER_FLAG_PREFIX}vitest`;
 
 const CONFIG_PREFIX = '--config=';
 
@@ -133,12 +132,12 @@ const isReporterArg = (arg: UserArg): boolean => {
  * after it and `envArgs`, the parsed `TURBO_ATOMIZER_ARGS`, are the user's. Throws on a user arg that is not on the list.
  */
 export const parseVitestExecArgs = (argv: string[], envArgs: string[]): RunnerExecArgs => {
-  const endIndex = argv.indexOf(END_FLAG);
+  const endIndex = argv.indexOf(VITEST_RUNNER_FLAG);
   const generatedCount = Math.max(endIndex, 0);
   const [taskPath, listLine, ...flags] = argv.slice(0, generatedCount);
 
   if (taskPath === undefined || listLine === undefined) {
-    throw new Error(`exec needs <task path> <list line> ... ${END_FLAG}, got: ${argv.join(' ')}`);
+    throw new Error(`exec needs <task path> <list line> ... ${VITEST_RUNNER_FLAG}, got: ${argv.join(' ')}`);
   }
 
   const forwardedArgs = argv.slice(endIndex + 1);

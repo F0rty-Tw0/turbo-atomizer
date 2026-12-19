@@ -1,4 +1,5 @@
 import { createPlaywrightRunner } from './playwright-runner.ts';
+import { createVitestRunner } from './vitest-runner.ts';
 import type { Runner, RunnerEntries, RunnerName } from '../common/runner.type.ts';
 
 /** The only place that picks a runner by name; the caller works with the result and never compares names. */
@@ -8,6 +9,6 @@ export const getRunner = (name: RunnerName, entries: RunnerEntries): Runner => {
       return createPlaywrightRunner(entries);
 
     case 'vitest':
-      throw new Error('the vitest runner is not supported yet');
+      return createVitestRunner(entries);
   }
 };

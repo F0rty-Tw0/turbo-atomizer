@@ -80,7 +80,7 @@ describe('FEATURE: supervisor entry', (): void => {
 
       await expect(run).rejects.toMatchObject({
         code: 2,
-        stderr: 'Usage: supervisor [--spawn] <package dir> <playwright config file>\n'
+        stderr: 'Usage: supervisor [--spawn] <package dir> <config file> [<runner name>]\n'
       });
     });
   });
