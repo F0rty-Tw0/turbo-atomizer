@@ -77,10 +77,12 @@ const peerFindings = (peer: PeerName, version: string): PeerVersionFinding[] => 
   return playwrightFindings(version, parts);
 };
 
+export const checkPlaywrightVersion = (version: string): PeerVersionFinding[] => peerFindings('@playwright/test', version);
+
 /** Checks the installed turbo and Playwright versions against the peer ranges (init step 2, doctor). */
 export const checkPeerVersions = (turbo: string, playwright: string): PeerVersionFinding[] => {
   const turboResults = peerFindings('turbo', turbo);
-  const playwrightResults = peerFindings('@playwright/test', playwright);
+  const playwrightResults = checkPlaywrightVersion(playwright);
 
   return [...turboResults, ...playwrightResults];
 };

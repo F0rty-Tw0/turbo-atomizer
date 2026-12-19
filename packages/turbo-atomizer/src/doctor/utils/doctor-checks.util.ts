@@ -8,6 +8,7 @@ import { checkPeerVersions } from '../../shared/workspace/utils/peer-versions.ut
 import type { AtomsDiff } from '../../sync/common/atoms-diff.type.ts';
 import type { DoctorFacts } from '../common/doctor-facts.type.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
+import { HELPER_MISSING_FINDING } from '../common/doctor.const.ts';
 
 const dependsOnField = z.array(z.string()).optional();
 
@@ -33,7 +34,7 @@ const staleFindings = (stale: AtomsDiff | undefined): DoctorFinding[] => {
 const helperFindings = (facts: DoctorFacts): DoctorFinding[] => {
   if (facts.metadata !== undefined) return [];
 
-  return [error('helper-missing', 'The Playwright config reports no turbo-atomizer metadata; wrap it in `withAtomizer(config)`.')];
+  return [HELPER_MISSING_FINDING];
 };
 
 const dependsOnAll = (task: unknown, allTask: string): boolean => {
@@ -74,7 +75,9 @@ const flagFindings = (facts: DoctorFacts): DoctorFinding[] => {
   const findings: DoctorFinding[] = [];
 
   if (!facts.taskCommandFlagSet) {
-    findings.push(error('root-flag-missing', 'The root turbo.json lacks `futureFlags.experimentalTaskCommand: true`; file tasks need it.'));
+    findings.push(
+      error('root-flag-missing', 'The root turbo.json lacks `futureFlags.experimentalTaskCommand: true`; file tasks need it.')
+    );
   }
 
   if (!facts.affectedFlagSet) findings.push(affectedWarning);

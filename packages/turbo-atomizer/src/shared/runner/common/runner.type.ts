@@ -6,7 +6,13 @@ import type { PeerVersionFinding } from '../../workspace/common/workspace.type.t
 
 export type RunnerName = 'playwright' | 'vitest';
 
-type DescribeOptions = {
+/** Absolute paths of the modules a runner loads into the test tool. */
+export type RunnerEntries = {
+  readonly countReporter: string;
+  readonly statusReporter: string;
+};
+
+export type DescribeOptions = {
   readonly captureServerEnv: boolean;
   readonly listSpecs: boolean;
 };
