@@ -11,7 +11,7 @@ npx turbo run e2e-ci                             # every spec file, cached one b
 npx turbo-atomizer affected                      # only the files your branch affects
 ```
 
-> **Status:** `0.x`, and not on npm yet. To try it now, [build it from source](#try-a-local-build).
+> **Status:** `0.x`, [on npm](https://www.npmjs.com/package/turbo-atomizer). A minor version can hold breaking changes.
 
 ## Documentation
 
@@ -54,7 +54,7 @@ pnpm exec turbo telemetry disable
 pnpm build
 npm pack ./dist/packages/turbo-atomizer --pack-destination /path/to/your-repo
 cd /path/to/your-repo
-pnpm add -D -w ./turbo-atomizer-0.0.1.tgz
+pnpm add -D -w ./turbo-atomizer-0.1.0.tgz
 ```
 
 Use the file name that `npm pack` prints.
