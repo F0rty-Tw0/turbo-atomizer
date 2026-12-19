@@ -17,9 +17,11 @@ type AffectedProbe = {
 const ROOT = fixtureDirectory('basic');
 const PACKAGE_DIR = join(ROOT, 'apps/e2e');
 
-const BRANCH_WARNING =
-  'turbo-atomizer affected: warning: on main, only uncommitted changes are compared. ' +
-  'Set TURBO_SCM_BASE (for example HEAD~1) to compare with an earlier commit\n';
+const branchWarning = (branch: string): string => {
+  const problem = `on ${branch}, only uncommitted changes are compared`;
+
+  return `turbo-atomizer affected: warning: ${problem}. Set TURBO_SCM_BASE (for example HEAD~1) to compare with an earlier commit\n`;
+};
 
 const affectedProbe = (fullNames: string[], turboCode: number, branch?: string, hasMain = false): AffectedProbe => {
   const calls: unknown[][] = [];
@@ -37,7 +39,7 @@ const affectedProbe = (fullNames: string[], turboCode: number, branch?: string, 
   };
 
   const currentBranch = async (): Promise<string | undefined> => Promise.resolve(branch);
-  const hasGitRef = async (): Promise<boolean> => Promise.resolve(hasMain);
+  const hasGitRef = async (_root: string, name: string): Promise<boolean> => Promise.resolve(hasMain && name === 'main');
   const deps: AffectedDeps = { currentBranch, hasGitRef, queryAffectedTasks, runTurbo };
   const probe: AffectedProbe = { deps, calls };
 
@@ -78,7 +80,15 @@ describe('FEATURE: affected package', (): void => {
       const code = await affectedPackage(PACKAGE_DIR, [], probe.deps);
 
       expect(code).toBe(0);
-      expect(stderrSpy).toHaveBeenCalledExactlyOnceWith(BRANCH_WARNING);
+      expect(stderrSpy).toHaveBeenCalledExactlyOnceWith(branchWarning('main'));
+    });
+
+    it('WHEN run on master without a main THEN it warns, since turbo compares master with itself', async (): Promise<void> => {
+      const probe = affectedProbe([], 0, 'master');
+
+      await affectedPackage(PACKAGE_DIR, [], probe.deps);
+
+      expect(stderrSpy).toHaveBeenCalledExactlyOnceWith(branchWarning('master'));
     });
 
     it('WHEN run on master while a main exists THEN it does not warn, since turbo compares with main', async (): Promise<void> => {
