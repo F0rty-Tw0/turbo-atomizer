@@ -4,13 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import {
-  findPlaywrightConfig,
-  findRunnerConfig,
-  readAtomizerConfigFile,
-  readPackageJsonConfig,
-  writeAtomizerConfigFile
-} from './atomizer-config.store.ts';
+import { findRunnerConfig, readAtomizerConfigFile, readPackageJsonConfig, writeAtomizerConfigFile } from './atomizer-config.store.ts';
 import { ConfigInvalidException } from '../common/config-invalid.exception.ts';
 import type { TempConfigPackage } from '../test/common/atomizer-config.type.ts';
 import { configFixtureDir, copyConfigFixture } from '../test/utils/config-fixture.spec.util.ts';
@@ -21,12 +15,6 @@ describe('FEATURE: atomizer config store', (): void => {
       const raw = await readAtomizerConfigFile(configFixtureDir('file-config'));
 
       expect(raw).toMatchObject({ task: 'e2e' });
-    });
-
-    it('WHEN the Playwright config is looked up THEN the first existing candidate is returned', (): void => {
-      const playwrightConfig = findPlaywrightConfig(configFixtureDir('file-config'));
-
-      expect(playwrightConfig).toBe('playwright.config.mjs');
     });
 
     it('WHEN the config of a runner is looked up THEN the first existing candidate is returned', (): void => {
@@ -65,12 +53,6 @@ describe('FEATURE: atomizer config store', (): void => {
       const raw = await readPackageJsonConfig(configFixtureDir('no-config'));
 
       expect(raw).toBeUndefined();
-    });
-
-    it('WHEN the Playwright config is looked up THEN undefined is returned', (): void => {
-      const playwrightConfig = findPlaywrightConfig(configFixtureDir('no-config'));
-
-      expect(playwrightConfig).toBeUndefined();
     });
 
     it('WHEN the config of a runner is looked up THEN undefined is returned', (): void => {
