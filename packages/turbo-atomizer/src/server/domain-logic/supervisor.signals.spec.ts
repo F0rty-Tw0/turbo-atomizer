@@ -55,10 +55,9 @@ describe.skipIf(IS_WINDOWS)('FEATURE: supervisor on signals', { timeout: RUN_TIM
 
   /** Connects like a file task and waits for the `ready` message. */
   const untilReady = async (): Promise<Socket> => {
-    await untilListening();
-
     const socketPath = ownRendezvousPath(copy.directory);
-    const socket = await connectSocket(socketPath);
+    // The socket file exists shortly before the supervisor listens on it, so a refused connection is tried again
+    const socket = await vi.waitFor(async (): Promise<Socket> => connectSocket(socketPath), POLL);
     const token = ownRendezvousToken(socketPath);
 
     return new Promise((resolve, reject): void => {
