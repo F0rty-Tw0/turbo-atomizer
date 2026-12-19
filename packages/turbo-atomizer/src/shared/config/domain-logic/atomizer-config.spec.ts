@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { loadAtomizerConfig } from './atomizer-config.ts';
@@ -150,6 +152,17 @@ describe('FEATURE: atomizer config loading', (): void => {
 
         await expect(loading).rejects.toBeInstanceOf(ConfigInvalidException);
         await expect(loading).rejects.toThrow(message);
+      }
+    );
+
+    it.each(wrongFieldCases)(
+      'WHEN the config of $fixture is loaded THEN the error names the config file',
+      async ({ fixture }): Promise<void> => {
+        const packageDir = configFixtureDir(fixture);
+
+        const loading = loadAtomizerConfig(packageDir);
+
+        await expect(loading).rejects.toThrow(join(packageDir, 'turbo-atomizer.json'));
       }
     );
   });
