@@ -103,6 +103,22 @@ export const isAlive = (pid: number): boolean => {
 };
 
 /**
+ * Whether the fixture server of this spec file that logged `pid` still runs. Its command line decides, not the pid alone:
+ * Windows can have given the pid of a stopped server to another process.
+ */
+export const isServerAlive = async (pid: number): Promise<boolean> => {
+  const isPidUsed = isAlive(pid);
+
+  // Listing the processes starts a PowerShell on Windows
+  if (!isPidUsed) return false;
+
+  const entries = await listProcesses();
+  const range = currentPortRange();
+
+  return entries.some((entry): boolean => entry.pid === pid && isServerIn(range, entry.commandLine));
+};
+
+/**
  * Pids that belong to `root`: a command line naming its unique dir name, a cwd inside it (Linux), or a fixture server
  * that logged its pid there and still runs (webServer commands use relative paths, so their command lines miss it).
  * A logged pid counts only while its command line runs `server.js` on a port of this spec file. Windows reuses pids soon, and

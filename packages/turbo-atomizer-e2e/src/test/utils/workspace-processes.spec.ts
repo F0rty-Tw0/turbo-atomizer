@@ -9,7 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { currentPortRange } from './free-port.spec.util.ts';
-import { killWorkspaceProcesses } from './workspace-processes.spec.util.ts';
+import { isServerAlive, killWorkspaceProcesses } from './workspace-processes.spec.util.ts';
 
 const EXIT_MS = 1_000;
 
@@ -83,6 +83,40 @@ describe('FEATURE: workspace processes', (): void => {
       child.kill('SIGKILL');
 
       expect(exited).toBe(true);
+    });
+  });
+
+  describe('GIVEN the pid that a fixture server of this spec file logged', (): void => {
+    it('WHEN that server still runs THEN it is alive', async (): Promise<void> => {
+      const { start } = currentPortRange();
+      const child = startIdle('server.js', String(start));
+      const alive = await isServerAlive(child.pid ?? 0);
+
+      child.kill('SIGKILL');
+
+      expect(alive).toBe(true);
+    });
+
+    it('WHEN the server has exited THEN it is not alive', async (): Promise<void> => {
+      const { start } = currentPortRange();
+      const child = startIdle('server.js', String(start));
+      const exit = once(child, 'exit');
+
+      child.kill('SIGKILL');
+      await exit;
+
+      const alive = await isServerAlive(child.pid ?? 0);
+
+      expect(alive).toBe(false);
+    });
+
+    it('WHEN another process has the pid now THEN the server is not alive', async (): Promise<void> => {
+      const child = startIdle('unrelated');
+      const alive = await isServerAlive(child.pid ?? 0);
+
+      child.kill('SIGKILL');
+
+      expect(alive).toBe(false);
     });
   });
 });

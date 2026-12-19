@@ -9,7 +9,7 @@ import { pollUntil } from './test/utils/poll.spec.util.ts';
 import { startCount, startedPids } from './test/utils/server-starts.spec.util.ts';
 import { fileTaskId, missedFileTaskIds, summarizedRun } from './test/utils/turbo-summary.spec.util.ts';
 import { outputOf } from './test/utils/workspace-command.spec.util.ts';
-import { isAlive } from './test/utils/workspace-processes.spec.util.ts';
+import { isServerAlive } from './test/utils/workspace-processes.spec.util.ts';
 
 const FIXTURE_CASES: FixtureCase[] = [
   { fixture: 'vitest-basic', pm: 'pnpm' },
@@ -31,12 +31,12 @@ const changedFiles = async (workspace: FixtureWorkspace): Promise<string> => {
   return status.stdout.trim();
 };
 
-/** True once `pid` has exited; throws when it still runs after the timeout. */
+/** True once the web server that logged `pid` has exited; throws when it still runs after the timeout. */
 const isGone = async (pid: number): Promise<boolean> => {
   const check = async (): Promise<true | undefined> => {
-    const runs = isAlive(pid);
+    const runs = await isServerAlive(pid);
 
-    return Promise.resolve(runs ? undefined : true);
+    return runs ? undefined : true;
   };
 
   return pollUntil(check, EXIT_TIMEOUT_MS, `the exit of web server ${String(pid)}`);
