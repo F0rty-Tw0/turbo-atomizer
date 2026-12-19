@@ -18,13 +18,14 @@ const BROWSER_MARK = 'headless';
 
 const ERROR_PREFIX = 'ERROR:';
 
-const EXITED_REASON = 'Reason: There is no running instance of the task.';
+/** What taskkill says about a process that ended after it was listed and before it was killed; which one depends on how far the exit got. */
+const EXITED_REASONS = ['Reason: There is no running instance of the task.', 'Reason: The operation attempted is not supported.'];
 
 /** Whether every error in a failed taskkill's `stderr` is about a process that had already exited. */
 export const onlyExitedProcesses = (stderr: string): boolean => {
   const lines = stderr.split('\n').map((line): string => line.trim());
   const errors = lines.filter((line): boolean => line.startsWith(ERROR_PREFIX));
-  const exited = lines.filter((line): boolean => line === EXITED_REASON);
+  const exited = lines.filter((line): boolean => EXITED_REASONS.includes(line));
 
   return errors.length > 0 && errors.length === exited.length;
 };
