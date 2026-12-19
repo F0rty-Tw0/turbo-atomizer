@@ -115,8 +115,53 @@ jobs:
       - name: Install Chromium
         run: pnpm --filter turbo-atomizer exec playwright install --with-deps --only-shell chromium
 
-      - name: E2E
+      - name: E2E (push)
+        if: github.event_name == 'push'
         run: pnpm exec turbo run e2e
+
+      # The runner context is not available in the job's env, so a step sets the prefix.
+      # This file pins node and npm, which no task hash contains, so a change to it starts with an empty cache
+      - name: Name the turbo cache
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: echo "E2E_CACHE_PREFIX=turbo-e2e-${{ runner.os }}-${{ runner.arch }}-${{ matrix.pm }}-${{ hashFiles('.github/workflows/ci.yml') }}-" >> "$GITHUB_ENV"
+
+      # SHA = actions/cache@v6.1.0
+      - name: Restore the turbo cache
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .turbo/cache
+          key: ${{ env.E2E_CACHE_PREFIX }}${{ github.sha }}-${{ github.run_attempt }}
+          # First the earlier attempt of this commit, then an earlier push to the same pull request
+          restore-keys: |
+            ${{ env.E2E_CACHE_PREFIX }}${{ github.sha }}-
+            ${{ env.E2E_CACHE_PREFIX }}
+
+      - name: Check the generated tasks
+        if: github.event_name == 'pull_request'
+        run: pnpm --filter @turbo-atomizer/e2e exec turbo-atomizer sync --check
+
+      - name: Doctor
+        if: github.event_name == 'pull_request'
+        run: pnpm --filter @turbo-atomizer/e2e exec turbo-atomizer doctor
+
+      - name: E2E, one task per spec file
+        id: split
+        if: github.event_name == 'pull_request'
+        run: pnpm exec turbo run e2e-ci --continue=dependencies-successful --concurrency=2
+
+      - name: Merge the reports
+        if: ${{ !cancelled() && (steps.split.outcome == 'success' || steps.split.outcome == 'failure') }}
+        run: pnpm --filter @turbo-atomizer/e2e exec turbo-atomizer merge-reports
+
+      # SHA = actions/cache@v6.1.0
+      - name: Save the turbo cache
+        if: ${{ !cancelled() && (steps.split.outcome == 'success' || steps.split.outcome == 'failure') }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .turbo/cache
+          key: ${{ env.E2E_CACHE_PREFIX }}${{ github.sha }}-${{ github.run_attempt }}
 
   e2e-turbo-latest:
     name: e2e (turbo@latest, non-blocking)

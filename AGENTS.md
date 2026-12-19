@@ -6,25 +6,27 @@ For agents and people who change this repo. To use the package in another repo, 
 
 Run from the root; turbo caches all but `e2e`.
 
-| Command          | What it does                                                                                         |
-| ---------------- | ---------------------------------------------------------------------------------------------------- |
-| `pnpm install`   | Install. Versions live in the catalogs of `pnpm-workspace.yaml`, not in `package.json`               |
-| `pnpm build`     | Build the npm package into `dist/packages/turbo-atomizer`                                            |
-| `pnpm typecheck` | TypeScript 7, no emit                                                                                |
-| `pnpm lint`      | ESLint, no warnings allowed                                                                          |
-| `pnpm test`      | Unit tests (vitest)                                                                                  |
-| `pnpm e2e`       | Builds, then runs fixture workspaces with real turbo, Playwright and package managers. Takes minutes |
+| Command                      | What it does                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `pnpm install`               | Install. Versions live in the catalogs of `pnpm-workspace.yaml`, not in `package.json`               |
+| `pnpm build`                 | Build the npm package into `dist/packages/turbo-atomizer`                                            |
+| `pnpm typecheck`             | TypeScript 7, no emit                                                                                |
+| `pnpm lint`                  | ESLint, no warnings allowed                                                                          |
+| `pnpm test`                  | Unit tests (vitest)                                                                                  |
+| `pnpm e2e`                   | Builds, then runs fixture workspaces with real turbo, Playwright and package managers. Takes minutes |
+| `pnpm exec turbo run e2e-ci` | The same e2e specs, one cached turbo task per spec file. CI runs this on pull requests               |
 
 One unit spec: `pnpm --filter turbo-atomizer exec vitest run --config vitest.config.ts src/sync/utils/atom-slug.util.spec.ts`. Format: `pnpm exec prettier --write <files>`.
 
 ## Layout
 
-| Path                          | Contents                                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------------------------- |
-| `packages/turbo-atomizer`     | The published package                                                                       |
-| `packages/turbo-atomizer-e2e` | E2E specs and fixture workspaces, private                                                   |
-| `tools`                       | Package build and release scripts, private                                                  |
-| `docs`                        | Design spec and spike results. They record decisions; the package README describes behavior |
+| Path                                | Contents                                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------------------- |
+| `packages/turbo-atomizer`           | The published package                                                                       |
+| `packages/turbo-atomizer-e2e`       | E2E specs and fixture workspaces, private                                                   |
+| `packages/turbo-atomizer-e2e-atoms` | The `e2e-ci` tasks, written by `turbo-atomizer sync`. Do not edit                           |
+| `tools`                             | Package build and release scripts, private                                                  |
+| `docs`                              | Design spec and spike results. They record decisions; the package README describes behavior |
 
 Entry points in `packages/turbo-atomizer/src`:
 
@@ -57,4 +59,5 @@ Each feature folder (`affected`, `doctor`, `exec`, `init`, `reports`, `server`, 
 - A changed command, option, config field, finding code or message also changes the package's `README.md` and `AGENTS.md`. Config field descriptions live in `atomizer-config.schema.ts` and end up in `schema.json`.
 - Minimum versions are in two places: the `peer` catalog in `pnpm-workspace.yaml` and `src/shared/workspace/common/workspace.const.ts`.
 - `packages/turbo-atomizer/CHANGELOG.md` is written by `tools/src/release.ts` from Conventional Commits. Do not edit it.
+- The e2e suite is split by the npm version of turbo-atomizer, not by your build. After you add, rename or remove an e2e spec, run `pnpm --filter @turbo-atomizer/e2e exec turbo-atomizer sync` and commit the result; CI checks it. To move to a newer version, change it in the `dev` catalog and in `minimumReleaseAgeExclude` of `pnpm-workspace.yaml`, install, then run the same `sync`.
 - Never publish by hand. The Release workflow does it from `master`.

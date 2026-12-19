@@ -28,7 +28,7 @@ import {
 } from './test/utils/windows-gate.spec.util.ts';
 import { windowsProcesses } from './test/utils/windows-processes.spec.util.ts';
 import { TIMEOUT_EXIT_CODE, outputOf, startCommand } from './test/utils/workspace-command.spec.util.ts';
-import { isAlive, killQuietly } from './test/utils/workspace-processes.spec.util.ts';
+import { isServerAlive, killQuietly } from './test/utils/workspace-processes.spec.util.ts';
 
 const IS_WINDOWS = process.platform === 'win32';
 // long enough that the supervisor stays up between the runs of this file
@@ -79,12 +79,14 @@ describe('FEATURE: Windows gate', (): void => {
 
         serverPid = pids.at(-1) ?? 0;
 
+        const isServerUp = await isServerAlive(serverPid);
+
         // a garbled spec path selects no tests, and the zero-test guard fails that file task
         expect(run.result, outputOf(run.result)).toMatchObject({ exitCode: 0 });
         expect(missedFileTaskIds(run.tasks)).toStrictEqual(ALL_FILE_TASKS);
         expect(pids).toHaveLength(1);
         expect(supervisorsOf(processes, workspace.root), serverLog).toHaveLength(1);
-        expect(isAlive(serverPid), serverLog).toBe(true);
+        expect(isServerUp, serverLog).toBe(true);
       });
 
       it('WHEN the supervisor was launched through WMI from a dir with a space and non-ASCII THEN the server sees the exec env intact, no registry-only var, and that dir', async (): Promise<void> => {
@@ -122,8 +124,7 @@ describe('FEATURE: Windows gate', (): void => {
         await taskkill(supervisorPid, true);
 
         const serverExited = async (): Promise<true | undefined> => {
-          const processes = await windowsProcesses();
-          const isRunning = processes.some((entry): boolean => entry.pid === serverPid);
+          const isRunning = await isServerAlive(serverPid);
 
           return isRunning ? undefined : true;
         };
