@@ -11,6 +11,7 @@ import { RunnerListException } from '../../runner/common/runner-list.exception.t
 import { METADATA_ONLY } from '../../runner/common/runner.const.ts';
 import type { DescribeOptions } from '../../runner/common/runner.type.ts';
 import { RUNNER_ENTRIES_STUB } from '../../runner/test/stubs/runner.stub.ts';
+import { VitestListException } from '../common/vitest-list.exception.ts';
 
 type NamedFile = [string, string[]];
 
@@ -85,6 +86,20 @@ describe('FEATURE: vitest list process', (): void => {
         await expect(listing).rejects.toBeInstanceOf(RunnerListException);
         await expect(listing).rejects.toThrow(/throw\.config\.ts[\s\S]*boom config/);
         await expect(listing).rejects.toHaveProperty('stderrTail', expect.stringContaining('boom config'));
+      },
+      LIST_TIMEOUT_MS
+    );
+  });
+
+  describe('GIVEN a config that ends the process with code 0', (): void => {
+    it(
+      'WHEN its specs are listed THEN the error names the config file and keeps the stderr tail',
+      async (): Promise<void> => {
+        const listing = listVitestSpecs(entry, packageDir, 'exit.config.ts', ALL);
+
+        await expect(listing).rejects.toBeInstanceOf(VitestListException);
+        await expect(listing).rejects.toThrow(/exit\.config\.ts[\s\S]*no result/);
+        await expect(listing).rejects.toHaveProperty('stderrTail', expect.stringContaining('bye config'));
       },
       LIST_TIMEOUT_MS
     );
