@@ -1,0 +1,12 @@
+{
+  "name": "web-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "web": "*"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

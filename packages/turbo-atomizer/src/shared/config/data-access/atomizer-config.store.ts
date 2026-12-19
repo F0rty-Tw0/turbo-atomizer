@@ -4,8 +4,9 @@ import { join } from 'node:path';
 
 import { z } from 'zod';
 
-import { ATOMIZER_CONFIG_FILE, ATOMIZER_PACKAGE_JSON_KEY, PLAYWRIGHT_CONFIG_FILES } from '../../atomizer/common/atomizer.const.ts';
-import type { AtomizerConfig } from '../common/atomizer-config.type.ts';
+import { ATOMIZER_CONFIG_FILE, ATOMIZER_PACKAGE_JSON_KEY } from '../../atomizer/common/atomizer.const.ts';
+import type { Runner } from '../../runner/common/runner.type.ts';
+import type { ParsedAtomizerConfig } from '../common/atomizer-config.type.ts';
 import { ConfigInvalidException } from '../common/config-invalid.exception.ts';
 
 const packageConfigField = z.unknown().optional();
@@ -14,13 +15,7 @@ const packageJsonSchema = z.looseObject({
   [ATOMIZER_PACKAGE_JSON_KEY]: packageConfigField
 });
 
-/** Returns the parsed `turbo-atomizer.json`, or `undefined` when the file is absent. */
-export const readAtomizerConfigFile = async (packageDir: string): Promise<unknown> => {
-  const filePath = join(packageDir, ATOMIZER_CONFIG_FILE);
-  const exists = existsSync(filePath);
-
-  if (!exists) return undefined;
-
+const readJson = async (filePath: string): Promise<unknown> => {
   const text = await readFile(filePath, 'utf8');
 
   try {
@@ -34,6 +29,16 @@ export const readAtomizerConfigFile = async (packageDir: string): Promise<unknow
   }
 };
 
+/** Returns the parsed `turbo-atomizer.json`, or `undefined` when the file is absent. */
+export const readAtomizerConfigFile = async (packageDir: string): Promise<unknown> => {
+  const filePath = join(packageDir, ATOMIZER_CONFIG_FILE);
+  const exists = existsSync(filePath);
+
+  if (!exists) return undefined;
+
+  return readJson(filePath);
+};
+
 /** Returns the `"turbo-atomizer"` key of `package.json`, or `undefined` when the key or the file is absent. */
 export const readPackageJsonConfig = async (packageDir: string): Promise<unknown> => {
   const filePath = join(packageDir, 'package.json');
@@ -41,18 +46,24 @@ export const readPackageJsonConfig = async (packageDir: string): Promise<unknown
 
   if (!exists) return undefined;
 
-  const text = await readFile(filePath, 'utf8');
-  const raw: unknown = JSON.parse(text);
-  const manifest = packageJsonSchema.parse(raw);
+  const raw = await readJson(filePath);
+  const manifest = packageJsonSchema.safeParse(raw);
 
-  return manifest[ATOMIZER_PACKAGE_JSON_KEY];
+  if (!manifest.success) {
+    const details = z.prettifyError(manifest.error);
+
+    throw new ConfigInvalidException(filePath, details, { cause: manifest.error });
+  }
+
+  return manifest.data[ATOMIZER_PACKAGE_JSON_KEY];
 };
 
-export const findPlaywrightConfig = (packageDir: string): string | undefined => {
-  return PLAYWRIGHT_CONFIG_FILES.find((name) => existsSync(join(packageDir, name)));
+/** The first of the runner's config files that exists in the package. */
+export const findRunnerConfig = (packageDir: string, runner: Pick<Runner, 'configFiles'>): string | undefined => {
+  return runner.configFiles.find((name) => existsSync(join(packageDir, name)));
 };
 
-export const writeAtomizerConfigFile = async (packageDir: string, partial: Partial<AtomizerConfig>): Promise<boolean> => {
+export const writeAtomizerConfigFile = async (packageDir: string, partial: Partial<ParsedAtomizerConfig>): Promise<boolean> => {
   const fileConfig = await readAtomizerConfigFile(packageDir);
   const packageConfig = await readPackageJsonConfig(packageDir);
   const hasConfig = fileConfig !== undefined || packageConfig !== undefined;

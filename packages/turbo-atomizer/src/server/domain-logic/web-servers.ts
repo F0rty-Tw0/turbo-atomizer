@@ -1,19 +1,15 @@
 import { dirname, resolve } from 'node:path';
-import type { Writable } from 'node:stream';
 
 import { launchWebServer } from './web-server-launch.ts';
-import { TURBO_ATOMIZER_SERVER_ENV_ENV } from '../../shared/atomizer/common/atomizer.const.ts';
 import type { AtomizerMetadata, WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
-import { PlaywrightListException } from '../../shared/playwright/common/playwright-list.exception.ts';
-import type { ListSpecsOptions } from '../../shared/playwright/common/spec-listing.type.ts';
-import { listSpecs } from '../../shared/playwright/data-access/playwright-list.process.ts';
+import { RunnerListException } from '../../shared/runner/common/runner-list.exception.ts';
+import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import { ServerFailedException } from '../common/server-failed.exception.ts';
-import type { RunningServer, StartOutcome } from '../common/server.type.ts';
+import { DEFAULT_LAUNCH_OPTIONS } from '../common/server.const.ts';
+import type { LaunchOptions, RunningServer, StartOutcome, WebServersStart } from '../common/server.type.ts';
 import { stopServer } from '../data-access/server.process.ts';
+import { probeTargetOf } from '../utils/probe-target.util.ts';
 import { serverEnvOf } from '../utils/server-env.util.ts';
-
-const extraEnv = { [TURBO_ATOMIZER_SERVER_ENV_ENV]: '1' };
-const LIST_OPTIONS: ListSpecsOptions = { metadataOnly: true, extraEnv };
 
 const failedStart = (message: string, logTail: string, servers: RunningServer[]): StartOutcome => {
   const outcome: StartOutcome = { ok: false, message, logTail, servers };
@@ -24,7 +20,7 @@ const failedStart = (message: string, logTail: string, servers: RunningServer[])
 const failedStartOf = (error: unknown): StartOutcome => {
   if (error instanceof ServerFailedException) return failedStart(error.details, error.logTail, []);
 
-  if (error instanceof PlaywrightListException) {
+  if (error instanceof RunnerListException) {
     const [summary = ''] = error.message.split('\n');
 
     return failedStart(summary, error.stderrTail, []);
@@ -33,11 +29,11 @@ const failedStartOf = (error: unknown): StartOutcome => {
   return failedStart(String(error), '', []);
 };
 
-const isUnshareable = (fact: WebServerFact): boolean => fact.url === undefined && fact.port === undefined;
+const isUnshareable = (fact: WebServerFact): boolean => probeTargetOf(fact) === undefined;
 
 /** Spec §7 Supervisor steps 1-2: resolve the config in the task's env and refuse servers that cannot be probed. */
-const describeServers = async (packageDir: string, configFile: string): Promise<AtomizerMetadata> => {
-  const listing = await listSpecs(packageDir, configFile, LIST_OPTIONS);
+const describeServers = async (packageDir: string, configFile: string, runner: Runner): Promise<AtomizerMetadata> => {
+  const listing = await runner.describe(packageDir, configFile, { captureServerEnv: true, listSpecs: false });
   const { metadata } = listing;
 
   if (metadata === undefined) throw new ServerFailedException(`${configFile} is not wrapped in withAtomizer()`, '');
@@ -51,14 +47,18 @@ const describeServers = async (packageDir: string, configFile: string): Promise<
   return metadata;
 };
 
-const launchAll = async (metadata: AtomizerMetadata, configDir: string, log: Writable): Promise<StartOutcome> => {
+const launchAll = async (metadata: AtomizerMetadata, start: WebServersStart): Promise<StartOutcome> => {
+  const { configFile, log, onSpawn, packageDir } = start;
+  const configPath = resolve(packageDir, configFile);
+  const configDir = dirname(configPath);
+  const options: LaunchOptions = { ...DEFAULT_LAUNCH_OPTIONS, onSpawn };
   const captured = metadata.serverEnv ?? {};
   const servers: RunningServer[] = [];
   const env: Record<string, string> = {};
 
   for (const fact of metadata.webServers) {
     const serverEnv = serverEnvOf(captured, fact.env);
-    const outcome = await launchWebServer(fact, configDir, serverEnv, log);
+    const outcome = await launchWebServer(fact, { configDir, env: serverEnv }, log, options);
 
     if (outcome.server !== undefined) servers.push(outcome.server);
 
@@ -72,14 +72,12 @@ const launchAll = async (metadata: AtomizerMetadata, configDir: string, log: Wri
   return ready;
 };
 
-/** Starts every webServer of the package in order; the outcome always hands back what was spawned so it can be stopped. */
-export const startWebServers = async (packageDir: string, configFile: string, log: Writable): Promise<StartOutcome> => {
-  const configPath = resolve(packageDir, configFile);
-
+/** Starts every webServer of the package in order and calls `onSpawn` with each one it spawns. The outcome lacks them when a later spawn throws. */
+export const startWebServers = async (start: WebServersStart): Promise<StartOutcome> => {
   try {
-    const metadata = await describeServers(packageDir, configFile);
+    const metadata = await describeServers(start.packageDir, start.configFile, start.runner);
 
-    return await launchAll(metadata, dirname(configPath), log);
+    return await launchAll(metadata, start);
   } catch (error) {
     return failedStartOf(error);
   }

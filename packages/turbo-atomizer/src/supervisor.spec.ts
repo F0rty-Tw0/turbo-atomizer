@@ -52,13 +52,35 @@ describe('FEATURE: supervisor entry', (): void => {
     );
   });
 
+  describe('GIVEN a runner name that does not exist', (): void => {
+    it('WHEN the entry runs THEN it exits 1', async (): Promise<void> => {
+      const run = execFileAsync(process.execPath, [SUPERVISOR_ENTRY, packageDir, 'playwright.config.ts', 'mocha']);
+
+      await expect(run).rejects.toMatchObject({ code: 1 });
+    });
+
+    it(
+      'WHEN the --spawn launcher runs THEN the supervisor it spawned gets the name and refuses it in server.log',
+      async (): Promise<void> => {
+        const logPath = join(packageDir, '.atomizer/server.log');
+
+        await execFileAsync(process.execPath, [SUPERVISOR_ENTRY, '--spawn', packageDir, 'playwright.config.ts', 'mocha']);
+
+        const isRefused = await waitUntil((): boolean => readLog(logPath).includes('ZodError'), LOG_WAIT_MS);
+
+        expect(isRefused, readLog(logPath)).toBe(true);
+      },
+      CASE_TIMEOUT_MS
+    );
+  });
+
   describe('GIVEN no package dir', (): void => {
     it('WHEN the entry runs THEN it prints the usage with --spawn and exits 2', async (): Promise<void> => {
       const run = execFileAsync(process.execPath, [SUPERVISOR_ENTRY, '--spawn']);
 
       await expect(run).rejects.toMatchObject({
         code: 2,
-        stderr: 'Usage: supervisor [--spawn] <package dir> <playwright config file>\n'
+        stderr: 'Usage: supervisor [--spawn] <package dir> <config file> [<runner name>]\n'
       });
     });
   });

@@ -10,10 +10,15 @@ const isWindows = process.platform === 'win32';
  * detached child stays in, so WMI starts the supervisor entry with `--spawn` outside it, and that launcher spawns the
  * supervisor detached and exits. The launch time goes to `.atomizer/server.log`.
  */
-export const startSupervisor = async (supervisorPath: string, packageDir: string, configFile: string): Promise<void> => {
-  if (!isWindows) return spawnSupervisor(supervisorPath, packageDir, configFile);
+export const startSupervisor = async (
+  supervisorPath: string,
+  packageDir: string,
+  configFile: string,
+  runnerArgs: string[]
+): Promise<void> => {
+  if (!isWindows) return spawnSupervisor(supervisorPath, packageDir, configFile, runnerArgs);
 
-  const start: SupervisorStart = { execPath: process.execPath, supervisorPath, packageDir, configFile };
+  const start: SupervisorStart = { execPath: process.execPath, supervisorPath, packageDir, configFile, runnerArgs };
   const launch = toSupervisorLaunch(start, process.env);
   const startedAt = Date.now();
   const pid = await launchOutsideJob(launch);

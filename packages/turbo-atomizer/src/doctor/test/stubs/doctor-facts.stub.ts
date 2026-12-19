@@ -37,7 +37,7 @@ export const TEST_TURBO_JSON_STUB: TurboJsonDoc = {
   content: testTurboJsonContent
 };
 
-const versions = { turbo: '2.11.17', playwright: '1.66.1' };
+const versions = { runner: '1.66.1', turbo: '2.11.17' };
 
 /** A healthy package: every check passes. */
 export const DOCTOR_FACTS_STUB: DoctorFacts = {
@@ -50,6 +50,7 @@ export const DOCTOR_FACTS_STUB: DoctorFacts = {
   generatedName: 'web-e2e-atoms',
   taskCommandFlagSet: true,
   affectedFlagSet: true,
+  runnerName: 'playwright',
   versions,
   dependsOn: ['^build'],
   dependencyTasks: [WEB_PACKAGE_TASKS_STUB],

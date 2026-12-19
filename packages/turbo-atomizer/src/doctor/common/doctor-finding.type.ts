@@ -4,6 +4,7 @@ type DoctorFindingLevel = 'error' | 'warning';
 type DoctorFindingCode =
   | 'affected-flag-missing'
   | 'app-dependency-missing'
+  | 'coverage-disabled'
   | 'custom-reporter'
   | 'custom-snapshot-path'
   | 'helper-missing'
@@ -16,7 +17,8 @@ type DoctorFindingCode =
   | 'stale-generated'
   | 'test-turbo-json-drift'
   | 'turbo-query-failed'
-  | 'turbo-untested';
+  | 'turbo-untested'
+  | 'vitest-untested';
 
 export type DoctorFinding = {
   readonly level: DoctorFindingLevel;

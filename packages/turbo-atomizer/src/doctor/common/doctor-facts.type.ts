@@ -1,11 +1,12 @@
 import type { AtomizerMetadata } from '../../shared/atomizer/common/atomizer.type.ts';
+import type { RunnerEntries, RunnerName } from '../../shared/runner/common/runner.type.ts';
 import type { TurboJsonDoc } from '../../shared/turbo/common/turbo-json.type.ts';
 import type { PackageTasks } from '../../shared/turbo/common/turbo-query.type.ts';
 import type { AtomsDiff } from '../../sync/common/atoms-diff.type.ts';
 
 type DoctorVersions = {
+  readonly runner: string;
   readonly turbo: string;
-  readonly playwright: string;
 };
 
 /** A spec import outside the test package; `file` is posix, relative to the workspace root (turbo query's form). */
@@ -30,6 +31,7 @@ export type DoctorFacts = {
   readonly generatedName: string;
   readonly taskCommandFlagSet: boolean;
   readonly affectedFlagSet: boolean;
+  readonly runnerName: RunnerName;
   readonly versions: DoctorVersions;
   readonly dependsOn: string[];
   readonly dependencyTasks: PackageTasks[];
@@ -52,8 +54,9 @@ export type TurboScan = {
 
 export type TurboFacts = Pick<DoctorFacts, 'dependencyTasks' | 'outsideImports' | 'turboQueryFailure'>;
 
-/** The turbo queries doctor makes, injected so facts are gathered in tests without spawning turbo. */
+/** The runner entries, and the turbo queries doctor makes, injected so facts are gathered in tests without spawning turbo. */
 export type DoctorDeps = {
+  readonly entries: RunnerEntries;
   readonly queryFileDeps: (root: string, file: string) => Promise<string[]>;
   readonly queryPackageTasks: (root: string, packageName: string) => Promise<PackageTasks[]>;
 };

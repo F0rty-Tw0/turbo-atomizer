@@ -1,6 +1,6 @@
 # turbo-atomizer
 
-Turn every Playwright spec file of a [Turborepo](https://turborepo.com) workspace package into its own turbo task.
+Turn every Playwright or vitest spec file of a [Turborepo](https://turborepo.com) workspace package into its own turbo task.
 
 Each file then gets turbo's local and remote cache, affected-only selection, and retry-only-what-failed. You add no scripts to any `package.json`.
 
@@ -10,7 +10,9 @@ Each file then gets turbo's local and remote cache, affected-only selection, and
 - Adding or removing a spec changes no other file's hash.
 - Editing the app under test invalidates every file.
 
-Version `0.x`: the API can still change. The e2e suite in this repo runs on Linux, macOS and Windows, with pnpm and npm workspaces.
+Playwright is the default, and the examples use it. For vitest, start with [Quick start with vitest](#quick-start-with-vitest) and [vitest packages](#vitest-packages).
+
+Version `0.x`: the API can still change. The e2e suite in this repo covers Playwright and vitest packages on Linux, macOS and Windows, with pnpm and npm workspaces.
 
 **Find your way:** [Quick start](#quick-start) · [Everyday tasks](#everyday-tasks) · [Set up a test package](#set-up-a-test-package) · [Run in CI](#run-in-ci) · [Commands](#commands) · [Config](#config-reference) · [`withAtomizer`](#withatomizer) · [Troubleshooting](#troubleshooting) · [Known limits](#known-limits) · [AI agents](#ai-agents)
 
@@ -56,6 +58,20 @@ Cached:    13 cached, 13 total
 
 The 13 tasks are six file tasks, six [carrier tasks](#how-it-works) and the build of `web`. Commit the files `init` changed.
 
+### Quick start with vitest
+
+You need a Turborepo workspace with a package that has vitest specs and a vitest config, here `packages/utils` with the name `utils`. The config stays as it is. Run these from the workspace root:
+
+```sh
+pnpm add -D -w turbo-atomizer                        # npm workspaces: npm install -D turbo-atomizer
+npx turbo-atomizer init --package packages/utils     # find vitest from the config file, generate the tasks
+npx turbo-atomizer doctor                            # check the setup
+npx turbo run e2e-ci                                 # run every spec file
+npx turbo run e2e-ci                                 # run again: everything comes from cache
+```
+
+If the specs import other workspace packages, build those before `init`: `npx turbo run build --filter=utils^...`. Commit the files `init` changed.
+
 ## Everyday tasks
 
 | I want to…                                 | Run                                                                            |
@@ -72,16 +88,16 @@ The 13 tasks are six file tasks, six [carrier tasks](#how-it-works) and the buil
 
 ## How it works
 
-`turbo-atomizer sync` lists your specs with Playwright and writes one turbo task per file into a generated workspace package. Your test package extends that package, so turbo sees the tasks without any change to your scripts.
+`turbo-atomizer sync` lists your specs with Playwright or vitest and writes one turbo task per file into a generated workspace package. Your test package extends that package, so turbo sees the tasks without any change to your scripts.
 
 | Name                              | Meaning                                                                                        |
 | --------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `e2e-ci`                          | Umbrella task. Depends on `e2e-ci--all`. The name is configurable (`task`).                    |
-| `e2e-ci--tests/login.spec.ts`     | File task. Runs one spec file with Playwright.                                                 |
+| `e2e-ci--tests/login.spec.ts`     | File task. Runs one spec file with its test tool.                                              |
 | `e2e-ci-src--tests/login.spec.ts` | Carrier task. A cached no-op that brings the spec and its snapshots into the file task's hash. |
 | `e2e-ci--all`                     | Depends on every file task.                                                                    |
 
-An edit to one spec reaches only that file's hash, through its carrier. Every other file input (helpers, fixtures, Playwright config, the app under test) is shared by all file tasks.
+An edit to one spec reaches only that file's hash, through its carrier. Every other file input (helpers, fixtures, the test tool's config, the app under test) is shared by all file tasks. For specs that sit next to the code they test, that includes the package's own source: an edit there reruns every spec file of the package.
 
 The file tasks use turbo's experimental `command` field. See [The experimental-flag risk](#the-experimental-flag-risk).
 
@@ -92,7 +108,12 @@ The file tasks use turbo's experimental `command` field. See [The experimental-f
 | Node               | `>=24`                 |
 | `turbo`            | `>=2.11.17 <2.12.0`    |
 | `@playwright/test` | `>=1.66.1`             |
+| `vitest`           | `>=5.1.2 <6`           |
 | Package manager    | pnpm or npm workspaces |
+
+`@playwright/test` and `vitest` are optional peer dependencies. Install the one you use, in the test package itself.
+
+The repo's `.gitignore` must list `.turbo/`; `init` adds it. turbo writes the log of each task there, and a log that git does not ignore changes the inputs of every file task, so the file tasks run again every time.
 
 ## Install
 
@@ -106,7 +127,7 @@ With npm workspaces: `npm install -D turbo-atomizer`.
 
 ## Set up a test package
 
-Do these steps once per test package. The examples use a pnpm workspace with an app `web` and a test package `web-e2e`.
+Do these steps once per test package. For vitest, skip step 2 and read [vitest packages](#vitest-packages). The examples use a pnpm workspace with an app `web` and a test package `web-e2e`.
 
 **1. Declare the app under test as a workspace dependency of the test package.** Its build output then reaches every file's hash.
 
@@ -175,14 +196,15 @@ The last lines come from `sync`. If the Playwright config is not wrapped yet, `i
 `init` does these steps, checking before each write:
 
 - Detects the package manager from the lockfile (`pnpm-lock.yaml` or `package-lock.json`). Anything else is an error.
-- Checks the installed turbo and Playwright versions. A version below the minimum stops `init` before it writes anything.
+- Picks the test tool, see [How `init` picks the test tool](#how-init-picks-the-test-tool).
+- Checks the installed versions of turbo and the test tool. A version below the minimum stops `init` before it writes anything.
 - Writes `turbo-atomizer.json` in the test package, unless a config exists.
 - Creates the generated package (`tools/<test-package-dir>-atoms`, name `<test-package-name>-atoms`) and adds it to the workspace globs. Pass `--generated-dir <dir>` to choose another directory.
 - Sets both [root future flags](#the-experimental-flag-risk) in `turbo.json` or `turbo.jsonc`.
 - Writes the test package's `turbo.json` (below). It never overwrites an existing one. If the file defines your task without `dependsOn: ["<task>--all"]`, or `package.json` has a script named like the task, `init` stops and prints the edit to make.
-- Adds `turbo-atomizer` to the root `devDependencies` unless it is already listed, and adds `.atomizer/` and `playwright.atomizer-merge.config.mjs` to `.gitignore`.
+- Adds `turbo-atomizer` to the root `devDependencies` unless it is already listed, and adds `.atomizer/`, `playwright.atomizer-merge.config.mjs` and `.turbo/` to `.gitignore`.
 - Runs the package manager's install once, so the lockfile includes the generated package.
-- Runs `sync` when the Playwright config already uses `withAtomizer`. Otherwise it prints the remaining steps and exits 0. `init` never edits your Playwright config.
+- Runs `sync` when the Playwright config already uses `withAtomizer`. Otherwise it prints the remaining steps and exits 0. `init` never edits your Playwright config. A vitest package is always synced right away.
 
 The test package's `turbo.json`, written once:
 
@@ -215,7 +237,7 @@ npx turbo run build --filter=web-e2e^...
 npx turbo-atomizer sync
 ```
 
-Commit the generated package, the lockfile and the changed config files. Re-run `sync` and commit whenever you add, rename or remove a spec, or change the atomizer config.
+Commit the generated package, the lockfile and the changed config files. Re-run `sync` and commit whenever you add, rename or remove a spec, change the atomizer config, or upgrade turbo-atomizer.
 
 **5. Run the suite.**
 
@@ -224,6 +246,41 @@ npx turbo run e2e-ci
 ```
 
 The first run after `init` misses every cache once, because the future flags are part of turbo's global hash.
+
+### How `init` picks the test tool
+
+| The test package has                                     | Test tool                                                   |
+| -------------------------------------------------------- | ----------------------------------------------------------- |
+| An atomizer config                                       | Its `runner` field, which defaults to `playwright`          |
+| `playwright.config.*`, with or without a `vite.config.*` | Playwright                                                  |
+| `vitest.config.*`, or only a `vite.config.*`             | vitest                                                      |
+| `playwright.config.*` and `vitest.config.*`              | `init` stops and asks for `--runner playwright` or `vitest` |
+
+`init` writes `"runner": "vitest"` into the new atomizer config of a vitest package, and no `runner` for Playwright. It never edits an existing atomizer config: a `--runner` that differs from it is an error.
+
+### vitest packages
+
+The steps are the same, except for step 2: vitest needs no wrapped config. Use [`withAtomizer` for vitest](#withatomizer-for-vitest) only when the tests need a web server.
+
+```sh
+npx turbo-atomizer init --package packages/utils
+```
+
+```text
+/repo/packages/utils: initialized
+  changed: packages/utils/turbo-atomizer.json
+  changed: tools/utils-atoms/ (generated package utils-atoms)
+  changed: pnpm-workspace.yaml
+  changed: root turbo.json futureFlags
+  changed: packages/utils/turbo.json
+  changed: .gitignore
+Commit pnpm-lock.yaml with these changes; the install added the generated package to it.
+/repo/packages/utils: updated
+  added: e2e-ci--src/cart.spec.ts
+  added: e2e-ci--src/price.spec.ts
+```
+
+The task names start with `e2e-ci` here too. To use another name, such as `unit-ci`, write a `turbo-atomizer.json` with `"runner": "vitest"` and `"task": "unit-ci"` before you run `init`.
 
 ### What a generated task looks like
 
@@ -243,6 +300,8 @@ The generated package holds a private `package.json` and a `turbo.json` that `sy
 ```
 
 The file task of the same spec runs `node -e "require('turbo-atomizer/exec')" tests/cart.spec.ts cart.spec.ts --atomizer-blob --config=playwright.config.ts`. It inherits turbo's default inputs minus every spec and snapshot folder, depends on `^build` and on its carrier, and caches its output under `.atomizer/<slug>/`. Do not edit the generated `turbo.json`: `sync` overwrites it and `doctor` flags it as stale.
+
+For a vitest spec, the command is `node -e "require('turbo-atomizer/exec')" src/cart.spec.ts src/cart.spec.ts --config=vitest.config.ts --atomizer-runner=vitest`. The snapshot input of its carrier is one file, `<spec dir>/__snapshots__/<spec file name>.snap`, here `src/__snapshots__/cart.spec.ts.snap`.
 
 ## Run in CI
 
@@ -356,6 +415,28 @@ TURBO_ATOMIZER_ARGS='--grep @smoke' npx turbo run e2e-ci
 
 `-- <args>` still works when you name a single file task on the command line.
 
+### vitest args for a whole run
+
+The same variable works for vitest, with the rules above:
+
+```sh
+TURBO_ATOMIZER_ARGS='--testNamePattern cart' npx turbo run e2e-ci --filter=utils
+```
+
+A vitest file task accepts only these args. Any other arg fails the task, and the error names it.
+
+| Arg                                                                   | Effect                                                       |
+| --------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `-t`, `--testNamePattern`                                             | Filter: runs the tests whose name matches.                   |
+| `--project`                                                           | Filter: runs the named vitest project. Can be repeated.      |
+| `--retry`, `--testTimeout`, `--hookTimeout`, `--maxWorkers`, `--bail` | As in vitest.                                                |
+| `-u`, `--update`                                                      | Updates snapshots. Takes an optional `all`, `new` or `none`. |
+| `--reporter`                                                          | Adds a reporter to the configured ones. Can be repeated.     |
+
+With a filter, a file without a matching test passes. A file that holds no tests at all fails, unless `--project` leaves it out.
+
+Every file task reads the variable, and the two test tools take different args. In a repo with both, set it for one package at a time, with `--filter`.
+
 ### Run one file or the whole group
 
 `turbo run e2e-ci--all`, or a direct `turbo run e2e-ci--tests/login.spec.ts`, also schedules the generated package's copies of those tasks. The copies exit 0 without running anything, and print:
@@ -372,16 +453,16 @@ npx turbo run e2e-ci--tests/login.spec.ts --filter=web-e2e
 
 ## Commands
 
-All commands except `init` target every package that has an atomizer config. Pass `--package <dir>` to choose one test package. `init` uses the current directory when it holds a Playwright config, or the directory from `--package`.
+All commands except `init` target every package that has an atomizer config. Pass `--package <dir>` to choose one test package. `init` uses the current directory when it holds a Playwright or vitest config, or the directory from `--package`. `--runner playwright` or `--runner vitest` is for `init` only, see [How `init` picks the test tool](#how-init-picks-the-test-tool).
 
-| Command                                          | What it does                                                                                                         | Exit code                       |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `init [--package <dir>] [--generated-dir <dir>]` | Sets up a test package. See [Set up a test package](#set-up-a-test-package).                                         | 1 on any error                  |
-| `sync [--check]`                                 | Regenerates the file tasks. With `--check`, writes nothing and prints a summary of added, removed and changed tasks. | `--check`: 1 if stale           |
-| `doctor`                                         | Checks the setup. See below.                                                                                         | 1 on any error finding          |
-| `affected [-- <turbo run args>]`                 | Runs only the affected file tasks.                                                                                   | turbo's, else 0                 |
-| `merge-reports`                                  | Merges the per-file blob reports into one report. See below.                                                         | 1 on failures or a missing blob |
-| `--version`, `--help`                            | Print the version or the usage text.                                                                                 | 0                               |
+| Command                                                            | What it does                                                                                                         | Exit code                       |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `init [--package <dir>] [--generated-dir <dir>] [--runner <name>]` | Sets up a test package. See [Set up a test package](#set-up-a-test-package).                                         | 1 on any error                  |
+| `sync [--check]`                                                   | Regenerates the file tasks. With `--check`, writes nothing and prints a summary of added, removed and changed tasks. | `--check`: 1 if stale           |
+| `doctor`                                                           | Checks the setup. See below.                                                                                         | 1 on any error finding          |
+| `affected [-- <turbo run args>]`                                   | Runs only the affected file tasks.                                                                                   | turbo's, else 0                 |
+| `merge-reports`                                                    | Merges the per-file blob reports into one report. See below.                                                         | 1 on failures or a missing blob |
+| `--version`, `--help`                                              | Print the version or the usage text.                                                                                 | 0                               |
 
 An unknown command or option prints the usage text and exits 2.
 
@@ -400,20 +481,22 @@ A clean package prints `/repo/apps/web-e2e: ok`. Finding codes are stable, so sc
 | Code                     | Level   | Meaning                                                                                                                                                                                              |
 | ------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `stale-generated`        | error   | The generated file differs from what `sync` would write.                                                                                                                                             |
-| `helper-missing`         | error   | The Playwright config is not wrapped in `withAtomizer`.                                                                                                                                              |
+| `helper-missing`         | error   | Playwright only. The config is not wrapped in `withAtomizer`.                                                                                                                                        |
 | `test-turbo-json-drift`  | error   | The test package's `turbo.json` is missing, no longer extends the generated package, or its task no longer depends on `<task>--all`.                                                                 |
 | `root-flag-missing`      | error   | The root `turbo.json` lacks `futureFlags.experimentalTaskCommand: true`.                                                                                                                             |
 | `affected-flag-missing`  | warning | The root `turbo.json` lacks `futureFlags.affectedUsingTaskInputs: true`.                                                                                                                             |
-| `peer-version`           | error   | turbo or Playwright is below the minimum version.                                                                                                                                                    |
+| `peer-version`           | error   | turbo, Playwright or vitest is below the minimum version.                                                                                                                                            |
 | `turbo-untested`         | warning | turbo is outside the tested range.                                                                                                                                                                   |
+| `vitest-untested`        | warning | vitest is outside the tested range.                                                                                                                                                                  |
 | `spec-rejected`          | error   | A spec is not matched by `specGlobs`, lies outside the package root, or has a glob character in its path.                                                                                            |
 | `server-unshareable`     | error   | A web server entry has neither `url` nor `port`, so file runs cannot share it.                                                                                                                       |
 | `app-dependency-missing` | error   | The config has a web server, but no workspace dependency of the test package has a task matched by `dependsOn`. Add the app as a dependency with a build task, or list its sources in `extraInputs`. |
 | `outside-import`         | error   | A spec imports a file outside the package that no workspace dependency or `extraInputs` entry covers.                                                                                                |
 | `turbo-query-failed`     | error   | `turbo query` failed, so the `app-dependency-missing` and `outside-import` checks did not run.                                                                                                       |
-| `setup-projects`         | warning | Setup projects run once per spec file.                                                                                                                                                               |
-| `custom-snapshot-path`   | warning | A custom `snapshotPathTemplate` or `snapshotDir` makes snapshots a shared input.                                                                                                                     |
+| `setup-projects`         | warning | Playwright only. Setup projects run once per spec file.                                                                                                                                              |
+| `custom-snapshot-path`   | warning | A custom `snapshotPathTemplate` or `snapshotDir`, or `resolveSnapshotPath` for vitest, makes snapshots a shared input.                                                                               |
 | `custom-reporter`        | warning | A reporter that is not built in gets no per-file output redirect, so it must not write to a fixed path.                                                                                              |
+| `coverage-disabled`      | warning | Coverage is on in the vitest config, but file tasks and `merge-reports` turn it off. Run vitest directly for coverage.                                                                               |
 
 ### `merge-reports`
 
@@ -426,6 +509,14 @@ Each file task writes a Playwright blob report to `.atomizer/<slug>/blob.zip`, a
 - It exits 1 when the Playwright config is not wrapped in `withAtomizer`, or the generated package has no `turbo.json` (run `sync`).
 - It writes a temporary `playwright.atomizer-merge.config.mjs` next to your Playwright config and deletes it afterwards.
 - On a developer machine it can merge blobs left by earlier runs of tasks the current run did not select. A fresh CI checkout does not.
+
+For vitest the same rules hold, with these differences:
+
+- The blob is `.atomizer/<slug>/blob.json`. No temporary config is written, and the config needs no wrapping.
+- The merge runs the reporters of your vitest config, and their reports go where that config says. Keep that folder in `.gitignore`, or a new report changes the inputs of every file task. Coverage is off.
+- It exits 1 when a test failed or a run had an unhandled error. The line `the merge fails on an unhandled error: <message>` names the error.
+- `cannot read the blob <name>` means that blob file is damaged. Delete `.atomizer/` in the test package and rerun.
+- A blob holds the absolute paths of the checkout that wrote it. When the cache comes from a checkout in another folder, the merged report shows the old paths.
 
 ## Config reference
 
@@ -443,21 +534,23 @@ The package validates the config with zod and ships the JSON schema as `turbo-at
 }
 ```
 
-| Field                | Type        | Default                                                | Meaning                                                                                                                                                                                                                 |
-| -------------------- | ----------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `task`               | string      | `"e2e-ci"`                                             | Umbrella task name and the prefix of every task name.                                                                                                                                                                   |
-| `generatedPackage`   | string      | `tools/<test-package-dir>-atoms`                       | Path of the generated package, relative to the workspace root. `init` writes it.                                                                                                                                        |
-| `playwrightConfig`   | string      | first of `playwright.config.{ts,js,mts,mjs,cts,cjs}`   | Playwright config file name, in the test package root.                                                                                                                                                                  |
-| `specGlobs`          | string[]    | `["**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"]` | Spec files, excluded from every task's inputs. Every discovered spec must match one (`sync` and `doctor` check).                                                                                                        |
-| `snapshotGlobs`      | string[]    | `["**/*-snapshots/**"]`                                | Snapshot folders, excluded from every task's inputs. A spec's own `<spec>-snapshots/**` reaches its hash through its carrier.                                                                                           |
-| `extraInputs`        | string[]    | `[]`                                                   | Copied verbatim into every file task's `inputs`, in turbo glob syntax. Use `$TURBO_ROOT$/…` for files outside the package.                                                                                              |
-| `env`                | string[]    | `[]`                                                   | Hashed environment variables, such as a base URL or feature flags. `TURBO_ATOMIZER_ARGS` is always added.                                                                                                               |
-| `passThroughEnv`     | string[]    | `[]`                                                   | Environment variables the server or tests need under turbo's strict env mode, without hashing them.                                                                                                                     |
-| `dependsOn`          | string[]    | `["^build"]`                                           | Dependencies of every file task.                                                                                                                                                                                        |
-| `uncached.patterns`  | string[]    | `[]`                                                   | Globs matched against a spec's path relative to the test package (`tests/checkout.spec.ts`). A match gets `cache: false` and the tag `atomizer:live`.                                                                   |
-| `uncached.commitEnv` | string      | unset                                                  | A variable name. When set, matched specs stay cacheable with this variable in `env`, so a result is reused only while the variable holds the same value, for example the commit SHA. They keep the `atomizer:live` tag. |
-| `failOnFlaky`        | boolean     | `false`                                                | Adds Playwright's `--fail-on-flaky-tests`, so a pass on retry is not stored.                                                                                                                                            |
-| `server.idleMs`      | integer ≥ 0 | `5000`                                                 | The server supervisor stops its web servers after this many milliseconds with no file task connected.                                                                                                                   |
+| Field                | Type                         | Default                                                                       | Meaning                                                                                                                                                                                                                                                                                    |
+| -------------------- | ---------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `task`               | string                       | `"e2e-ci"`                                                                    | Umbrella task name and the prefix of every task name.                                                                                                                                                                                                                                      |
+| `generatedPackage`   | string                       | `tools/<test-package-dir>-atoms`                                              | Path of the generated package, relative to the workspace root. `init` writes it.                                                                                                                                                                                                           |
+| `runner`             | `"playwright"` or `"vitest"` | `"playwright"`                                                                | Test tool that runs the spec files. `init` writes it for vitest.                                                                                                                                                                                                                           |
+| `playwrightConfig`   | string                       | first of `playwright.config.{ts,js,mts,mjs,cts,cjs}`                          | Playwright config file name, in the test package root. Not allowed with `"runner": "vitest"`.                                                                                                                                                                                              |
+| `vitestConfig`       | string                       | first of `vitest.config.*`, then `vite.config.*`                              | vitest or Vite config file name, in the test package root. Only allowed with `"runner": "vitest"`.                                                                                                                                                                                         |
+| `specGlobs`          | string[]                     | `["**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"]`                    | Spec files, excluded from every task's inputs. Every discovered spec must match one (`sync` and `doctor` check). A value here replaces the default. It does not pick the files to run: `testMatch` in Playwright and `include` in vitest do, and their defaults do not match `.e2e` files. |
+| `snapshotGlobs`      | string[]                     | Playwright: `["**/*-snapshots/**"]`, vitest: `["**/__snapshots__/**/*.snap"]` | Snapshot files, excluded from every task's inputs. A spec's own snapshots reach its hash through its [carrier](#what-a-generated-task-looks-like).                                                                                                                                         |
+| `extraInputs`        | string[]                     | `[]`                                                                          | Copied verbatim into every file task's `inputs`, in turbo glob syntax. Use `$TURBO_ROOT$/…` for files outside the package.                                                                                                                                                                 |
+| `env`                | string[]                     | `[]`                                                                          | Hashed environment variables, such as a base URL or feature flags. `TURBO_ATOMIZER_ARGS` is always added.                                                                                                                                                                                  |
+| `passThroughEnv`     | string[]                     | `[]`                                                                          | Environment variables the server or tests need under turbo's strict env mode, without hashing them.                                                                                                                                                                                        |
+| `dependsOn`          | string[]                     | `["^build"]`                                                                  | Dependencies of every file task.                                                                                                                                                                                                                                                           |
+| `uncached.patterns`  | string[]                     | `[]`                                                                          | Globs matched against a spec's path relative to the test package (`tests/checkout.spec.ts`). A match gets `cache: false` and the tag `atomizer:live`.                                                                                                                                      |
+| `uncached.commitEnv` | string                       | unset                                                                         | A variable name. When set, matched specs stay cacheable with this variable in `env`, so a result is reused only while the variable holds the same value, for example the commit SHA. They keep the `atomizer:live` tag.                                                                    |
+| `failOnFlaky`        | boolean                      | `false`                                                                       | Fails a file with a test that passed only on a retry, so that pass is not stored. See [Retries](#retries).                                                                                                                                                                                 |
+| `server.idleMs`      | integer ≥ 0                  | `5000`                                                                        | The server supervisor stops its web servers after this many milliseconds with no file task connected.                                                                                                                                                                                      |
 
 ### Config examples
 
@@ -482,6 +575,15 @@ Each example is a whole `turbo-atomizer.json`. Run `sync` after every change. Ke
 }
 ```
 
+**Files named `.e2e.ts` are helpers, not specs.** Leave `e2e` out of `specGlobs`, so that a change to them invalidates the cache.
+
+```json
+{
+  "generatedPackage": "tools/web-e2e-atoms",
+  "specGlobs": ["**/*.{spec,test}.ts"]
+}
+```
+
 **Some specs talk to a live backend.** They always run; every other spec stays cached.
 
 ```json
@@ -500,14 +602,23 @@ Each example is a whole `turbo-atomizer.json`. Run `sync` after every change. Ke
 }
 ```
 
+**The specs are vitest specs.** `init` writes this for a vitest package.
+
+```json
+{
+  "runner": "vitest",
+  "generatedPackage": "tools/utils-atoms"
+}
+```
+
 ### Environment variables
 
-| Variable                           | Set by   | Meaning                                                                                                                                               |
-| ---------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TURBO_ATOMIZER_ARGS`              | you      | Extra Playwright args for every file task.                                                                                                            |
-| `TURBO_SCM_BASE`, `TURBO_SCM_HEAD` | you      | Git refs that `affected` compares, as for `turbo run --affected`.                                                                                     |
-| `TURBO_ATOMIZER`                   | atomizer | `1` in every Playwright run atomizer starts. `withAtomizer` then sets `reuseExistingServer: true` on every web server.                                |
-| `TURBO_ATOMIZER_DESCRIBE`          | atomizer | `1` only in the `--list` runs of `sync`, `doctor`, `merge-reports` and the supervisor. `withAtomizer` then publishes the config facts atomizer needs. |
+| Variable                           | Set by   | Meaning                                                                                                                                                                                                    |
+| ---------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TURBO_ATOMIZER_ARGS`              | you      | Extra Playwright or [vitest](#vitest-args-for-a-whole-run) args for every file task.                                                                                                                       |
+| `TURBO_SCM_BASE`, `TURBO_SCM_HEAD` | you      | Git refs that `affected` compares, as for `turbo run --affected`.                                                                                                                                          |
+| `TURBO_ATOMIZER`                   | atomizer | `1` in every Playwright or vitest run atomizer starts. `withAtomizer` then leaves the web servers to atomizer: for Playwright it sets `reuseExistingServer: true` on every one, for vitest it starts none. |
+| `TURBO_ATOMIZER_DESCRIBE`          | atomizer | Playwright only. `1` only in the `--list` runs of `sync`, `doctor`, `merge-reports` and the supervisor. `withAtomizer` then publishes the config facts atomizer needs.                                     |
 
 ## `withAtomizer`
 
@@ -517,7 +628,7 @@ import { withAtomizer } from 'turbo-atomizer/playwright';
 withAtomizer(config); // returns a config of the same type
 ```
 
-The package's only public function, also exported from `turbo-atomizer`. It takes any Playwright config, from `defineConfig` or a plain object.
+The public function for Playwright, also exported from `turbo-atomizer`. It takes any Playwright config, from `defineConfig` or a plain object.
 
 | Where Playwright runs                        | What it returns                                                                  |
 | -------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -526,6 +637,28 @@ The package's only public function, also exported from `turbo-atomizer`. It take
 | A listing run of `sync`, `doctor` and others | The same copy, plus the facts atomizer needs under `metadata['turbo-atomizer']`. |
 
 Wrap the outermost value, so that `withAtomizer` sees the final config. Do not set `TURBO_ATOMIZER` or `TURBO_ATOMIZER_DESCRIBE` yourself.
+
+### `withAtomizer` for vitest
+
+A vitest config needs `withAtomizer` only when its tests need a web server. vitest has no `webServer` option, so the servers are the second argument:
+
+```ts
+import { withAtomizer } from 'turbo-atomizer/vitest';
+import { defineConfig } from 'vitest/config';
+
+export default withAtomizer(
+  defineConfig({
+    test: { include: ['src/**/*.spec.ts'] }
+  }),
+  { webServer: { command: 'node ../web/server.js 3000', url: 'http://127.0.0.1:3000' } }
+);
+```
+
+- It takes a config object, a promise of one, or a function, and returns the same kind.
+- Wrap the whole config, not a single inline entry of `projects`. When a root config lists packages as `projects`, each of those packages can have its own wrapped config.
+- `webServer` is one server or an array. The fields are described under [Web servers for vitest](#web-servers-for-vitest).
+
+As in [step 1](#set-up-a-test-package), declare the app (`web` in the example) as a workspace dependency of the test package and give it a `build` script. Without that, `doctor` reports `app-dependency-missing`, also when the server's code is in the test package itself.
 
 ## Retries
 
@@ -542,15 +675,48 @@ export default withAtomizer(
 
 A retry happens inside one file task, so a flaky test costs a rerun of that test, not of the suite. turbo stores a task that passes after a retry. Set `failOnFlaky: true` to keep flaky passes out of the cache.
 
+vitest works the same way with its `test.retry` option. With `failOnFlaky: true`, a vitest file with a test that passed only on a retry fails, and the output names it: `flaky test: <name>`.
+
 ## Web server
 
-Playwright's `webServer` (a single entry or an array) stays the source of truth. A detached supervisor process starts each server once and shares it between all file tasks that run at the same time. It stops the servers after `server.idleMs` without a connected file task.
+Playwright's `webServer` (a single entry or an array) stays the source of truth. A detached supervisor process starts each server once and shares it between all file tasks that run at the same time. It stops the servers after `server.idleMs` without a connected file task, and also when it gets SIGINT or SIGTERM itself. SIGKILL can leave them running, and so can any forced end of the supervisor on Windows, which has no such signals.
 
 - Every entry needs a `url` or a `port`; otherwise it cannot be shared.
 - A server that already answers is reused and never stopped.
 - A fully cached run starts no file task, so no server starts.
 - Give each test package its own port. Two packages that share a port share the first package's server, and it stops when the first supervisor goes idle.
 - A server reused from an earlier run inside its idle window, or one you left running, serves the code it started with. Atomizer cannot see that.
+
+### Web servers for vitest
+
+[`withAtomizer` for vitest](#withatomizer-for-vitest) takes the fields of Playwright's `webServer`:
+
+| Field                 | Meaning                                                                                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `command`             | Shell command that starts the server. Required.                                                                                                            |
+| `cwd`                 | Working directory of the command, relative to the folder of the config file. Default: that folder.                                                         |
+| `env`                 | Variables added to the environment of the vitest process.                                                                                                  |
+| `url`                 | The server is ready when this URL answers.                                                                                                                 |
+| `port`                | The server is ready when this port accepts connections.                                                                                                    |
+| `ignoreHTTPSErrors`   | Accept an invalid certificate on `url`.                                                                                                                    |
+| `wait`                | `{ stdout, stderr }`, regular expressions. The server is ready when its output matches. Named groups reach the tests as upper-cased environment variables. |
+| `timeout`             | Milliseconds to wait until the server is ready. Default: 60000.                                                                                            |
+| `reuseExistingServer` | Plain runs only. `true` uses a server that already answers on `url` or `port`. Default: `false`, which fails instead.                                      |
+| `gracefulShutdown`    | `{ signal, timeout }`, how to stop the server before it is killed. Default: `SIGTERM`, then 5 seconds. Windows always kills it.                            |
+
+The same config serves both kinds of run:
+
+|                                        | Plain `vitest run`, watch mode, an editor          | File task                                          |
+| -------------------------------------- | -------------------------------------------------- | -------------------------------------------------- |
+| Who starts and stops the servers       | vitest, before the first test and after the last   | The supervisor, as for Playwright                  |
+| A server already answers               | Fails, unless `reuseExistingServer` is `true`      | Always reused                                      |
+| A server with neither `url` nor `port` | Ready when `wait` matches; without `wait`, at once | Refused, and `doctor` reports `server-unshareable` |
+| Values captured by `wait`              | Environment variables in the tests                 | Environment variables in the tests                 |
+
+- Right after a file task, a plain run can fail with `<url> is already in use`, because the shared server stays up for `server.idleMs`. Wait, or set `reuseExistingServer: true`.
+- When a server fails to start in a file task, later file tasks get the same error until the supervisor has been idle for `server.idleMs`. After a fix, wait that long before you run again.
+- Keep `gracefulShutdown.timeout` below vitest's `teardownTimeout` (10 seconds by default). Otherwise vitest can exit first, and the server is then killed without its graceful stop.
+- A plain run stops its servers on Ctrl-C and SIGTERM. SIGHUP, such as a closed terminal, and SIGKILL can leave a server running.
 
 ## Console contract
 
@@ -573,7 +739,7 @@ A task whose inputs miss a file can replay an old pass after that file changes. 
 
 - **Inputs.** A file task's inputs are the whole test package minus all specs and snapshot folders, plus its own spec and snapshots through its carrier. New helpers and fixtures are covered without configuration. Editing a spec never replays its old pass.
 - **The app under test** and any other outside code reach the hash through workspace dependencies and `dependsOn` tasks, or through `extraInputs`. `doctor` catches a spec import that does neither, and a web server whose app no dependency task covers.
-- **Upgrades.** turbo hashes the package's `package.json` and the lockfile, so a Playwright or turbo-atomizer upgrade invalidates every file.
+- **Upgrades.** turbo hashes the package's `package.json` and the lockfile, so a Playwright, vitest or turbo-atomizer upgrade invalidates every file. After a turbo-atomizer upgrade, run `turbo-atomizer sync` again: the generated tasks can change. After 0.0.3 the default `specGlobs` also leaves `.e2e` files out of the inputs. If yours are helpers and not specs, [set `specGlobs`](#config-examples), or an edit to them can replay an old pass.
 - **Only passes are stored.** A flaky pass is stored unless `failOnFlaky` is set. A run that selects zero tests fails unless you forwarded a filter, so a stale list line (`no tests selected for <path>; run turbo-atomizer sync`) fails and caches nothing.
 - **Live-backend specs** are uncached by default. Use `uncached.patterns`.
 - **Specs must not depend on each other.** Any order, any concurrency and any subset must work.
@@ -583,35 +749,43 @@ A task whose inputs miss a file can replay an old pass after that file changes. 
 
 Run `npx turbo-atomizer doctor` first. It explains most setup problems, and its codes are listed under [`doctor`](#doctor).
 
-| What you see                                                   | Why, and what to do                                                                                                                                                   |
-| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stale; run turbo-atomizer sync and commit the result`         | A spec was added, renamed or removed, or the config changed. Run `sync` and commit.                                                                                   |
-| `carries no turbo-atomizer metadata; wrap its export`          | The Playwright config's default export is not wrapped in `withAtomizer`.                                                                                              |
-| `no test package with an atomizer config found`                | No package has a `turbo-atomizer.json` or a `"turbo-atomizer"` key. Run `init`, or pass `--package <dir>`.                                                            |
-| `playwright test --list failed`                                | Playwright could not load the specs. Build the packages they import: `npx turbo run build --filter=web-e2e^...`.                                                      |
-| `no tests selected for <path>` or `<path> does not exist`      | The generated tasks are out of date. Run `sync`.                                                                                                                      |
-| `skipped <path> in the generated package`                      | Harmless. Add `--filter=<test package>` to leave the extra copy out.                                                                                                  |
-| `no affected file tasks in <package>`, although a spec changed | You are on the default branch without `TURBO_SCM_BASE`, so only uncommitted changes are compared. Set it, or run `turbo run e2e-ci`.                                  |
-| `affected` runs every file in CI                               | The checkout has no local `main` or `master`. Set `TURBO_SCM_BASE`, as in the [GitHub Actions example](#example-github-actions).                                      |
-| `turbo query failed: … ambiguous argument`                     | `TURBO_SCM_BASE` or `TURBO_SCM_HEAD` names a commit the checkout does not have. Fetch more history.                                                                   |
-| Every file reruns after a small edit                           | The edited file is shared by all specs: a helper, the Playwright config, `package.json`, the lockfile or the app. `npx turbo run e2e-ci --dry=json` shows the inputs. |
-| A test needs a variable that is empty in the file task         | turbo's strict env mode removed it. Add it to `env`, or to `passThroughEnv` for a secret.                                                                             |
-| `web server failed: …`                                         | The `webServer` command exited or never answered. The error ends with its last log lines.                                                                             |
-| Tests run against old app code                                 | A server from an earlier run still holds the port. Stop it, or wait for `server.idleMs`.                                                                              |
-| `merge-reports` exits 1 although the suite step was green      | A file task ran but left no `blob.zip`, or an earlier failed run is still in `.atomizer/`. Delete `.atomizer/` in the test package and rerun.                         |
+| What you see                                                   | Why, and what to do                                                                                                                                                         |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stale; run turbo-atomizer sync and commit the result`         | A spec was added, renamed or removed, the config changed, or turbo-atomizer was upgraded. Run `sync` and commit.                                                            |
+| `carries no turbo-atomizer metadata; wrap its export`          | The Playwright config's default export is not wrapped in `withAtomizer`.                                                                                                    |
+| `no test package with an atomizer config found`                | No package has a `turbo-atomizer.json` or a `"turbo-atomizer"` key. Run `init`, or pass `--package <dir>`.                                                                  |
+| `playwright test --list failed`                                | Playwright could not load the specs. Build the packages they import: `npx turbo run build --filter=web-e2e^...`.                                                            |
+| `<package> is not installed in <dir>`                          | The test package does not list its test tool. Add `@playwright/test` or `vitest` to its `devDependencies` and install. A copy that only another package has does not count. |
+| `has config files of Playwright and vitest`                    | `init` cannot tell which one you want. Pass `--runner playwright` or `--runner vitest`.                                                                                     |
+| `"<arg>" is not accepted for vitest`                           | A vitest file task takes only [some args](#vitest-args-for-a-whole-run). In a repo with both test tools, add `--filter`.                                                    |
+| `webServer "…" cannot start: … is already in use`              | A plain vitest run found a server on the port, often the shared one of a file task. See [Web servers for vitest](#web-servers-for-vitest).                                  |
+| Nothing is cached on a second run                              | `.turbo/` or a report folder is not in `.gitignore`, so its files are inputs. Add it. If git already tracks the files, also run `git rm -r --cached <folder>` and commit.   |
+| `no tests selected for <path>` or `<path> does not exist`      | The generated tasks are out of date. Run `sync`.                                                                                                                            |
+| `skipped <path> in the generated package`                      | Harmless. Add `--filter=<test package>` to leave the extra copy out.                                                                                                        |
+| `no affected file tasks in <package>`, although a spec changed | You are on the default branch without `TURBO_SCM_BASE`, so only uncommitted changes are compared. Set it, or run `turbo run e2e-ci`.                                        |
+| `affected` runs every file in CI                               | The checkout has no local `main` or `master`. Set `TURBO_SCM_BASE`, as in the [GitHub Actions example](#example-github-actions).                                            |
+| `turbo query failed: … ambiguous argument`                     | `TURBO_SCM_BASE` or `TURBO_SCM_HEAD` names a commit the checkout does not have. Fetch more history.                                                                         |
+| Every file reruns after a small edit                           | The edited file is shared by all specs: a helper, the Playwright config, `package.json`, the lockfile or the app. `npx turbo run e2e-ci --dry=json` shows the inputs.       |
+| A test needs a variable that is empty in the file task         | turbo's strict env mode removed it. Add it to `env`, or to `passThroughEnv` for a secret.                                                                                   |
+| `web server failed: …`                                         | The `webServer` command exited or never answered. The error ends with its last log lines.                                                                                   |
+| Tests run against old app code                                 | A server from an earlier run still holds the port. Stop it, or wait for `server.idleMs`.                                                                                    |
+| `merge-reports` exits 1 although the suite step was green      | A file task ran but left no blob report, or an earlier failed run is still in `.atomizer/`. Delete `.atomizer/` in the test package and rerun.                              |
 
 ## Known limits
 
 - **Experimental turbo feature.** See the next section.
-- **One Playwright config per package, in the package root.** A config outside the test package root is not supported.
+- **One test tool and one config per package, in the package root.** To use Playwright and vitest, make two packages. A config outside the test package root is not supported.
 - **Spec paths** may not contain `*`, `?`, `[`, `]`, `{`, `}` or `!`. `sync` rejects them and asks for a rename. Spaces are fine.
 - **Setup projects run once per file**, inside each file's Playwright process. Keep them cheap. `doctor` warns about them.
-- **Custom `snapshotPathTemplate` or `snapshotDir`** make snapshots a shared input: editing one snapshot reruns every file.
+- **Custom `snapshotPathTemplate` or `snapshotDir`** make snapshots a shared input: editing one snapshot reruns every file. `resolveSnapshotPath` does the same for vitest.
+- **Other files in `__snapshots__`**, such as those of vitest's `toMatchFileSnapshot`, are an input of every file task.
+- **Reporter instances.** A file task moves the reports of vitest's built-in reporters to `.atomizer/<slug>/`. A reporter that the vitest config passes as an instance keeps its own `outputFile`, so parallel file tasks overwrite each other's report. Pass it by name.
+- **Not supported for vitest:** browser mode, type tests, benchmarks, and coverage from file tasks (use a plain `vitest run --coverage`). Versions below 5.1.2 are rejected. Version 6 is not tested.
 - **`sync` loads your specs**, so workspace packages they import must be built first.
 - **`--affected` changes repo-wide.** `futureFlags.affectedUsingTaskInputs` makes every `turbo run --affected` in the repo select tasks by their inputs instead of whole packages.
 - **Long `affected` runs.** `affected` names every affected file task on the `turbo run` command line. On Windows, the command-line limit is about 32,000 characters, roughly 800 tasks of 40 characters each.
 - **Windows starts the web server through WMI.** turbo runs each task in a Windows job that kills the task's children when it exits, so the shared web server's supervisor is started with `powershell.exe` and WMI to outlive the task. Without them, the file task fails with an error naming WMI. On a cold start each parallel file task launches a supervisor and one wins; six parallel launches took 0.8–2 s on a CI runner.
-- **Not supported:** sharding over machines, Cypress or other runners, and writing CI vendor config.
+- **Not supported:** sharding over machines, test tools other than Playwright and vitest, and writing CI vendor config.
 
 ## The experimental-flag risk
 
@@ -639,6 +813,8 @@ A cold file task pays for a Playwright process, a browser launch and the setup p
 ```sh
 npx turbo run e2e-ci --concurrency=4
 ```
+
+For vitest, every file task starts its own vitest process. The split pays off for slow suites. For fast unit tests, a plain `vitest run` is quicker.
 
 ## AI agents
 

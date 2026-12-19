@@ -1,7 +1,10 @@
-type InitCommand = {
+import type { RunnerName } from '../../shared/runner/common/runner.type.ts';
+
+export type InitCommand = {
   readonly command: 'init';
   readonly generatedDir?: string | undefined;
   readonly package?: string | undefined;
+  readonly runner: RunnerName | undefined;
 };
 
 type SyncCommand = {

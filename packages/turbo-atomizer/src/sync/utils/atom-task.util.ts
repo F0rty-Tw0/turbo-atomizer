@@ -2,19 +2,18 @@ import { posix } from 'node:path';
 
 import { toAtomSlug } from './atom-slug.util.ts';
 import {
-  ATOMIZER_BLOB_FLAG,
   ATOMIZER_CARRIER_TAG,
   ATOMIZER_CONFIG_FILE,
   ATOMIZER_LIVE_TAG,
   ATOMIZER_OUTPUT_DIR,
   ATOMIZER_TASK_TAG_PREFIX,
   CARRIER_TASK_INFIX,
+  FAIL_ON_FLAKY_FLAG,
   TURBO_ATOMIZER_ARGS_ENV
 } from '../../shared/atomizer/common/atomizer.const.ts';
 import type { AtomTask, AtomTaskInput, TurboTask, TurboTaskDefinition } from '../common/atom-task.type.ts';
 
 const EXEC_COMMAND = ['node', '-e', "require('turbo-atomizer/exec')"];
-const FAIL_ON_FLAKY_FLAG = '--fail-on-flaky-tests';
 // turbo rejects an empty-string argument, so the carrier runs a no-op script instead of `node -e ''`.
 const CARRIER_COMMAND = ['node', '-e', '0'];
 
@@ -27,11 +26,10 @@ const onlyIf = (condition: boolean, items: string[]): string[] => {
 };
 
 const fileCommand = (input: AtomTaskInput): string[] => {
-  const blobFlags = onlyIf(input.needsBlob, [ATOMIZER_BLOB_FLAG]);
   const flakyFlags = onlyIf(input.config.failOnFlaky, [FAIL_ON_FLAKY_FLAG]);
-  const configFlag = `--config=${input.config.playwrightConfig}`;
+  const configFlag = `--config=${input.config.configFile}`;
 
-  return [...EXEC_COMMAND, input.taskPath, input.listLine, ...blobFlags, configFlag, ...flakyFlags];
+  return [...EXEC_COMMAND, input.taskPath, input.listLine, ...input.commandFlags, configFlag, ...flakyFlags, ...input.closingFlags];
 };
 
 const fileInputs = (input: AtomTaskInput): string[] => {
@@ -93,7 +91,8 @@ const buildFileTask = (input: AtomTaskInput, carrierName: string): TurboTask => 
 };
 
 const buildCarrier = (input: AtomTaskInput, name: string): TurboTask => {
-  const snapshotInputs = onlyIf(!input.snapshotsShared, [`${input.taskPath}-snapshots/**`]);
+  const snapshotInput = input.carrierSnapshotInput(input.taskPath);
+  const snapshotInputs = onlyIf(!input.snapshotsShared, [snapshotInput]);
   const definition: TurboTaskDefinition = {
     command: CARRIER_COMMAND,
     inputs: [input.taskPath, ...snapshotInputs],

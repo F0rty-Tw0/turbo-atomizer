@@ -9,15 +9,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ownRendezvousPath, ownRendezvousToken } from './rendezvous.ts';
 import { runSupervisor } from './supervisor.ts';
+import { PLAYWRIGHT_RUNNER_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { ServerMessage } from '../common/server-protocol.type.ts';
 import { connectSocket, onVerifiedMessages } from '../data-access/rendezvous-client.socket.ts';
-import { freePort } from '../test/utils/static-server.spec.util.ts';
+import { freePort, isAlive, waitUntil } from '../test/utils/static-server.spec.util.ts';
+import { startedPids } from '../test/utils/supervisor-cleanup.spec.util.ts';
 import { lockPathOf } from '../utils/rendezvous-path.util.ts';
 
 const RUN_TIMEOUT_MS = 30_000;
 const LISTEN_WAIT_MS = 10_000;
+const STOP_TIMEOUT_MS = 3000;
 const PREVIOUS_LOG = 'previous run\n';
 
 const endConnection = (socket: Socket): void => {
@@ -84,7 +87,7 @@ describe('FEATURE: supervisor', (): void => {
     });
 
     it('WHEN the supervisor runs THEN it exits at once and never unlinks the live socket', async (): Promise<void> => {
-      await runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough());
+      await runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
 
       await expect(exists(socketPath)).resolves.toBe(true);
       await expect(exists(lockPathOf(socketPath))).resolves.toBe(false);
@@ -94,7 +97,7 @@ describe('FEATURE: supervisor', (): void => {
       const logPath = join(copy.directory, '.atomizer/server.log');
 
       await writeFile(logPath, PREVIOUS_LOG);
-      await runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough());
+      await runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
 
       await expect(readFile(logPath, 'utf8')).resolves.toBe(PREVIOUS_LOG);
       await expect(exists(`${logPath}.1`)).resolves.toBe(false);
@@ -102,39 +105,73 @@ describe('FEATURE: supervisor', (): void => {
   });
 
   describe('GIVEN a free rendezvous and a package with idleMs 500', (): void => {
-    it('WHEN one client is served and leaves THEN the supervisor exits and frees the rendezvous', async (): Promise<void> => {
-      const run = runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough());
+    it(
+      'WHEN one client is served and leaves THEN the supervisor exits and frees the rendezvous',
+      async (): Promise<void> => {
+        const run = runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
 
-      const client = await connectWhenListening(socketPath);
-      const token = ownRendezvousToken(socketPath);
-      const message = await readyMessage(client, token);
+        const client = await connectWhenListening(socketPath);
+        const token = ownRendezvousToken(socketPath);
+        const message = await readyMessage(client, token);
 
-      client.destroy();
-      await run;
+        client.destroy();
+        await run;
 
-      expect(message.state).toBe('ready');
-      await expect(exists(socketPath)).resolves.toBe(false);
-      await expect(exists(lockPathOf(socketPath))).resolves.toBe(false);
-    }, RUN_TIMEOUT_MS);
+        expect(message.state).toBe('ready');
+        await expect(exists(socketPath)).resolves.toBe(false);
+        await expect(exists(lockPathOf(socketPath))).resolves.toBe(false);
+      },
+      RUN_TIMEOUT_MS
+    );
   });
 
   describe('GIVEN a free rendezvous and a server.log from a previous run', (): void => {
-    it('WHEN the supervisor claims the rendezvous THEN the previous log moves to server.log.1 and server.log starts over', async (): Promise<void> => {
-      const logPath = join(copy.directory, '.atomizer/server.log');
+    it(
+      'WHEN the supervisor claims the rendezvous THEN the previous log moves to server.log.1 and server.log starts over',
+      async (): Promise<void> => {
+        const logPath = join(copy.directory, '.atomizer/server.log');
 
-      await writeFile(logPath, PREVIOUS_LOG);
+        await writeFile(logPath, PREVIOUS_LOG);
 
-      const run = runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough());
-      const client = await connectWhenListening(socketPath);
+        const run = runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
+        const client = await connectWhenListening(socketPath);
 
-      const token = ownRendezvousToken(socketPath);
+        const token = ownRendezvousToken(socketPath);
 
-      await readyMessage(client, token);
-      client.destroy();
-      await run;
+        await readyMessage(client, token);
+        client.destroy();
+        await run;
 
-      await expect(readFile(`${logPath}.1`, 'utf8')).resolves.toBe(PREVIOUS_LOG);
-      await expect(readFile(logPath, 'utf8')).resolves.toBe('');
-    }, RUN_TIMEOUT_MS);
+        await expect(readFile(`${logPath}.1`, 'utf8')).resolves.toBe(PREVIOUS_LOG);
+        await expect(readFile(logPath, 'utf8')).resolves.toBe('');
+      },
+      RUN_TIMEOUT_MS
+    );
+  });
+
+  describe('GIVEN a package whose second webServer cannot be spawned', (): void => {
+    beforeEach((): void => {
+      vi.stubEnv('ATOMIZER_FIXTURE_SERVER', 'second-throws');
+    });
+
+    afterEach(async (): Promise<void> => {
+      const pids = await startedPids(copy.directory);
+
+      pids.filter(isAlive).forEach((pid): boolean => process.kill(pid, 'SIGKILL'));
+    });
+
+    it(
+      'WHEN the supervisor has exited THEN the first web server is stopped',
+      async (): Promise<void> => {
+        await runSupervisor(copy.directory, 'playwright.config.ts', new PassThrough(), PLAYWRIGHT_RUNNER_STUB);
+
+        const pids = await startedPids(copy.directory);
+        const areStopped = await waitUntil((): boolean => !pids.some(isAlive), STOP_TIMEOUT_MS);
+
+        expect(pids).toHaveLength(1);
+        expect(areStopped).toBe(true);
+      },
+      RUN_TIMEOUT_MS
+    );
   });
 });

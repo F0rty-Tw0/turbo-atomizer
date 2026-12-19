@@ -1,10 +1,13 @@
 import type { AtomizerConfig } from '../../shared/config/common/atomizer-config.type.ts';
+import type { Runner } from '../../shared/runner/common/runner.type.ts';
 
 export type AtomTaskInput = {
+  readonly carrierSnapshotInput: Runner['carrierSnapshotInput'];
+  readonly closingFlags: string[];
+  readonly commandFlags: string[];
   readonly config: AtomizerConfig;
   readonly configInFile: boolean;
   readonly listLine: string;
-  readonly needsBlob: boolean;
   readonly snapshotsShared: boolean;
   readonly taskPath: string;
 };

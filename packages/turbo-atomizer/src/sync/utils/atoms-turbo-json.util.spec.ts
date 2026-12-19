@@ -12,7 +12,7 @@ import { syncFixtureFile } from '../test/utils/sync-fixture.spec.util.ts';
 
 const uncached = { patterns: ['**/*.live.spec.ts'] };
 const exampleConfig: AtomizerConfig = { ...ATOMIZER_CONFIG_STUB, failOnFlaky: true, uncached };
-const exampleInput: AtomTaskInput = { ...ATOM_TASK_INPUT_STUB, config: exampleConfig, needsBlob: true };
+const exampleInput: AtomTaskInput = { ...ATOM_TASK_INPUT_STUB, config: exampleConfig, commandFlags: ['--atomizer-blob'] };
 
 const exampleTasks = (configInFile: boolean): AtomTask[] => {
   const login: AtomTaskInput = { ...exampleInput, configInFile };

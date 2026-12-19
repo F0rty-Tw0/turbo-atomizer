@@ -1,4 +1,4 @@
-import { ATOMIZER_BLOB_FLAG } from '../../shared/atomizer/common/atomizer.const.ts';
+import { ATOMIZER_BLOB_FLAG, ATOMIZER_RUNNER_FLAG_PREFIX, FAIL_ON_FLAKY_FLAG } from '../../shared/atomizer/common/atomizer.const.ts';
 import type { ExecArgs } from '../common/exec.type.ts';
 import {
   ADD_REPORTER_OPTION,
@@ -24,8 +24,6 @@ type AttachedValue = {
 const EXEC_FLAG_PREFIX = '--atomizer-';
 
 const FIXED_CONFIG_PREFIX = '--config=';
-
-const FIXED_FAIL_ON_FLAKY_FLAG = '--fail-on-flaky-tests';
 
 const isOptionLike = (token: string): boolean => {
   return token.length > 1 && token.startsWith('-');
@@ -147,15 +145,20 @@ const isBlobFlag = (arg: ParsedArg): boolean => {
   return arg.kind === 'option' && arg.name === ATOMIZER_BLOB_FLAG;
 };
 
+const isRunnerFlag = (arg: ParsedArg): boolean => {
+  return arg.kind === 'option' && arg.name.startsWith(ATOMIZER_RUNNER_FLAG_PREFIX);
+};
+
 const isForwardedReporter = (arg: ParsedArg): boolean => {
   return arg.name === ADD_REPORTER_OPTION && arg.values.length > 0;
 };
 
 const isPlaywrightArg = (arg: ParsedArg): boolean => {
   const isBlob = isBlobFlag(arg);
+  const isRunner = isRunnerFlag(arg);
   const isReporter = isForwardedReporter(arg);
 
-  return !isBlob && !isReporter;
+  return !isBlob && !isRunner && !isReporter;
 };
 
 const isConfigArg = (arg: ParsedArg): boolean => {
@@ -171,7 +174,7 @@ const isFilterArg = (arg: ParsedArg): boolean => {
 const isForwardedArg = (token: string): boolean => {
   const isExecFlag = token.startsWith(EXEC_FLAG_PREFIX);
   const isFixedConfig = token.startsWith(FIXED_CONFIG_PREFIX);
-  const isFixedFailOnFlaky = token === FIXED_FAIL_ON_FLAKY_FLAG;
+  const isFixedFailOnFlaky = token === FAIL_ON_FLAKY_FLAG;
 
   return !isExecFlag && !isFixedConfig && !isFixedFailOnFlaky;
 };

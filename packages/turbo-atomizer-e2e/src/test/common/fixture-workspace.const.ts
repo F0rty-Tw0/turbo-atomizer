@@ -1,7 +1,10 @@
 import type { CommandEnv, FixtureName, PackageManager } from './fixture-workspace.type.ts';
 
 /** Fixtures that only hold the files that differ from their base fixture; the harness copies the base first. */
-export const FIXTURE_BASES: Partial<Record<FixtureName, FixtureName>> = { 'npm-basic': 'pnpm-basic' };
+export const FIXTURE_BASES: Partial<Record<FixtureName, FixtureName>> = {
+  'npm-basic': 'pnpm-basic',
+  'vitest-basic-npm': 'vitest-basic'
+};
 
 export const PNPM_WORKSPACE_FILE = 'pnpm-workspace.yaml';
 
@@ -27,6 +30,9 @@ export const PNPM_BASIC_SPECS = [
   'tests/search.spec.ts'
 ];
 
+/** The vitest-basic and vitest-basic-npm specs, as task paths relative to the test package, sorted. */
+export const VITEST_BASIC_SPECS = ['foo/src/a.spec.ts', 'side/b.spec.ts', 'src/a.spec.ts', 'src/page.spec.ts', 'src/toggle.spec.ts'];
+
 /** Placeholder the harness replaces in every fixture file with a free port; `<n>` numbers the ports of one fixture. */
 export const PORT_PLACEHOLDER = /__ATOMIZER_E2E_PORT_(\d+)__/g;
 
@@ -47,10 +53,10 @@ export const E2E_PM_ENV = 'ATOMIZER_E2E_PM';
 /** A turbo version or dist-tag that replaces every fixture's pinned turbo; the non-blocking `turbo@latest` CI job sets it. */
 export const E2E_TURBO_VERSION_ENV = 'ATOMIZER_E2E_TURBO_VERSION';
 
-/** Set for one run, makes every pnpm-basic test hold open for 120 s; turbo passes it through without hashing it. */
+/** Set for one run, makes every pnpm-basic test, and every vitest-basic test that reads the page, hold open for 120 s; turbo passes it through without hashing it. */
 export const E2E_HANG_ENV = 'ATOMIZER_E2E_HANG';
 
-/** Fails the pnpm-basic profile spec when `1`; the fixture passes it through unhashed (`globalPassThroughEnv`). */
+/** Fails the pnpm-basic profile spec and the vitest-basic toggle spec when `1`; the fixtures pass it through unhashed (`globalPassThroughEnv`). */
 export const FAIL_TOGGLE_ENV = 'ATOMIZER_E2E_FAIL';
 
 const GIT_IDENTITY = 'turbo-atomizer-e2e';

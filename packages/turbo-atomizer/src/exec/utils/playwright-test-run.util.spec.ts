@@ -9,7 +9,7 @@ import {
   PLAYWRIGHT_JSON_OUTPUT_FILE_ENV,
   PLAYWRIGHT_JUNIT_OUTPUT_FILE_ENV
 } from '../../shared/playwright/common/playwright.const.ts';
-import type { ExecArgs } from '../common/exec.type.ts';
+import type { RunnerExecArgs } from '../../shared/runner/common/runner.type.ts';
 import { EXEC_ARGS_STUB, SLUG_PATHS_STUB } from '../test/stubs/exec.stub.ts';
 
 const REPORTER_PATH = '/dist/count-reporter.cjs';
@@ -18,7 +18,7 @@ const LIST_ARGS = ['--test-list', SLUG_PATHS_STUB.testList, '--output', SLUG_PAT
 describe('FEATURE: Playwright test run', (): void => {
   describe('GIVEN exec args that need the blob reporter', (): void => {
     it('WHEN the args are built THEN blob and the counting reporter are added before the fixed args', (): void => {
-      const execArgs: ExecArgs = { ...EXEC_ARGS_STUB, needsBlob: true };
+      const execArgs: RunnerExecArgs = { ...EXEC_ARGS_STUB, needsBlob: true };
 
       const args = toPlaywrightTestArgs(execArgs, SLUG_PATHS_STUB, REPORTER_PATH);
 
@@ -36,7 +36,7 @@ describe('FEATURE: Playwright test run', (): void => {
 
   describe('GIVEN forwarded reporters', (): void => {
     it('WHEN the args are built THEN they follow the counting reporter in the same list', (): void => {
-      const execArgs: ExecArgs = { ...EXEC_ARGS_STUB, forwardedReporters: ['dot', 'line'] };
+      const execArgs: RunnerExecArgs = { ...EXEC_ARGS_STUB, forwardedReporters: ['dot', 'line'] };
 
       const args = toPlaywrightTestArgs(execArgs, SLUG_PATHS_STUB, REPORTER_PATH);
 

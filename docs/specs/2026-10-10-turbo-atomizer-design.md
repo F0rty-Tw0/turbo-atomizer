@@ -27,6 +27,7 @@ Success means:
 
 - Sharding or spreading files over machines.
 - Cypress or other runners (an adapter follows only if a Cypress suite needs it).
+  Note, 2026-12-19: vitest is a second runner from 0.1.0 on; the package README describes it.
 - Reading or writing CI vendor config. The package reads no CI variable.
 - A Playwright config outside the test package root.
 - The `package.json` fallback writer. Its design is recorded in section 12 so it can be built if turbo drops `command`.

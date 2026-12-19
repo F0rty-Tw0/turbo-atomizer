@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { doctorPackage } from './doctor.ts';
+import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { turboQueryPackageTasks } from '../../shared/turbo/data-access/turbo-query.process.ts';
 import { syncPackage } from '../../sync/domain-logic/sync.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
@@ -15,7 +16,7 @@ const RUN_TIMEOUT_MS = 60_000;
 
 const realPackageQueryDeps = (): DoctorDeps => {
   const { queryFileDeps } = doctorDepsMock();
-  const deps: DoctorDeps = { queryFileDeps, queryPackageTasks: turboQueryPackageTasks };
+  const deps: DoctorDeps = { entries: RUNNER_ENTRIES_STUB, queryFileDeps, queryPackageTasks: turboQueryPackageTasks };
 
   return deps;
 };
@@ -37,7 +38,7 @@ describe('FEATURE: doctor one test package', (): void => {
     it(
       'WHEN it is synced and its spec imports nothing outside the package THEN there are no findings',
       async (): Promise<void> => {
-        await syncPackage(packageDir, { check: false });
+        await syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
 
         const findings = await doctorPackage(packageDir, realPackageQueryDeps());
 
@@ -52,7 +53,7 @@ describe('FEATURE: doctor one test package', (): void => {
         const deps = realPackageQueryDeps();
 
         vi.mocked(deps.queryFileDeps).mockResolvedValue(['shared/x.ts']);
-        await syncPackage(packageDir, { check: false });
+        await syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
 
         const findings = await doctorPackage(packageDir, deps);
 

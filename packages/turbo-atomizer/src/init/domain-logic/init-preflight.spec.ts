@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { planInit } from './init-preflight.ts';
+import { ConfigInvalidException } from '../../shared/config/common/config-invalid.exception.ts';
+import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { PeerVersionException } from '../../shared/workspace/common/peer-version.exception.ts';
 import { UnknownLockfileException } from '../../shared/workspace/common/unknown-lockfile.exception.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
@@ -17,7 +19,7 @@ const PNPM_ROOT = fixtureDirectory('init-pnpm');
 const PNPM_PACKAGE_DIR = join(PNPM_ROOT, 'apps/web-e2e');
 
 const optionsFor = (packageDir: string, generatedDir?: string): InitOptions => {
-  const options: InitOptions = { cliVersion: '0.1.0', generatedDir, packageDir };
+  const options: InitOptions = { cliVersion: '0.1.0', entries: RUNNER_ENTRIES_STUB, generatedDir, packageDir };
 
   return options;
 };
@@ -31,6 +33,15 @@ describe('FEATURE: init preflight', (): void => {
       const plan = await planInit(optionsFor(PNPM_PACKAGE_DIR), initDepsMock().versions);
 
       expect(plan).toMatchObject({ generated, packageName: '@acme/web-e2e', pm: 'pnpm', root: PNPM_ROOT, turboJsonPlan });
+    });
+
+    it('WHEN init is planned THEN the versions are read with the configured runner', async (): Promise<void> => {
+      const { versions } = initDepsMock();
+      const runner: unknown = expect.objectContaining({ name: 'playwright' });
+
+      await planInit(optionsFor(PNPM_PACKAGE_DIR), versions);
+
+      expect(versions).toHaveBeenCalledWith(PNPM_ROOT, PNPM_PACKAGE_DIR, runner);
     });
 
     it('WHEN init is planned with --generated-dir THEN that dir is used without its trailing slash', async (): Promise<void> => {
@@ -64,7 +75,7 @@ describe('FEATURE: init preflight', (): void => {
     });
 
     it('WHEN Playwright is below the minimum THEN it rejects with PeerVersionException', async (): Promise<void> => {
-      const tooOld: PeerVersions = { ...PEER_VERSIONS_STUB, playwright: '1.55.0' };
+      const tooOld: PeerVersions = { ...PEER_VERSIONS_STUB, runner: '1.55.0' };
       const { versions } = initDepsMock();
 
       vi.mocked(versions).mockResolvedValue(tooOld);
@@ -127,6 +138,26 @@ describe('FEATURE: init preflight', (): void => {
       const planning = planInit(optionsFor(packageDir, 'tools/y-atoms'), initDepsMock().versions);
 
       await expect(planning).rejects.toThrow('the atomizer config sets generatedPackage "tools/web-e2e-atoms" but --generated-dir is "tools/y-atoms"');
+    });
+
+    it('WHEN the atomizer config is invalid and the package has no Playwright config THEN it rejects with ConfigInvalidException', async (): Promise<void> => {
+      await writeFile(join(copy.directory, 'turbo-atomizer.json'), '{\n');
+
+      const planning = planInit(optionsFor(copy.directory), initDepsMock().versions);
+
+      await expect(planning).rejects.toBeInstanceOf(ConfigInvalidException);
+    });
+
+    it('WHEN the atomizer config is invalid and Playwright is below the minimum THEN it rejects with ConfigInvalidException', async (): Promise<void> => {
+      const tooOld: PeerVersions = { ...PEER_VERSIONS_STUB, runner: '1.55.0' };
+      const { versions } = initDepsMock();
+
+      vi.mocked(versions).mockResolvedValue(tooOld);
+      await writeFile(join(packageDir, 'turbo-atomizer.json'), '{\n');
+
+      const planning = planInit(optionsFor(packageDir), versions);
+
+      await expect(planning).rejects.toBeInstanceOf(ConfigInvalidException);
     });
 
     it('WHEN the config does not set generatedPackage and --generated-dir is passed THEN that dir is used', async (): Promise<void> => {

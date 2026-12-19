@@ -1,20 +1,15 @@
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { z } from 'zod';
+
+import { resolveRunnerManifest } from '../../runner/data-access/runner-manifest.path.ts';
 
 const binManifestSchema = z.looseObject({
   bin: z.looseObject({ playwright: z.string() })
 });
 
-/** Resolves `@playwright/test/package.json` the way the test package's own `require` would. */
-export const resolvePlaywrightPackageJson = (packageDir: string): string => {
-  const require = createRequire(resolve(packageDir, 'package.json'));
-  const paths = [packageDir];
-
-  return require.resolve('@playwright/test/package.json', { paths });
-};
+export const resolvePlaywrightPackageJson = (packageDir: string): string => resolveRunnerManifest('@playwright/test', packageDir);
 
 export const resolvePlaywrightBin = (packageDir: string): string => {
   const manifestPath = resolvePlaywrightPackageJson(packageDir);

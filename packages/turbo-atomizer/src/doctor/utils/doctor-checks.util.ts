@@ -1,13 +1,14 @@
 import { z } from 'zod';
 
 import { checkCoverage } from './doctor-coverage.util.ts';
-import { checkMetadata } from './doctor-metadata.util.ts';
 import { ALL_TASK_SUFFIX } from '../../shared/atomizer/common/atomizer.const.ts';
+import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import type { PeerVersionFinding } from '../../shared/workspace/common/workspace.type.ts';
 import { checkPeerVersions } from '../../shared/workspace/utils/peer-versions.util.ts';
 import type { AtomsDiff } from '../../sync/common/atoms-diff.type.ts';
 import type { DoctorFacts } from '../common/doctor-facts.type.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
+import { UNTESTED_CODES } from '../common/doctor.const.ts';
 
 const dependsOnField = z.array(z.string()).optional();
 
@@ -28,12 +29,6 @@ const staleFindings = (stale: AtomsDiff | undefined): DoctorFinding[] => {
   const reason = isFileTaskDiff ? counts : 'carriers or formatting only';
 
   return [error('stale-generated', `The generated file tasks are stale (${reason}); run \`turbo-atomizer sync\`.`)];
-};
-
-const helperFindings = (facts: DoctorFacts): DoctorFinding[] => {
-  if (facts.metadata !== undefined) return [];
-
-  return [error('helper-missing', 'The Playwright config reports no turbo-atomizer metadata; wrap it in `withAtomizer(config)`.')];
 };
 
 const dependsOnAll = (task: unknown, allTask: string): boolean => {
@@ -74,7 +69,9 @@ const flagFindings = (facts: DoctorFacts): DoctorFinding[] => {
   const findings: DoctorFinding[] = [];
 
   if (!facts.taskCommandFlagSet) {
-    findings.push(error('root-flag-missing', 'The root turbo.json lacks `futureFlags.experimentalTaskCommand: true`; file tasks need it.'));
+    findings.push(
+      error('root-flag-missing', 'The root turbo.json lacks `futureFlags.experimentalTaskCommand: true`; file tasks need it.')
+    );
   }
 
   if (!facts.affectedFlagSet) findings.push(affectedWarning);
@@ -82,12 +79,16 @@ const flagFindings = (facts: DoctorFacts): DoctorFinding[] => {
   return findings;
 };
 
-const toVersionFinding = (peerFinding: PeerVersionFinding): DoctorFinding => {
-  const isWarning = peerFinding.level === 'warning';
-  const finding: DoctorFinding = { level: peerFinding.level, code: 'peer-version', message: peerFinding.message };
-  const warning: DoctorFinding = { ...finding, code: 'turbo-untested' };
+export const toVersionFinding = (peerFinding: PeerVersionFinding): DoctorFinding => {
+  const { level, message, peer } = peerFinding;
+  const finding: DoctorFinding = { level, code: 'peer-version', message };
 
-  return isWarning ? warning : finding;
+  if (level === 'error') return finding;
+
+  const code = UNTESTED_CODES[peer] ?? 'peer-version';
+  const warning: DoctorFinding = { ...finding, code };
+
+  return warning;
 };
 
 const rejectedFinding = (spec: string): DoctorFinding => {
@@ -112,22 +113,19 @@ const coverageChecks = (facts: DoctorFacts): DoctorFinding[] => {
   return checkCoverage(facts);
 };
 
-const metadataChecks = (facts: DoctorFacts): DoctorFinding[] => {
-  if (facts.metadata === undefined) return [];
-
-  return checkMetadata(facts.metadata);
-};
-
 /** Runs every doctor check (spec §6.4) over gathered facts; any `error` finding fails doctor. */
-export const runDoctorChecks = (facts: DoctorFacts): DoctorFinding[] => {
-  const peerFindings = checkPeerVersions(facts.versions.turbo, facts.versions.playwright);
+export const runDoctorChecks = (facts: DoctorFacts, runner: Runner): DoctorFinding[] => {
+  const peerFindings = checkPeerVersions(facts.versions.turbo, facts.versions.runner, runner);
+  const runnerFindings = runner.checkMetadata(facts.metadata);
+  const hasMetadata = facts.metadata !== undefined;
+  const noFindings: DoctorFinding[] = [];
   const generatedFindings = staleFindings(facts.stale);
-  const configFindings = helperFindings(facts);
+  const configFindings = hasMetadata ? noFindings : runnerFindings;
   const testTurboJsonFindings = turboJsonFindings(facts);
   const rootFlagFindings = flagFindings(facts);
   const versionFindings = peerFindings.map(toVersionFinding);
   const specFindings = facts.rejectedSpecs.map(rejectedFinding);
-  const metadataFindings = metadataChecks(facts);
+  const metadataFindings = hasMetadata ? runnerFindings : noFindings;
   const queryFindings = turboQueryFindings(facts);
   const coverageFindings = coverageChecks(facts);
 

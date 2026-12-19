@@ -8,14 +8,15 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { currentPortRange } from './free-port.spec.util.ts';
 import { killWorkspaceProcesses } from './workspace-processes.spec.util.ts';
 
 const EXIT_MS = 1_000;
 
 const IDLE_SCRIPT = 'setTimeout(() => {}, 300_000)';
 
-/** Starts an idle node process; `marker` lands in its command line as an argument the script ignores. */
-const startIdle = (marker: string): ChildProcess => spawn(process.execPath, ['-e', IDLE_SCRIPT, marker], { stdio: 'ignore' });
+/** Starts an idle node process; `args` land in its command line, and the script ignores them. */
+const startIdle = (...args: string[]): ChildProcess => spawn(process.execPath, ['-e', IDLE_SCRIPT, ...args], { stdio: 'ignore' });
 
 /** Whether `exit` settles within `ms`. */
 const exitsWithin = async (exit: Promise<unknown>, ms: number): Promise<boolean> => {
@@ -53,8 +54,25 @@ describe('FEATURE: workspace processes', (): void => {
       expect(exited).toBe(false);
     });
 
-    it('WHEN the process is a fixture server THEN the cleanup kills it', async (): Promise<void> => {
-      const child = startIdle('server.js');
+    // Windows soon gives the pid of an exited server to a new process, which can be the server of a spec file that runs in parallel
+    it('WHEN the process is the fixture server of another spec file THEN the cleanup leaves it running', async (): Promise<void> => {
+      const { size, start } = currentPortRange();
+      const child = startIdle('server.js', String(start + size));
+      const exit = once(child, 'exit');
+
+      await logPid(child);
+      await killWorkspaceProcesses(root);
+
+      const exited = await exitsWithin(exit, EXIT_MS);
+
+      child.kill('SIGKILL');
+
+      expect(exited).toBe(false);
+    });
+
+    it('WHEN the process is a fixture server of this spec file THEN the cleanup kills it', async (): Promise<void> => {
+      const { start } = currentPortRange();
+      const child = startIdle('server.js', String(start));
       const exit = once(child, 'exit');
 
       await logPid(child);

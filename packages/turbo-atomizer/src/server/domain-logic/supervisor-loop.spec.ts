@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SupervisorLoop } from './supervisor-loop.ts';
 import { startWebServers, stopWebServers } from './web-servers.ts';
+import { PLAYWRIGHT_RUNNER_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { ServerMessage } from '../common/server-protocol.type.ts';
@@ -135,6 +136,7 @@ describe('FEATURE: supervisor loop', (): void => {
         configFile: 'playwright.config.ts',
         idleMs: IDLE_MS,
         log: new PassThrough(),
+        runner: PLAYWRIGHT_RUNNER_STUB,
         startupFailure: undefined,
         token: TOKEN_STUB
       };
@@ -237,6 +239,7 @@ describe('FEATURE: supervisor loop', (): void => {
         configFile: 'playwright.config.ts',
         idleMs: IDLE_MS,
         log: new PassThrough(),
+        runner: PLAYWRIGHT_RUNNER_STUB,
         startupFailure: undefined,
         token: TOKEN_STUB
       };
@@ -271,6 +274,7 @@ describe('FEATURE: supervisor loop', (): void => {
         configFile: 'playwright.config.ts',
         idleMs: IDLE_MS,
         log: new PassThrough(),
+        runner: PLAYWRIGHT_RUNNER_STUB,
         startupFailure: undefined,
         token: TOKEN_STUB
       };
@@ -299,6 +303,7 @@ describe('FEATURE: supervisor loop', (): void => {
           configFile: 'playwright.config.ts',
           idleMs: IDLE_MS,
           log: new PassThrough(),
+          runner: PLAYWRIGHT_RUNNER_STUB,
           startupFailure: 'invalid turbo-atomizer.json',
           token: TOKEN_STUB
         };

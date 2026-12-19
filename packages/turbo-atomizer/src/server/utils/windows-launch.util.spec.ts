@@ -8,7 +8,8 @@ const START: SupervisorStart = {
   execPath: 'C:\\Program Files\\nodejs\\node.exe',
   supervisorPath: 'C:\\repo\\node_modules\\turbo-atomizer\\dist\\supervisor.js',
   packageDir: 'C:\\repo\\apps\\web-e2e',
-  configFile: 'playwright.config.ts'
+  configFile: 'playwright.config.ts',
+  runnerArgs: []
 };
 
 const SECRET = 's3cr3t-token-value';
@@ -56,6 +57,12 @@ describe('FEATURE: Windows supervisor launch', (): void => {
         '"C:\\Program Files\\nodejs\\node.exe" "C:\\repo\\node_modules\\turbo-atomizer\\dist\\supervisor.js" "--spawn" "C:\\repo\\apps\\web-e2e" "playwright.config.ts"'
       );
       expect(launch.cwd).toBe(START.packageDir);
+    });
+
+    it('WHEN the start has runner args THEN they end the command line', (): void => {
+      const launch = toSupervisorLaunch({ ...START, runnerArgs: ['vitest'] }, {});
+
+      expect(launch.commandLine.endsWith('"--spawn" "C:\\repo\\apps\\web-e2e" "playwright.config.ts" "vitest"')).toBe(true);
     });
 
     it('WHEN the env holds a secret THEN it travels in env only and never in the command line', (): void => {

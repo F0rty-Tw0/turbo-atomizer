@@ -1,10 +1,8 @@
 import type { AtomizerMetadata, WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
-import { BUILT_IN_REPORTERS } from '../common/doctor.const.ts';
+import { BUILT_IN_REPORTERS, HELPER_MISSING_FINDING } from '../common/doctor.const.ts';
 
 const isUnshareable = (server: WebServerFact): boolean => server.url === undefined && server.port === undefined;
-
-const isCustomReporter = (reporter: [string, unknown]): boolean => !BUILT_IN_REPORTERS.includes(reporter[0]);
 
 const isSet = (value: string | null): boolean => value !== null;
 
@@ -20,6 +18,16 @@ const customReporterFinding = (reporter: [string, unknown]): DoctorFinding => {
   const finding: DoctorFinding = { level: 'warning', code: 'custom-reporter', message };
 
   return finding;
+};
+
+/** One error for each web server that has neither url nor port. */
+export const serverFindings = (webServers: WebServerFact[]): DoctorFinding[] => {
+  return webServers.filter(isUnshareable).map(unshareableFinding);
+};
+
+/** One warning for each reporter whose name is not in `builtIn`. */
+export const reporterFindings = (reporters: AtomizerMetadata['reporters'], builtIn: string[]): DoctorFinding[] => {
+  return reporters.filter(([name]): boolean => !builtIn.includes(name)).map(customReporterFinding);
 };
 
 const setupFindings = (setupProjects: string[]): DoctorFinding[] => {
@@ -46,11 +54,18 @@ const snapshotFindings = (metadata: AtomizerMetadata): DoctorFinding[] => {
 };
 
 /** Checks the `withAtomizer` metadata: unshareable web servers, setup projects, custom snapshot paths and custom reporters. */
-export const checkMetadata = (metadata: AtomizerMetadata): DoctorFinding[] => {
-  const serverFindings = metadata.webServers.filter(isUnshareable).map(unshareableFinding);
+const checkMetadata = (metadata: AtomizerMetadata): DoctorFinding[] => {
+  const webServerFindings = serverFindings(metadata.webServers);
   const setupProjectFindings = setupFindings(metadata.setupProjects);
   const snapshotPathFindings = snapshotFindings(metadata);
-  const reporterFindings = metadata.reporters.filter(isCustomReporter).map(customReporterFinding);
+  const customReporterFindings = reporterFindings(metadata.reporters, BUILT_IN_REPORTERS);
 
-  return [...serverFindings, ...setupProjectFindings, ...snapshotPathFindings, ...reporterFindings];
+  return [...webServerFindings, ...setupProjectFindings, ...snapshotPathFindings, ...customReporterFindings];
+};
+
+/** `checkMetadata`, or the missing-helper error when the config reports no metadata. */
+export const checkPlaywrightMetadata = (metadata: AtomizerMetadata | undefined): DoctorFinding[] => {
+  if (metadata === undefined) return [HELPER_MISSING_FINDING];
+
+  return checkMetadata(metadata);
 };

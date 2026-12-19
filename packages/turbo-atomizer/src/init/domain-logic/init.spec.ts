@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { initPackage, runInit } from './init.ts';
+import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { PeerVersionException } from '../../shared/workspace/common/peer-version.exception.ts';
 import type { PackageManager } from '../../shared/workspace/common/workspace.type.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
@@ -27,7 +28,7 @@ export default withAtomizer(defineConfig({ testDir: './tests' }));
 
 const optionsFor = (copy: FixtureCopy): InitOptions => {
   const packageDir = join(copy.directory, 'apps/web-e2e');
-  const options: InitOptions = { cliVersion: '0.1.0', packageDir };
+  const options: InitOptions = { cliVersion: '0.1.0', entries: RUNNER_ENTRIES_STUB, packageDir };
 
   return options;
 };
@@ -100,10 +101,10 @@ describe('FEATURE: init package', (): void => {
       expect(turboJson).toStrictEqual({ extends: ['//', '@acme/web-e2e-atoms'], tasks });
     });
 
-    it('THEN .gitignore gains the output dir and the merge config', async (): Promise<void> => {
+    it('THEN .gitignore gains the output dir, the merge config and the log dir of turbo', async (): Promise<void> => {
       const text = await readText(copy, '.gitignore');
 
-      expect(text).toBe('node_modules\n.atomizer/\nplaywright.atomizer-merge.config.mjs\n');
+      expect(text).toBe('node_modules\n.atomizer/\nplaywright.atomizer-merge.config.mjs\n.turbo/\n');
     });
 
     it('THEN the root devDependencies gain turbo-atomizer at ^<cliVersion>', async (): Promise<void> => {
@@ -188,7 +189,7 @@ describe('FEATURE: init package', (): void => {
     });
 
     it('WHEN init runs THEN it rejects with PeerVersionException and the copy is byte-identical', async (): Promise<void> => {
-      const tooOld: PeerVersions = { ...PEER_VERSIONS_STUB, playwright: '1.55.0' };
+      const tooOld: PeerVersions = { ...PEER_VERSIONS_STUB, runner: '1.55.0' };
       const deps = initDepsMock();
       const before = await readFixtureTree(copy.directory);
 

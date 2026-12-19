@@ -1,0 +1,6 @@
+{
+  "runner": "vitest",
+  "server": {
+    "idleMs": 500
+  }
+}

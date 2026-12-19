@@ -1,15 +1,10 @@
 import { existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-  findPlaywrightConfig,
-  readAtomizerConfigFile,
-  readPackageJsonConfig,
-  writeAtomizerConfigFile
-} from './atomizer-config.store.ts';
+import { findRunnerConfig, readAtomizerConfigFile, readPackageJsonConfig, writeAtomizerConfigFile } from './atomizer-config.store.ts';
 import { ConfigInvalidException } from '../common/config-invalid.exception.ts';
 import type { TempConfigPackage } from '../test/common/atomizer-config.type.ts';
 import { configFixtureDir, copyConfigFixture } from '../test/utils/config-fixture.spec.util.ts';
@@ -22,10 +17,12 @@ describe('FEATURE: atomizer config store', (): void => {
       expect(raw).toMatchObject({ task: 'e2e' });
     });
 
-    it('WHEN the Playwright config is looked up THEN the first existing candidate is returned', (): void => {
-      const playwrightConfig = findPlaywrightConfig(configFixtureDir('file-config'));
+    it('WHEN the config of a runner is looked up THEN the first existing candidate is returned', (): void => {
+      const runner = { configFiles: ['playwright.config.ts', 'playwright.config.mjs'] };
 
-      expect(playwrightConfig).toBe('playwright.config.mjs');
+      const configFile = findRunnerConfig(configFixtureDir('file-config'), runner);
+
+      expect(configFile).toBe('playwright.config.mjs');
     });
   });
 
@@ -58,10 +55,10 @@ describe('FEATURE: atomizer config store', (): void => {
       expect(raw).toBeUndefined();
     });
 
-    it('WHEN the Playwright config is looked up THEN undefined is returned', (): void => {
-      const playwrightConfig = findPlaywrightConfig(configFixtureDir('no-config'));
+    it('WHEN the config of a runner is looked up THEN undefined is returned', (): void => {
+      const configFile = findRunnerConfig(configFixtureDir('no-config'), { configFiles: ['playwright.config.ts'] });
 
-      expect(playwrightConfig).toBeUndefined();
+      expect(configFile).toBeUndefined();
     });
   });
 
@@ -71,6 +68,37 @@ describe('FEATURE: atomizer config store', (): void => {
 
       expect(raw).toBeUndefined();
     });
+  });
+
+  describe('GIVEN a copied package with an invalid package.json', (): void => {
+    const invalidCases = [
+      { details: 'SyntaxError', problem: 'is not valid JSON', text: '{\n' },
+      { details: 'expected object', problem: 'is not an object', text: '[]\n' }
+    ];
+    let tempPackage: TempConfigPackage;
+
+    beforeEach(async (): Promise<void> => {
+      tempPackage = await copyConfigFixture('no-config');
+    });
+
+    afterEach(async (): Promise<void> => {
+      await tempPackage.dispose();
+    });
+
+    it.each(invalidCases)(
+      'WHEN the key is read from a file that $problem THEN it rejects with ConfigInvalidException naming the file',
+      async ({ details, text }): Promise<void> => {
+        const filePath = join(tempPackage.directory, 'package.json');
+
+        await writeFile(filePath, text);
+
+        const reading = readPackageJsonConfig(tempPackage.directory);
+
+        await expect(reading).rejects.toBeInstanceOf(ConfigInvalidException);
+        await expect(reading).rejects.toHaveProperty('location', filePath);
+        await expect(reading).rejects.toThrow(details);
+      }
+    );
   });
 
   describe('GIVEN a copied package with no config', (): void => {

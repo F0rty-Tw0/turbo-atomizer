@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, readdir, rm, symlink } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -28,6 +28,14 @@ const REQUIRE_SCRIPT = 'for (const target of process.argv.slice(1)) require(targ
 
 const REPOSITORY_URL = 'git+https://github.com/F0rty-Tw0/turbo-atomizer.git';
 
+const DESCRIPTION = 'One turbo task per Playwright or vitest spec file, with a shared web server and merged reports';
+
+const OPTIONAL = { optional: true };
+
+const OPTIONAL_PEERS = { '@playwright/test': OPTIONAL, vitest: OPTIONAL };
+
+const PEERS = { '@playwright/test': '>=1.66.1', turbo: '>=2.11.17 <2.12.0', vitest: '>=5.1.2 <6' };
+
 const IMPORT_SCRIPT = 'for (const target of process.argv.slice(1)) await import(target);';
 
 const ENTRY_FILES = [
@@ -41,8 +49,32 @@ const ENTRY_FILES = [
   'playwright.d.ts',
   'playwright.js',
   'schema.json',
-  'supervisor.js'
+  'supervisor.js',
+  'vitest-global-setup.js',
+  'vitest-list.js',
+  'vitest-merge.js',
+  'vitest-run.js',
+  'vitest.cjs',
+  'vitest.d.ts',
+  'vitest.js'
 ];
+
+const VITEST_FILES = [
+  'vitest-global-setup.js',
+  'vitest-list.js',
+  'vitest-merge.js',
+  'vitest-run.js',
+  'vitest.cjs',
+  'vitest.d.ts',
+  'vitest.js'
+];
+
+const PRINT_SETUP = "process.stdout.write(withAtomizer({}, { webServer: { command: 'x' } }).test.globalSetup[0]);";
+
+const SETUP_PATH_SCRIPTS = [
+  ['require()', ['-e', `const { withAtomizer } = require(process.argv[1]); ${PRINT_SETUP}`], './vitest.cjs'],
+  ['import()', ['--input-type=module', '-e', `const { withAtomizer } = await import(process.argv[1]); ${PRINT_SETUP}`], './vitest.js']
+] as const;
 
 describe('FEATURE: build package', (): void => {
   describe('GIVEN the turbo-atomizer package built into a temp dir', (): void => {
@@ -97,6 +129,24 @@ describe('FEATURE: build package', (): void => {
 
       it('THEN repository.url is the GitHub repo npm provenance checks against', (): void => {
         expect(manifest).toHaveProperty(['repository', 'url'], REPOSITORY_URL);
+      });
+
+      it('THEN the peers are turbo and both test tools, each with its range', (): void => {
+        expect(manifest).toHaveProperty(['peerDependencies'], PEERS);
+      });
+
+      it('THEN both test tools are optional peers and turbo is a required one', (): void => {
+        expect(manifest).toHaveProperty(['peerDependenciesMeta'], OPTIONAL_PEERS);
+      });
+
+      it('THEN the description names both test tools', (): void => {
+        expect(manifest).toHaveProperty(['description'], DESCRIPTION);
+      });
+
+      it('THEN the keywords name both test tools', (): void => {
+        const keywords: unknown = expect.arrayContaining(['playwright', 'vitest']);
+
+        expect(manifest).toHaveProperty(['keywords'], keywords);
       });
 
       it('THEN no catalog specifier is left', (): void => {
@@ -165,11 +215,51 @@ describe('FEATURE: build package', (): void => {
       expect(files).toStrictEqual(expect.arrayContaining(ENTRY_FILES));
     });
 
-    it('WHEN schema.json is read THEN it describes the task field', async (): Promise<void> => {
-      const text = await readFile(join(outDir, 'schema.json'), 'utf8');
-      const schema: unknown = JSON.parse(text);
+    it.each(VITEST_FILES)('WHEN %s is read THEN it does not mention @playwright/test', async (file): Promise<void> => {
+      const text = await readFile(join(outDir, file), 'utf8');
 
-      expect(schema).toHaveProperty(['properties', 'task', 'type'], 'string');
+      expect(text).not.toContain('@playwright/test');
+    });
+
+    it.each(SETUP_PATH_SCRIPTS)(
+      'WHEN withAtomizer is loaded with %s THEN its global setup is the built module next to it',
+      async (_name, nodeArgs, specifier): Promise<void> => {
+        // Node resolves links in a module's own path, and the temp dir is one on macOS.
+        const setupPath = await realpath(join(outDir, 'vitest-global-setup.js'));
+
+        const { stdout } = await execFileAsync(process.execPath, [...nodeArgs, specifier], { cwd: outDir });
+
+        expect(stdout).toBe(setupPath);
+      }
+    );
+
+    describe('WHEN schema.json is read', (): void => {
+      let schema: unknown;
+
+      beforeAll(async (): Promise<void> => {
+        const text = await readFile(join(outDir, 'schema.json'), 'utf8');
+
+        schema = JSON.parse(text);
+      });
+
+      it('THEN it describes the task field', (): void => {
+        expect(schema).toHaveProperty(['properties', 'task', 'type'], 'string');
+      });
+
+      it('THEN the runner defaults to playwright', (): void => {
+        expect(schema).toHaveProperty(['properties', 'runner', 'default'], 'playwright');
+      });
+
+      it('THEN it describes the vitestConfig field', (): void => {
+        expect(schema).toHaveProperty(['properties', 'vitestConfig', 'description']);
+      });
+
+      it('THEN snapshotGlobs has no single default, and its description names the one of vitest', (): void => {
+        const description: unknown = expect.stringContaining('__snapshots__');
+
+        expect(schema).not.toHaveProperty(['properties', 'snapshotGlobs', 'default']);
+        expect(schema).toHaveProperty(['properties', 'snapshotGlobs', 'description'], description);
+      });
     });
 
     it('WHEN cli.js is read THEN it starts with a node shebang', async (): Promise<void> => {

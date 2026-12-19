@@ -50,7 +50,7 @@ export const toEnvironmentStrings = (env: NodeJS.ProcessEnv): string[] => {
 
 /** The launcher `Win32_Process.Create` starts in the package dir: the supervisor entry with `--spawn`, given `env` whole. */
 export const toSupervisorLaunch = (start: SupervisorStart, env: NodeJS.ProcessEnv): WindowsLaunch => {
-  const args = [start.execPath, start.supervisorPath, SUPERVISOR_SPAWN_FLAG, start.packageDir, start.configFile];
+  const args = [start.execPath, start.supervisorPath, SUPERVISOR_SPAWN_FLAG, start.packageDir, start.configFile, ...start.runnerArgs];
   const commandLine = args.map(quoteWindowsArg).join(' ');
   const environment = toEnvironmentStrings(env);
   const launch: WindowsLaunch = { commandLine, cwd: start.packageDir, env: environment };

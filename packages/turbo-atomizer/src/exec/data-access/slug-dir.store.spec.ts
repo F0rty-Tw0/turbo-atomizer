@@ -21,7 +21,7 @@ describe('FEATURE: slug dir store', (): void => {
 
   describe('GIVEN a package without .atomizer/', (): void => {
     it('WHEN the slug dir is reset THEN it exists and is empty', async (): Promise<void> => {
-      const paths = await resetSlugDir(packageDir, 'tests-a-spec-ts-abc123');
+      const paths = await resetSlugDir(packageDir, 'tests-a-spec-ts-abc123', 'blob.zip');
 
       const entries = await readdir(paths.dir);
 
@@ -41,9 +41,15 @@ describe('FEATURE: slug dir store', (): void => {
         count: join(dir, 'count.json')
       };
 
-      const paths = await resetSlugDir(packageDir, 'slug');
+      const paths = await resetSlugDir(packageDir, 'slug', 'blob.zip');
 
       expect(paths).toStrictEqual(expected);
+    });
+
+    it('WHEN the blob file is blob.json THEN the blob path ends in it', async (): Promise<void> => {
+      const paths = await resetSlugDir(packageDir, 'slug', 'blob.json');
+
+      expect(paths.blob).toBe(join(packageDir, '.atomizer/slug/blob.json'));
     });
   });
 
@@ -54,7 +60,7 @@ describe('FEATURE: slug dir store', (): void => {
 
       await mkdir(join(dir, 'html'), { recursive: true });
       await writeFile(staleFile, 'stale');
-      await resetSlugDir(packageDir, 'slug');
+      await resetSlugDir(packageDir, 'slug', 'blob.zip');
 
       const isStale = existsSync(staleFile);
 
@@ -64,7 +70,7 @@ describe('FEATURE: slug dir store', (): void => {
 
   describe('GIVEN a reset slug dir', (): void => {
     it('WHEN the test list is written THEN it holds the list line', async (): Promise<void> => {
-      const paths = await resetSlugDir(packageDir, 'slug');
+      const paths = await resetSlugDir(packageDir, 'slug', 'blob.zip');
 
       await writeTestList(paths, 'nested/c.spec.ts');
 

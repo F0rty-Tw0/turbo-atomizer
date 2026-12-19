@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { loadAtomizerConfig } from './atomizer-config.ts';
@@ -25,16 +27,17 @@ describe('FEATURE: atomizer config loading', (): void => {
         const server = { idleMs: 5000 };
         const uncached = { patterns: ['**/*.live.spec.ts'] };
         const expected: AtomizerConfig = {
+          configFile: 'playwright.config.mjs',
           dependsOn: ['^build'],
           env: [],
           extraInputs: [],
           failOnFlaky: true,
           generatedPackage: 'tools/custom-atoms',
           passThroughEnv: [],
-          playwrightConfig: 'playwright.config.mjs',
+          runner: 'playwright',
           server,
           snapshotGlobs: ['**/*-snapshots/**'],
-          specGlobs: ['**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
+          specGlobs: ['**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
           task: 'e2e',
           uncached
         };
@@ -57,7 +60,8 @@ describe('FEATURE: atomizer config loading', (): void => {
       it('THEN the key fields are applied', async (): Promise<void> => {
         const loaded = await loadAtomizerConfig(configFixtureDir('package-json-config'));
 
-        expect(loaded.config).toMatchObject({ playwrightConfig: 'e2e.config.ts', task: 'smoke' });
+        expect(loaded.config).toMatchObject({ configFile: 'e2e.config.ts', runner: 'playwright', task: 'smoke' });
+        expect(loaded.config).not.toHaveProperty('playwrightConfig');
       });
 
       it('THEN generatedPackage is not marked as set, since the key leaves it out', async (): Promise<void> => {
@@ -66,6 +70,24 @@ describe('FEATURE: atomizer config loading', (): void => {
         expect(loaded.hasGeneratedPackage).toBe(false);
       });
     });
+  });
+
+  describe('GIVEN packages with and without their own config file field', (): void => {
+    const ownFieldCases = [
+      { fixture: 'package-json-config', hasConfigFileField: true },
+      { fixture: 'vitest-custom', hasConfigFileField: true },
+      { fixture: 'vitest-config', hasConfigFileField: false },
+      { fixture: 'no-config', hasConfigFileField: false }
+    ];
+
+    it.each(ownFieldCases)(
+      'WHEN the config of $fixture is loaded THEN hasConfigFileField is $hasConfigFileField',
+      async ({ fixture, hasConfigFileField }): Promise<void> => {
+        const loaded = await loadAtomizerConfig(configFixtureDir(fixture));
+
+        expect(loaded.hasConfigFileField).toBe(hasConfigFileField);
+      }
+    );
   });
 
   describe('GIVEN a package with both turbo-atomizer.json and a package.json key', (): void => {
@@ -88,16 +110,17 @@ describe('FEATURE: atomizer config loading', (): void => {
         const server = { idleMs: 5000 };
         const uncached = { patterns: [] };
         const expected: AtomizerConfig = {
+          configFile: 'playwright.config.ts',
           dependsOn: ['^build'],
           env: [],
           extraInputs: [],
           failOnFlaky: false,
           generatedPackage: 'tools/no-config-atoms',
           passThroughEnv: [],
-          playwrightConfig: 'playwright.config.ts',
+          runner: 'playwright',
           server,
           snapshotGlobs: ['**/*-snapshots/**'],
-          specGlobs: ['**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
+          specGlobs: ['**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
           task: 'e2e-ci',
           uncached
         };
@@ -107,6 +130,59 @@ describe('FEATURE: atomizer config loading', (): void => {
         expect(loaded.config).toStrictEqual(expected);
       });
     });
+  });
+
+  describe('GIVEN a package that uses the vitest runner', (): void => {
+    const vitestSnapshotGlobs = ['**/__snapshots__/**/*.snap'];
+    const vitestCases = [
+      { configFile: 'vitest.config.mts', fixture: 'vitest-config', snapshotGlobs: vitestSnapshotGlobs },
+      { configFile: 'vite.config.ts', fixture: 'vitest-vite-only', snapshotGlobs: vitestSnapshotGlobs },
+      { configFile: 'unit.config.ts', fixture: 'vitest-custom', snapshotGlobs: ['snaps/**'] }
+    ];
+
+    it.each(vitestCases)(
+      'WHEN the config of $fixture is loaded THEN configFile is $configFile and snapshotGlobs is $snapshotGlobs',
+      async ({ configFile, fixture, snapshotGlobs }): Promise<void> => {
+        const { config } = await loadAtomizerConfig(configFixtureDir(fixture));
+
+        expect(config).toMatchObject({ runner: 'vitest', configFile, snapshotGlobs });
+        expect(config).not.toHaveProperty('vitestConfig');
+      }
+    );
+  });
+
+  describe('GIVEN a package that sets the config field of another runner', (): void => {
+    const wrongFieldCases = [
+      {
+        fixture: 'vitest-wrong-field',
+        message: '"playwrightConfig" needs "runner": "playwright"; this package uses "vitest"'
+      },
+      {
+        fixture: 'playwright-wrong-field',
+        message: '"vitestConfig" needs "runner": "vitest"; this package uses "playwright"'
+      }
+    ];
+
+    it.each(wrongFieldCases)(
+      'WHEN the config of $fixture is loaded THEN the error names the field and its runner',
+      async ({ fixture, message }): Promise<void> => {
+        const loading = loadAtomizerConfig(configFixtureDir(fixture));
+
+        await expect(loading).rejects.toBeInstanceOf(ConfigInvalidException);
+        await expect(loading).rejects.toThrow(message);
+      }
+    );
+
+    it.each(wrongFieldCases)(
+      'WHEN the config of $fixture is loaded THEN the error names the config file',
+      async ({ fixture }): Promise<void> => {
+        const packageDir = configFixtureDir(fixture);
+
+        const loading = loadAtomizerConfig(packageDir);
+
+        await expect(loading).rejects.toThrow(join(packageDir, 'turbo-atomizer.json'));
+      }
+    );
   });
 
   describe('GIVEN a turbo-atomizer.json with { "task": 3 }', (): void => {

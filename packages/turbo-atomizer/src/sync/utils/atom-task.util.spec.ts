@@ -5,7 +5,7 @@ import type { AtomizerConfig } from '../../shared/config/common/atomizer-config.
 import type { AtomTaskInput, TurboTask } from '../common/atom-task.type.ts';
 import { ATOMIZER_CONFIG_STUB, ATOM_TASK_INPUT_STUB } from '../test/stubs/atom-task.stub.ts';
 
-const SPEC_GLOB_EXCLUSION = '!**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}';
+const SPEC_GLOB_EXCLUSION = '!**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}';
 
 const inputWithConfig = (config: AtomizerConfig): AtomTaskInput => {
   const input: AtomTaskInput = { ...ATOM_TASK_INPUT_STUB, config };
@@ -99,12 +99,35 @@ describe('FEATURE: atom task', () => {
   describe('GIVEN a config without a blob reporter and with failOnFlaky', () => {
     it('WHEN its task is built THEN the command adds the blob flag before the config and the flaky flag after it', () => {
       const config: AtomizerConfig = { ...ATOMIZER_CONFIG_STUB, failOnFlaky: true };
-      const input: AtomTaskInput = { ...ATOM_TASK_INPUT_STUB, config, needsBlob: true };
+      const input: AtomTaskInput = { ...ATOM_TASK_INPUT_STUB, config, commandFlags: ['--atomizer-blob'] };
       const flags = ['--atomizer-blob', '--config=playwright.config.ts', '--fail-on-flaky-tests'];
 
       const { file } = buildAtomTask(input);
 
       expect(file.definition.command?.slice(5)).toStrictEqual(flags);
+    });
+  });
+
+  describe('GIVEN command flags, closing flags and failOnFlaky', () => {
+    it('WHEN its task is built THEN the command flags precede the config and the closing flags come last', () => {
+      const config: AtomizerConfig = { ...ATOMIZER_CONFIG_STUB, failOnFlaky: true };
+      const input: AtomTaskInput = { ...ATOM_TASK_INPUT_STUB, closingFlags: ['--last'], commandFlags: ['--first'], config };
+      const flags = ['--first', '--config=playwright.config.ts', '--fail-on-flaky-tests', '--last'];
+
+      const { file } = buildAtomTask(input);
+
+      expect(file.definition.command?.slice(5)).toStrictEqual(flags);
+    });
+  });
+
+  describe('GIVEN a runner with its own snapshot input', () => {
+    it('WHEN its task is built THEN the carrier hashes the own spec and that input', () => {
+      const carrierSnapshotInput = (taskPath: string): string => `snaps/${taskPath}`;
+      const input: AtomTaskInput = { ...ATOM_TASK_INPUT_STUB, carrierSnapshotInput };
+
+      const { carrier } = buildAtomTask(input);
+
+      expect(carrier.definition.inputs).toStrictEqual(['tests/login.spec.ts', 'snaps/tests/login.spec.ts']);
     });
   });
 

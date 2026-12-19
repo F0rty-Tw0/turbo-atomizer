@@ -1,4 +1,4 @@
-export type FixtureName = 'npm-basic' | 'pnpm-basic' | 'two-servers';
+export type FixtureName = 'npm-basic' | 'pnpm-basic' | 'two-servers' | 'vitest-basic' | 'vitest-basic-npm';
 
 export type PackageManager = 'npm' | 'pnpm';
 

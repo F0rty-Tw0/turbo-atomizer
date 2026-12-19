@@ -6,7 +6,8 @@ import {
   PLAYWRIGHT_JSON_OUTPUT_FILE_ENV,
   PLAYWRIGHT_JUNIT_OUTPUT_FILE_ENV
 } from '../../shared/playwright/common/playwright.const.ts';
-import type { ExecArgs, SlugPaths } from '../common/exec.type.ts';
+import type { RunnerExecArgs } from '../../shared/runner/common/runner.type.ts';
+import type { SlugPaths } from '../common/exec.type.ts';
 
 const blobReporters = (needsBlob: boolean): string[] => {
   if (!needsBlob) return [];
@@ -14,7 +15,7 @@ const blobReporters = (needsBlob: boolean): string[] => {
   return ['blob'];
 };
 
-const reporterList = (execArgs: ExecArgs, countReporterPath: string): string => {
+const reporterList = (execArgs: RunnerExecArgs, countReporterPath: string): string => {
   const blob = blobReporters(execArgs.needsBlob);
   const reporters = [...blob, countReporterPath, ...execArgs.forwardedReporters];
 
@@ -22,18 +23,10 @@ const reporterList = (execArgs: ExecArgs, countReporterPath: string): string => 
 };
 
 /** `playwright test` args after the bin: the slug's list and output dir, the joined `--add-reporter`, then fixed and forwarded args. */
-export const toPlaywrightTestArgs = (execArgs: ExecArgs, paths: SlugPaths, countReporterPath: string): string[] => {
+export const toPlaywrightTestArgs = (execArgs: RunnerExecArgs, paths: SlugPaths, countReporterPath: string): string[] => {
   const reporters = reporterList(execArgs, countReporterPath);
 
-  return [
-    'test',
-    '--test-list',
-    paths.testList,
-    '--output',
-    paths.testResults,
-    `--add-reporter=${reporters}`,
-    ...execArgs.playwrightArgs
-  ];
+  return ['test', '--test-list', paths.testList, '--output', paths.testResults, `--add-reporter=${reporters}`, ...execArgs.runnerArgs];
 };
 
 /** Spec §6.3 step 6: base env, then the server lease env, then the atomizer values. */
