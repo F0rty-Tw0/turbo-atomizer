@@ -21,8 +21,6 @@ catalogs:
     lint-suite: '3.0.4'
     prettier: '3.10.3'
     turbo: '2.11.17'
-    # The npm version, not the workspace package: it runs this repo's own e2e suite
-    turbo-atomizer: '0.1.1'
     # TS 6 stays for typescript-eslint and editors; TS 7 runs typecheck and declaration emit.
     typescript: '6.0.3'
     typescript7: 'npm:typescript@7.1.2'
@@ -40,5 +38,3 @@ catalog:
 allowBuilds:
   esbuild: true
   unrs-resolver: true
-minimumReleaseAgeExclude:
-  - turbo-atomizer@0.1.1

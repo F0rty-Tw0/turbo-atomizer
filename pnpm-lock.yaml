@@ -207,9 +207,6 @@ catalogs:
     turbo:
       specifier: 2.11.17
       version: 2.11.17
-    turbo-atomizer:
-      specifier: 0.1.1
-      version: 0.1.1
     typescript:
       specifier: 6.0.3
       version: 6.0.3
@@ -302,8 +299,8 @@ importers:
   packages/turbo-atomizer-e2e:
     devDependencies:
       turbo-atomizer:
-        specifier: catalog:dev
-        version: 0.1.1(@playwright/test@1.66.1)(turbo@2.11.17)(vitest@5.1.2(@types/node@24.19.5)(vite@8.3.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))
+        specifier: workspace:*
+        version: link:../turbo-atomizer
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@24.19.5)(vite@8.3.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -2438,20 +2435,6 @@ packages:
 
   tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
-
-  turbo-atomizer@0.1.1:
-    resolution: {integrity: sha512-zacuMjxh5MX7NTTd27DLN6xTOPb1v0E0L+LZ2GWV1uiU39Y+tOsm0EBrHp1GBfP+gkCQCbs50k+rNiTw1E2KEw==}
-    engines: {node: '>=24'}
-    hasBin: true
-    peerDependencies:
-      '@playwright/test': '>=1.66.1'
-      turbo: '>=2.11.17 <2.12.0'
-      vitest: '>=5.1.2 <6'
-    peerDependenciesMeta:
-      '@playwright/test':
-        optional: true
-      vitest:
-        optional: true
 
   turbo@2.11.17:
     resolution: {integrity: sha512-ISA2d/v3zKaj1OCzV+KX6kAzjU44x0+1p6YrP+NYWzxm7L4CoXwxFAJhzpWEsMmTwOs8bFiV8ms8olpu8QTY0w==}
@@ -4612,16 +4595,6 @@ snapshots:
       typescript: 6.0.3
 
   tslib@2.8.1: {}
-
-  turbo-atomizer@0.1.1(@playwright/test@1.66.1)(turbo@2.11.17)(vitest@5.1.2(@types/node@24.19.5)(vite@8.3.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))):
-    dependencies:
-      jsonc-parser: 3.3.1
-      turbo: 2.11.17
-      yaml: 2.9.1
-      zod: 4.6.7
-    optionalDependencies:
-      '@playwright/test': 1.66.1
-      vitest: 5.1.2(@types/node@24.19.5)(vite@8.3.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   turbo@2.11.17:
     optionalDependencies:
