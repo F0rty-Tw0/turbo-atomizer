@@ -13,6 +13,7 @@ import { startVitest } from './test/utils/vitest-run.spec.util.ts';
 const IS_WINDOWS = process.platform === 'win32';
 const RUN_TIMEOUT_MS = 60_000;
 const STOP_TIMEOUT_MS = 5000;
+const SPEC_FILE = 'src/server.spec.ts';
 const POLL = { interval: 50, timeout: 30_000 };
 const EXITS = [
   ['SIGINT', 130],
@@ -56,7 +57,11 @@ describe.skipIf(IS_WINDOWS)('FEATURE: vitest global setup on signals and reruns'
 
   describe('GIVEN a plain run with a test in progress and a server that only SIGKILL ends', (): void => {
     it.each(EXITS)('WHEN %s arrives THEN the server is stopped and the exit code is %i', async (signal, exitCode): Promise<void> => {
-      run = startVitest(copy.directory, ['run'], { ...env, ['ATOMIZER_FIXTURE_HOLD']: '1', ['ATOMIZER_FIXTURE_SERVER']: 'stubborn' });
+      run = startVitest(copy.directory, ['run', SPEC_FILE], {
+        ...env,
+        ['ATOMIZER_FIXTURE_HOLD']: '1',
+        ['ATOMIZER_FIXTURE_SERVER']: 'stubborn'
+      });
       await waitForLines('runs.log', 1);
       run.child.kill(signal);
 
@@ -73,7 +78,7 @@ describe.skipIf(IS_WINDOWS)('FEATURE: vitest global setup on signals and reruns'
     it.each(EXITS)(
       'WHEN %s arrives THEN the servers of both are stopped and the exit code is %i',
       async (signal, exitCode): Promise<void> => {
-        run = startVitest(copy.directory, ['run'], {
+        run = startVitest(copy.directory, ['run', SPEC_FILE], {
           ...env,
           ['ATOMIZER_FIXTURE_FORM']: 'own-servers',
           ['ATOMIZER_FIXTURE_HOLD']: '1'
@@ -93,7 +98,7 @@ describe.skipIf(IS_WINDOWS)('FEATURE: vitest global setup on signals and reruns'
 
   describe('GIVEN a plain run whose server is still starting', (): void => {
     it('WHEN SIGINT arrives THEN the server is stopped and the exit code is 130', async (): Promise<void> => {
-      run = startVitest(copy.directory, ['run'], { ...env, ['ATOMIZER_FIXTURE_SERVER']: 'slow' });
+      run = startVitest(copy.directory, ['run', SPEC_FILE], { ...env, ['ATOMIZER_FIXTURE_SERVER']: 'slow' });
       await waitForLines('starts.log', 1);
       run.child.kill('SIGINT');
 
@@ -108,9 +113,9 @@ describe.skipIf(IS_WINDOWS)('FEATURE: vitest global setup on signals and reruns'
 
   describe('GIVEN vitest in watch mode after its first run', (): void => {
     it('WHEN a spec changes THEN it runs again on the same server, which stops with vitest', async (): Promise<void> => {
-      run = startVitest(copy.directory, ['watch'], env);
+      run = startVitest(copy.directory, ['watch', SPEC_FILE], env);
       await waitForLines('runs.log', 1);
-      await appendFile(join(copy.directory, 'src/server.spec.ts'), '// changed\n');
+      await appendFile(join(copy.directory, SPEC_FILE), '// changed\n');
       await waitForLines('runs.log', 2);
 
       const pids = await startedPids(copy.directory);

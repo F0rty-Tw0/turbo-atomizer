@@ -13,6 +13,7 @@ import { startVitest } from './test/utils/vitest-run.spec.util.ts';
 
 const RUN_TIMEOUT_MS = 60_000;
 const STOP_TIMEOUT_MS = 5000;
+const SPEC_FILE = 'src/server.spec.ts';
 
 describe('FEATURE: vitest global setup', { timeout: RUN_TIMEOUT_MS }, (): void => {
   let copy: FixtureCopy;
@@ -20,7 +21,7 @@ describe('FEATURE: vitest global setup', { timeout: RUN_TIMEOUT_MS }, (): void =
   let port = '';
 
   const runPlain = async (extraEnv: Record<string, string>): Promise<VitestRunResult> => {
-    return startVitest(copy.directory, ['run'], { ...env, ...extraEnv }).finished;
+    return startVitest(copy.directory, ['run', SPEC_FILE], { ...env, ...extraEnv }).finished;
   };
 
   const readRuns = async (): Promise<string | undefined> => {
