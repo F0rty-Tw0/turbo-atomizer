@@ -10,6 +10,7 @@ Commands:
 Options:
   --package <dir>         Test package to target (default: every configured package; init: the cwd)
   --generated-dir <dir>   init only: directory of the generated package
+  --runner <name>         init only: playwright or vitest (default: found from the config file)
   --check                 sync only: exit 1 instead of writing when the generated file is stale
   --version               Print the version
   --help                  Print this help

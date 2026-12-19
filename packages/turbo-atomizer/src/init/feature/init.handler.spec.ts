@@ -62,5 +62,12 @@ describe('FEATURE: init handler', (): void => {
       },
       LIST_TIMEOUT_MS
     );
+
+    it('WHEN init runs for another runner than the configured one THEN the exit code is 1 and stderr names both', async (): Promise<void> => {
+      const exitCode = await initHandler([packageDir], { cliVersion: '0.1.0', entries: RUNNER_ENTRIES_STUB, runnerName: 'vitest' });
+
+      expect(exitCode).toBe(1);
+      expect(stderr).toHaveBeenCalledWith(expect.stringContaining('uses the playwright runner, but --runner is vitest'));
+    });
   });
 });

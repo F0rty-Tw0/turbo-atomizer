@@ -33,7 +33,7 @@ describe('FEATURE: CLI arguments', () => {
 
   describe('GIVEN the init command', () => {
     it('WHEN --package and --generated-dir are passed THEN both are read', () => {
-      const expected: CliCommand = { command: 'init', generatedDir: 'tools/e2e-atoms', package: 'apps/e' };
+      const expected: CliCommand = { command: 'init', generatedDir: 'tools/e2e-atoms', package: 'apps/e', runner: undefined };
 
       const command = parseCliArgs(['init', '--package', 'apps/e', '--generated-dir', 'tools/e2e-atoms']);
 
@@ -41,11 +41,27 @@ describe('FEATURE: CLI arguments', () => {
     });
 
     it('WHEN no option is passed THEN neither is set', () => {
-      const expected: CliCommand = { command: 'init', generatedDir: undefined, package: undefined };
+      const expected: CliCommand = { command: 'init', generatedDir: undefined, package: undefined, runner: undefined };
 
       const command = parseCliArgs(['init']);
 
       expect(command).toStrictEqual(expected);
+    });
+
+    it('WHEN --runner vitest is passed THEN the runner is read', () => {
+      const command = parseCliArgs(['init', '--runner', 'vitest']);
+
+      expect(command).toMatchObject({ command: 'init', runner: 'vitest' });
+    });
+
+    it('WHEN --runner names an unknown runner THEN a usage error with exit code 2 lists the known ones', () => {
+      const command = parseCliArgs(['init', '--runner', 'mocha']);
+
+      expect(command).toStrictEqual({
+        command: 'usage',
+        exitCode: 2,
+        message: `turbo-atomizer: unknown runner "mocha"; use playwright or vitest\n\n${CLI_USAGE}`
+      });
     });
   });
 
