@@ -55,6 +55,16 @@ describe('FEATURE: playwright file run', (): void => {
       expect(testList).toBe('a.spec.ts\n');
     });
 
+    it('WHEN the server lease has env THEN Playwright runs with it in the package dir', async (): Promise<void> => {
+      const leaseEnv = { leasedPort: '4200' };
+      const leasedRun: FileRun = { ...run, leaseEnv };
+      const env: unknown = expect.objectContaining(leaseEnv);
+
+      await runPlaywrightFile(COUNT_REPORTER_PATH, leasedRun);
+
+      expect(runPlaywrightTest).toHaveBeenCalledWith(expect.objectContaining({ cwd: dir, env }));
+    });
+
     it('WHEN it selected no tests THEN the file run exits 1 and asks for a sync', async (): Promise<void> => {
       await writeFile(run.paths.count, '{"selected":0}');
 
