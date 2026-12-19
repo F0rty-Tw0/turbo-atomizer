@@ -1,0 +1,10 @@
+{
+  "extends": ["//"],
+  "tags": ["atomizer:definitions"],
+  "tasks": {
+    "e2e-ci--src/a.spec.ts": { "tags": ["atomizer:e2e-ci"] },
+    "e2e-ci--src/b.spec.ts": { "tags": ["atomizer:e2e-ci"] },
+    "e2e-ci--src/c.spec.ts": { "tags": ["atomizer:e2e-ci"] },
+    "e2e-ci--all": { "dependsOn": ["e2e-ci--src/a.spec.ts", "e2e-ci--src/b.spec.ts", "e2e-ci--src/c.spec.ts"] }
+  }
+}

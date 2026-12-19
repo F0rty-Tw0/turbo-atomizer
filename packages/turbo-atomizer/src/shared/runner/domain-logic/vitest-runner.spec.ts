@@ -1,13 +1,16 @@
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createVitestRunner } from './vitest-runner.ts';
 import { ATOMIZER_METADATA_STUB } from '../../../sync/test/stubs/atomizer-metadata.stub.ts';
 import { fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
+import { mergeVitestReports } from '../../vitest/data-access/vitest-merge.process.ts';
 import { METADATA_ONLY } from '../common/runner.const.ts';
 import type { MergeInput } from '../common/runner.type.ts';
 import { RUNNER_ENTRIES_STUB } from '../test/stubs/runner.stub.ts';
+
+vi.mock(import('../../vitest/data-access/vitest-merge.process.ts'), { spy: true });
 
 const LIST_TIMEOUT_MS = 60_000;
 const CONFIG_FILE = 'vitest.config.ts';
@@ -77,7 +80,7 @@ describe('FEATURE: vitest runner', (): void => {
       LIST_TIMEOUT_MS
     );
 
-    it('WHEN its reports are merged THEN it rejects, because that is not supported yet', async (): Promise<void> => {
+    it('WHEN its reports are merged THEN the merge script gets the input and its exit code is returned', async (): Promise<void> => {
       const input: MergeInput = {
         blobDir: join(packageDir, 'blobs'),
         configFile: CONFIG_FILE,
@@ -86,7 +89,12 @@ describe('FEATURE: vitest runner', (): void => {
         rootDir: packageDir
       };
 
-      await expect(runner.mergeReports(input)).rejects.toThrow('merge-reports does not support vitest yet');
+      vi.mocked(mergeVitestReports).mockResolvedValueOnce(3);
+
+      const exitCode = await runner.mergeReports(input);
+
+      expect(exitCode).toBe(3);
+      expect(mergeVitestReports).toHaveBeenCalledExactlyOnceWith(RUNNER_ENTRIES_STUB.vitestMerge, input);
     });
   });
 });
