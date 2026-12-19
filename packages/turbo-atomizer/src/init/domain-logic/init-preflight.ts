@@ -1,11 +1,9 @@
 import { existsSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
+import { resolveInitRunner } from './init-runner.ts';
 import type { LoadedAtomizerConfig } from '../../shared/config/common/atomizer-config.type.ts';
-import { findRunnerConfig } from '../../shared/config/data-access/atomizer-config.store.ts';
-import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
 import type { Runner } from '../../shared/runner/common/runner.type.ts';
-import { getRunner } from '../../shared/runner/domain-logic/runner-registry.ts';
 import { readTurboJson } from '../../shared/turbo/data-access/turbo-json.store.ts';
 import { findWorkspaceRoot } from '../../shared/turbo/data-access/workspace-root.store.ts';
 import { PeerVersionException } from '../../shared/workspace/common/peer-version.exception.ts';
@@ -45,13 +43,7 @@ const readPeerWarnings = async (
   return findings.map((finding): string => finding.message);
 };
 
-const requireTestPackage = async (packageDir: string, runner: Runner): Promise<TestPackage> => {
-  const runnerConfig = findRunnerConfig(packageDir, runner);
-
-  if (runnerConfig === undefined) {
-    throw new InitConflictException(packageDir, 'has no playwright.config.*; run init in the test package or pass --package <dir>.');
-  }
-
+const requireTestPackage = async (packageDir: string): Promise<TestPackage> => {
   const name = await readPackageName(packageDir);
 
   if (name === undefined) {
@@ -79,7 +71,12 @@ const requireDirInsideRoot = (root: string, generated: GeneratedPackage): void =
 };
 
 /** Step 4: `--generated-dir`, else the configured `generatedPackage`, else `tools/<dir>-atoms`; the two given dirs must agree. */
-const resolveGenerated = (root: string, testPackage: TestPackage, loaded: LoadedAtomizerConfig, generatedDir?: string): GeneratedPackage => {
+const resolveGenerated = (
+  root: string,
+  testPackage: TestPackage,
+  loaded: LoadedAtomizerConfig,
+  generatedDir?: string
+): GeneratedPackage => {
   const configuredDir = loaded.hasGeneratedPackage ? loaded.config.generatedPackage : undefined;
   const generated = generatedPackageFor(testPackage.name, testPackage.dir, generatedDir ?? configuredDir);
 
@@ -145,9 +142,8 @@ export const planInit = async (options: InitOptions, readVersions: PeerVersionsR
   const packageDir = resolve(options.packageDir);
   const root = await findWorkspaceRoot(packageDir);
   const pm = detectPackageManager(root);
-  const loaded = await loadAtomizerConfig(packageDir);
-  const runner = getRunner(loaded.config.runner, options.entries);
-  const testPackage = await requireTestPackage(packageDir, runner);
+  const { loaded, runner } = await resolveInitRunner(packageDir, options);
+  const testPackage = await requireTestPackage(packageDir);
   const warnings = await readPeerWarnings(root, packageDir, runner, readVersions);
   const generated = resolveGenerated(root, testPackage, loaded, options.generatedDir);
 
