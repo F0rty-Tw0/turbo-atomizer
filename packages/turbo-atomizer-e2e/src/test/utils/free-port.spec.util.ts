@@ -35,7 +35,7 @@ const releasePort = async (server: Server): Promise<number> => {
 };
 
 /** The ports of the spec file that runs now. Vitest sets its path while a test or a hook runs, so this is not read at import. */
-const currentPortRange = (): PortRange => {
+export const currentPortRange = (): PortRange => {
   const { testPath } = expect.getState();
 
   if (testPath === undefined) throw new Error('freePorts works only while a test or a hook runs');
