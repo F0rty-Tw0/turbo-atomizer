@@ -26,6 +26,7 @@ export class SupervisorLoop {
   private readonly clients = new Set<Socket>();
   private readonly finish: () => void;
   private state: SupervisorState = INITIAL_SUPERVISOR_STATE;
+  private isEnding = false;
   /** Every server that was spawned and not stopped yet, with the function that releases its guard. */
   private servers = new Map<RunningServer, () => void>();
   private stopping: Promise<void> = Promise.resolve();
@@ -56,13 +57,12 @@ export class SupervisorLoop {
   }
 
   /**
-   * For a signal, which stops the servers through their guards: drops every client without an answer, so its task tries
-   * again, and ignores every later event. `done` does not settle for it.
+   * For a signal, which stops the servers through their guards and then ends the process. Until then every waiting or new
+   * client only hears `starting`; the end hangs up on it, and its task tries again. `done` need not settle for it.
    */
   public abandon(): void {
-    this.state = { ...this.state, phase: 'stopped' };
-
-    for (const client of this.clients) client.destroy();
+    this.isEnding = true;
+    this.state = { ...this.state, phase: 'stopping', message: STARTING_MESSAGE };
   }
 
   /** Spec §7 handshake: no reply and no lease until the client's nonce arrives; the proof is then the first line it reads. */
@@ -91,6 +91,8 @@ export class SupervisorLoop {
   };
 
   private dispatch(event: SupervisorEvent, client?: Socket): void {
+    if (this.isEnding && event.type !== 'connect') return;
+
     const transition = reduceSupervisor(this.state, event);
 
     this.state = transition.state;

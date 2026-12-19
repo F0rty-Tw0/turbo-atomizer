@@ -47,16 +47,18 @@ export const runSupervisor = async (packageDir: string, configFile: string, log:
     return;
   }
 
-  /** The lock stays until the process ends: the next supervisor must not start while these servers still hold their ports. */
-  const stopAnswering = async (): Promise<void> => {
-    server.close();
+  /**
+   * The lock stays until the process ends: the next supervisor must not start while these servers still hold their ports.
+   * The socket stays open too, since a file task does not wait long for a supervisor that nobody can reach.
+   */
+  const abandon = async (): Promise<void> => {
     loop.abandon();
 
     return Promise.resolve();
   };
 
   // Before the first spawn, so that a signal during a spawn cannot end the process without that server
-  const restoreSignals = takeOverTermination(stopAnswering);
+  const restoreSignals = takeOverTermination(abandon);
 
   await rotateServerLog(root);
   log.write(`[turbo-atomizer] supervisor ${String(process.pid)} listening on ${socketPath}\n`);

@@ -187,6 +187,27 @@ describe.skipIf(IS_WINDOWS)('FEATURE: supervisor on signals', { timeout: RUN_TIM
     });
   });
 
+  // Longer than a file task keeps spawning supervisors while none listens
+  describe('GIVEN a supervisor with a web server that takes 7 seconds to stop', (): void => {
+    beforeEach((): void => startSupervisor('long-stop'));
+
+    it('WHEN it gets SIGTERM while one file task waits and another one starts THEN the next supervisor serves both', async (): Promise<void> => {
+      await untilListening();
+
+      const waiting = lease();
+
+      await untilSpawned();
+      supervisor.kill('SIGTERM');
+
+      const held = await Promise.all([waiting, lease()]);
+      const pids = await startedPids(copy.directory);
+      const alive = pids.map(isAlive);
+
+      held.forEach(({ release }): void => release());
+      expect(alive).toStrictEqual([false, true]);
+    });
+  });
+
   describe('GIVEN a supervisor with a web server that takes a second to stop and a quick one', (): void => {
     beforeEach((): void => startSupervisor('slow-stop-and-quick'));
 
