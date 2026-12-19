@@ -46,7 +46,7 @@ const snapshotFindings = (metadata: AtomizerMetadata): DoctorFinding[] => {
 };
 
 /** Checks the `withAtomizer` metadata: unshareable web servers, setup projects, custom snapshot paths and custom reporters. */
-export const checkMetadata = (metadata: AtomizerMetadata): DoctorFinding[] => {
+const checkMetadata = (metadata: AtomizerMetadata): DoctorFinding[] => {
   const serverFindings = metadata.webServers.filter(isUnshareable).map(unshareableFinding);
   const setupProjectFindings = setupFindings(metadata.setupProjects);
   const snapshotPathFindings = snapshotFindings(metadata);
