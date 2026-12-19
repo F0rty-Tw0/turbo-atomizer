@@ -28,13 +28,16 @@ One unit spec: `pnpm --filter turbo-atomizer exec vitest run --config vitest.con
 
 Entry points in `packages/turbo-atomizer/src`:
 
-| File                                            | Runs as                                                         |
-| ----------------------------------------------- | --------------------------------------------------------------- |
-| `cli.ts`                                        | The `turbo-atomizer` command                                    |
-| `playwright.ts`, `index.ts`                     | `withAtomizer`, the public API                                  |
-| `exec.ts`                                       | The command of every generated file task                        |
-| `supervisor.ts`                                 | The detached process that shares web servers between file tasks |
-| `count-reporter.ts`, `merge-status-reporter.ts` | Playwright reporters, loaded by path                            |
+| File                                                 | Runs as                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------ |
+| `cli.ts`                                             | The `turbo-atomizer` command                                             |
+| `playwright.ts`, `index.ts`                          | `withAtomizer`, the public API                                           |
+| `vitest.ts`                                          | `withAtomizer` for vitest, the public API                                |
+| `vitest-global-setup.ts`                             | vitest global setup that starts and stops the web servers of a plain run |
+| `exec.ts`                                            | The command of every generated file task                                 |
+| `supervisor.ts`                                      | The detached process that shares web servers between file tasks          |
+| `count-reporter.ts`, `merge-status-reporter.ts`      | Playwright reporters, loaded by path                                     |
+| `vitest-list.ts`, `vitest-run.ts`, `vitest-merge.ts` | Child processes that list, run and merge through vitest's Node API       |
 
 Each feature folder (`affected`, `doctor`, `exec`, `init`, `reports`, `server`, `sync`, and the ones in `shared`) uses these layers:
 

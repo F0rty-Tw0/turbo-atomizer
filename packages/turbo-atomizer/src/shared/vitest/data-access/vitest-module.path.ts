@@ -1,39 +1,14 @@
-import { createRequire, findPackageJSON } from 'node:module';
-import { resolve } from 'node:path';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 import type * as vitestConfig from 'vitest/config';
 import type * as vitestNode from 'vitest/node';
 
+import { resolveRunnerManifest } from '../../runner/data-access/runner-manifest.path.ts';
+
 type VitestModules = {
   readonly config: typeof vitestConfig;
   readonly node: typeof vitestNode;
-};
-
-const findVitestManifest = (packageDir: string): string | undefined => {
-  const base = pathToFileURL(resolve(packageDir, 'package.json'));
-
-  return findPackageJSON('vitest', base);
-};
-
-/**
- * The `package.json` of the vitest that `packageDir` resolves; throws when it has none.
- * `createRequire(packageDir)` alone also searches `NODE_PATH`. The bin shims of pnpm set it to their own store, so a package
- * without vitest would get some other package's copy.
- */
-export const resolveVitestManifest = (packageDir: string): string => {
-  const message = `vitest is not installed in ${packageDir}`;
-  let manifestPath: string | undefined;
-
-  try {
-    manifestPath = findVitestManifest(packageDir);
-  } catch (error) {
-    throw new Error(message, { cause: error });
-  }
-
-  if (manifestPath === undefined) throw new Error(message);
-
-  return manifestPath;
 };
 
 /**
@@ -42,7 +17,7 @@ export const resolveVitestManifest = (packageDir: string): string => {
  * `ERR_REQUIRE_ESM_RACE_CONDITION`.
  */
 export const loadVitest = async (packageDir: string): Promise<VitestModules> => {
-  const manifestPath = resolveVitestManifest(packageDir);
+  const manifestPath = resolveRunnerManifest('vitest', packageDir);
   const require = createRequire(manifestPath);
   const nodeUrl = pathToFileURL(require.resolve('vitest/node'));
   const configUrl = pathToFileURL(require.resolve('vitest/config'));

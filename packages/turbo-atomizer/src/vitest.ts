@@ -33,7 +33,7 @@ const toVitestServerFacts = (webServer: AtomizerOptions['webServer']): VitestSer
  * In a plain run (`vitest`, `vitest run`, an editor) it starts the servers before the first test and stops them when vitest
  * ends. Files that run as their own turbo task share one server instead.
  *
- * @param config - The root config: an object, a promise of one, or a function. Wrap the outermost value, not a single project.
+ * @param config - The root config: an object, a promise of one, or a function. Wrap the whole config, not a single inline project.
  * @param options - The web servers, with the fields of Playwright's `webServer`.
  * @returns A config of the same type, for `export default`.
  *
