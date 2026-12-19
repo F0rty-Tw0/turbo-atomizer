@@ -63,4 +63,17 @@ describe('FEATURE: doctor a package whose config cannot be listed', (): void => 
     },
     RUN_TIMEOUT_MS
   );
+
+  it(
+    'GIVEN a vitest below the minimum in a package without a name WHEN doctor runs THEN the missing name is the error',
+    async (): Promise<void> => {
+      await installOldVitest('3.2.4');
+      await writeFile(join(packageDir, 'package.json'), '{ "private": true }\n');
+
+      const running = doctorPackage(packageDir, doctorDepsMock());
+
+      await expect(running).rejects.toThrow('has no name');
+    },
+    RUN_TIMEOUT_MS
+  );
 });

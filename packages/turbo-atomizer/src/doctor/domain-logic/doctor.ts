@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 
 import { gatherDoctorFacts } from './doctor-facts.ts';
 import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
+import { RunnerListException } from '../../shared/runner/common/runner-list.exception.ts';
 import { getRunner } from '../../shared/runner/domain-logic/runner-registry.ts';
 import { turboQueryFileDeps, turboQueryPackageTasks } from '../../shared/turbo/data-access/turbo-query.process.ts';
 import type { DoctorDeps } from '../common/doctor-facts.type.ts';
@@ -37,6 +38,8 @@ export const doctorPackage = async (packageDir: string, deps: DoctorDeps): Promi
   try {
     return await checkPackage(packageDir, deps);
   } catch (error) {
+    if (!(error instanceof RunnerListException)) throw error;
+
     const findings = await unsupportedRunnerFindings(resolve(packageDir), deps);
 
     if (findings.length === 0) throw error;
