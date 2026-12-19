@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { E2E_HANG_ENV, TEST_PACKAGE_DIR, VITEST_BASIC_SPECS } from './test/common/fixture-workspace.const.ts';
-import type { FixtureCase, FixtureWorkspace } from './test/common/fixture-workspace.type.ts';
+import type { FixtureCase, FixtureWorkspace, RunningCommand } from './test/common/fixture-workspace.type.ts';
 import { isPmSelected } from './test/utils/e2e-env.spec.util.ts';
 import { createFixtureWorkspace } from './test/utils/fixture-workspace.spec.util.ts';
 import { startPlainVitest } from './test/utils/plain-vitest.spec.util.ts';
@@ -41,15 +41,21 @@ const isGone = async (pid: number): Promise<boolean> => {
   return pollUntil(check, EXIT_TIMEOUT_MS, `the exit of web server ${String(pid)}`);
 };
 
-/** Waits until a test of a run with `ATOMIZER_E2E_HANG` is held open. */
-const waitForHeldTest = async (root: string): Promise<void> => {
+/** Waits until a test of `running`, a run with `ATOMIZER_E2E_HANG`, is held open; throws with its output when it ends before that. */
+const waitForHeldTest = async (root: string, running: RunningCommand): Promise<void> => {
   const check = async (): Promise<number | undefined> => {
     const [pid] = await startedPids(root, 'holds');
 
     return pid;
   };
 
-  await pollUntil(check, HOLD_TIMEOUT_MS, 'a held test');
+  const failOnEnd = async (): Promise<never> => {
+    const result = await running.result;
+
+    throw new Error(`vitest ended before a test was held open\n${outputOf(result)}`);
+  };
+
+  await Promise.race([pollUntil(check, HOLD_TIMEOUT_MS, 'a held test'), failOnEnd()]);
 };
 
 describe('FEATURE: vitest web servers, init and doctor', (): void => {
@@ -119,7 +125,7 @@ describe('FEATURE: vitest web servers, init and doctor', (): void => {
           const before = await startCount(workspace.root, 'starts');
           const running = startPlainVitest(workspace.root, ['run'], { [E2E_HANG_ENV]: '1' });
 
-          await waitForHeldTest(workspace.root);
+          await waitForHeldTest(workspace.root, running);
           process.kill(running.pid, 'SIGINT');
 
           const result = await running.result;
