@@ -30,8 +30,3 @@ export type WebServerOptions = {
   /** The server is ready when its output matches. Named groups reach the tests as upper-cased environment variables. */
   readonly wait?: WaitOptions | undefined;
 };
-
-export type AtomizerOptions = {
-  /** One server or several; several start in order, each after the one before it is ready. */
-  readonly webServer?: WebServerOptions | WebServerOptions[] | undefined;
-};
