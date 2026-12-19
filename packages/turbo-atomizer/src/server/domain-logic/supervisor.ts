@@ -9,6 +9,7 @@ import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-co
 import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import type { SupervisorLoopOptions } from '../common/server.type.ts';
 import { rotateServerLog } from '../data-access/supervisor.process.ts';
+import { takeOverTermination } from '../data-access/termination.process.ts';
 
 type SupervisorSettings = Pick<SupervisorLoopOptions, 'idleMs' | 'startupFailure'>;
 
@@ -46,10 +47,24 @@ export const runSupervisor = async (packageDir: string, configFile: string, log:
     return;
   }
 
+  /**
+   * The lock stays until the process ends: the next supervisor must not start while these servers still hold their ports.
+   * The socket stays open too, since a file task does not wait long for a supervisor that nobody can reach.
+   */
+  const abandon = async (): Promise<void> => {
+    loop.abandon();
+
+    return Promise.resolve();
+  };
+
+  // Before the first spawn, so that a signal during a spawn cannot end the process without that server
+  const restoreSignals = takeOverTermination(abandon);
+
   await rotateServerLog(root);
   log.write(`[turbo-atomizer] supervisor ${String(process.pid)} listening on ${socketPath}\n`);
   loop.start();
   await loop.done;
   await releaseRendezvous(server, socketPath);
+  restoreSignals();
   log.write(`[turbo-atomizer] supervisor ${String(process.pid)} exited\n`);
 };

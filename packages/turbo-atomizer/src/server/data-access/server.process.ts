@@ -2,6 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
 
+import { takeOverTermination } from './termination.process.ts';
 import { DEFAULT_GRACEFUL_SHUTDOWN, EXIT_TASKKILL_TIMEOUT_MS } from '../common/server.const.ts';
 import type { RunningServer, ServerChild } from '../common/server.type.ts';
 
@@ -30,8 +31,9 @@ export const spawnServer = (command: string, cwd: string, env: Record<string, st
   return spawn(command, { cwd, detached: !isWindows, env, shell: true, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
 };
 
-/** POSIX: `gracefulShutdown.signal` to the group, up to `gracefulShutdown.timeout` for it to close, then SIGKILL. Windows: `taskkill /T /F`, unless it has exited. */
-export const stopServer = async (server: RunningServer): Promise<void> => {
+const stops = new WeakMap<RunningServer, Promise<void>>();
+
+const endServer = async (server: RunningServer): Promise<void> => {
   const { child, fact } = server;
   const pid = child.pid;
 
@@ -60,6 +62,19 @@ export const stopServer = async (server: RunningServer): Promise<void> => {
   signalGroup(pid, 'SIGKILL');
 };
 
+/**
+ * POSIX: `gracefulShutdown.signal` to the group, up to `gracefulShutdown.timeout` for it to close, then SIGKILL.
+ * Windows: `taskkill /T /F`, unless it has exited. A later call waits for the stop that is running: a second one would
+ * find the shell gone and SIGKILL the server while it is still shutting down.
+ */
+export const stopServer = async (server: RunningServer): Promise<void> => {
+  const stop = stops.get(server) ?? endServer(server);
+
+  stops.set(server, stop);
+
+  return stop;
+};
+
 /** Has no `await`, so it also works while the process exits. Never throws: `spawnSync` returns its failure instead. */
 const killServerNow = ({ child }: RunningServer): void => {
   const pid = child.pid;
@@ -85,4 +100,19 @@ export const killOnExit = (server: RunningServer): (() => void) => {
   process.on('exit', onExit);
 
   return (): void => void process.removeListener('exit', onExit);
+};
+
+/**
+ * Until the returned function is called, this process does not end without the server: SIGINT and SIGTERM stop it first, and
+ * any other exit kills it. Call it once per server right after the spawn, so a server spawned while a signal is stopping the
+ * others is stopped too. Only a takeover from before the spawn also covers a signal that arrives during it.
+ */
+export const stopWithProcess = (server: RunningServer): (() => void) => {
+  const restoreSignals = takeOverTermination(async (): Promise<void> => stopServer(server));
+  const restoreExit = killOnExit(server);
+
+  return (): void => {
+    restoreSignals();
+    restoreExit();
+  };
 };

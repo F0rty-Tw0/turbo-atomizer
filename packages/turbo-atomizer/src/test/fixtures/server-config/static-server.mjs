@@ -11,6 +11,8 @@ const options = {
   'ignore-sigterm': { type: 'boolean', default: false },
   host: { type: 'string', default: '127.0.0.1' },
   port: { type: 'string', default: '0' },
+  // On SIGTERM the server takes a second to end, and writes `stopping`, then `stopped`, to this file.
+  'slow-stop-log': { type: 'string' },
   'starts-log': { type: 'string' },
   tls: { type: 'boolean', default: false }
 };
@@ -35,6 +37,15 @@ const tlsOptions = () => ({ cert: readFileSync(join(tlsDir, 'cert.pem')), key: r
 const server = values.tls ? createHttpsServer(tlsOptions(), handle) : createHttpServer(handle);
 
 if (values['ignore-sigterm']) process.on('SIGTERM', () => {});
+
+if (values['slow-stop-log'] !== undefined) {
+  process.once('SIGTERM', async () => {
+    appendFileSync(values['slow-stop-log'], 'stopping\n');
+    await sleep(1000);
+    appendFileSync(values['slow-stop-log'], 'stopped\n');
+    process.exit();
+  });
+}
 
 if (values['starts-log'] !== undefined) appendFileSync(values['starts-log'], `${process.pid}\n`);
 

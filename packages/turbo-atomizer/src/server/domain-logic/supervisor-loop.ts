@@ -5,6 +5,7 @@ import type { ServerMessage, SupervisorEffect, SupervisorEvent, SupervisorState 
 import { INITIAL_SUPERVISOR_STATE, NONCE_TIMEOUT_MS, STARTING_INTERVAL_MS, STARTING_MESSAGE } from '../common/server.const.ts';
 import type { RunningServer, SupervisorLoopOptions } from '../common/server.type.ts';
 import { readNonce, sendMessage, sendProof } from '../data-access/rendezvous.socket.ts';
+import { stopWithProcess } from '../data-access/server.process.ts';
 import { proofOf } from '../utils/rendezvous-proof.util.ts';
 import { reduceSupervisor } from '../utils/supervisor-state.util.ts';
 
@@ -25,7 +26,9 @@ export class SupervisorLoop {
   private readonly clients = new Set<Socket>();
   private readonly finish: () => void;
   private state: SupervisorState = INITIAL_SUPERVISOR_STATE;
-  private servers: RunningServer[] = [];
+  private isEnding = false;
+  /** Every server that was spawned and not stopped yet, with the function that releases its guard. */
+  private servers = new Map<RunningServer, () => void>();
   private stopping: Promise<void> = Promise.resolve();
   private idleTimer: NodeJS.Timeout | undefined;
   private heartbeat: NodeJS.Timeout | undefined;
@@ -51,6 +54,15 @@ export class SupervisorLoop {
     if (failure === undefined) return void this.startServers();
 
     this.dispatch({ type: 'serverFailed', message: failure, logTail: '' });
+  }
+
+  /**
+   * For a signal, which stops the servers through their guards and then ends the process. Until then every waiting or new
+   * client only hears `starting`; the end hangs up on it, and its task tries again. `done` need not settle for it.
+   */
+  public abandon(): void {
+    this.isEnding = true;
+    this.state = { ...this.state, phase: 'stopping', message: STARTING_MESSAGE };
   }
 
   /** Spec §7 handshake: no reply and no lease until the client's nonce arrives; the proof is then the first line it reads. */
@@ -79,6 +91,8 @@ export class SupervisorLoop {
   };
 
   private dispatch(event: SupervisorEvent, client?: Socket): void {
+    if (this.isEnding && event.type !== 'connect') return;
+
     const transition = reduceSupervisor(this.state, event);
 
     this.state = transition.state;
@@ -116,11 +130,16 @@ export class SupervisorLoop {
     for (const client of this.clients) sendMessage(client, message);
   }
 
+  /** Without it, a supervisor that gets a signal would leave its servers running with nothing left to stop them. */
+  private readonly guard = (server: RunningServer): void => {
+    const release = stopWithProcess(server);
+
+    this.servers.set(server, release);
+  };
+
   private async startServers(): Promise<void> {
     const { configFile, log, packageDir, runner } = this.options;
-    const outcome = await startWebServers(packageDir, configFile, log, runner);
-
-    this.servers = outcome.servers;
+    const outcome = await startWebServers({ configFile, log, onSpawn: this.guard, packageDir, runner });
 
     if (!outcome.ok) return void this.dispatch({ type: 'serverFailed', message: outcome.message, logTail: outcome.logTail });
 
@@ -134,7 +153,7 @@ export class SupervisorLoop {
     const { child, fact } = server;
 
     const onClose = (code: number | null, signal: NodeJS.Signals | null): void => {
-      const isCurrent = this.servers.includes(server);
+      const isCurrent = this.servers.has(server);
 
       if (!isCurrent) return;
 
@@ -154,14 +173,17 @@ export class SupervisorLoop {
   }
 
   private async stopServers(): Promise<void> {
-    const running = this.servers;
+    const servers = this.servers;
+    const running = servers.keys();
 
-    this.servers = [];
+    this.servers = new Map();
 
     try {
-      await stopWebServers(running);
+      await stopWebServers([...running]);
     } catch (error) {
       this.options.log.write(`[turbo-atomizer] stopping the web servers failed: ${String(error)}\n`);
+    } finally {
+      servers.forEach((release): void => release());
     }
 
     this.dispatch(SERVERS_EXITED);

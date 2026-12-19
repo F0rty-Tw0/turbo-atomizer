@@ -7,7 +7,7 @@ import { toStringEnv } from '../../shared/atomizer/utils/string-env.util.ts';
 import type { VitestServerFact } from '../../shared/vitest/common/vitest-provided.type.ts';
 import { ServerFailedException } from '../common/server-failed.exception.ts';
 import type { LaunchOptions, RunningServer } from '../common/server.type.ts';
-import { killOnExit, stopServer } from '../data-access/server.process.ts';
+import { stopWithProcess } from '../data-access/server.process.ts';
 import { takeOverTermination } from '../data-access/termination.process.ts';
 import { serverEnvOf } from '../utils/server-env.util.ts';
 
@@ -60,11 +60,8 @@ export const startPlainServers = async (facts: VitestServerFact[], configDir: st
   // Before the first spawn, so that no other listener can end the process while a server is being spawned
   const restores = [takeOverTermination(nothingToStop)];
 
-  // One takeover per server: a server spawned while a signal is stopping the others is then stopped too
   const onSpawn = (server: RunningServer): void => {
-    const restore = takeOverTermination(async (): Promise<void> => stopServer(server));
-
-    restores.push(restore, killOnExit(server));
+    restores.push(stopWithProcess(server));
     servers.push(server);
   };
 
