@@ -34,6 +34,8 @@ export type WebServerFact = {
 };
 
 export type AtomizerMetadata = {
+  /** Only vitest reports it. */
+  readonly coverageEnabled?: boolean;
   readonly reporters: [string, unknown][];
   readonly serverEnv?: Record<string, string>;
   readonly setupProjects: string[];
