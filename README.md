@@ -3,7 +3,7 @@
 [![CI](https://github.com/F0rty-Tw0/turbo-atomizer/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/F0rty-Tw0/turbo-atomizer/actions/workflows/ci.yml)
 [![BuyMeACoffee](https://raw.githubusercontent.com/pachadotdev/buymeacoffee-badges/main/bmc-donate-yellow.svg)](https://buymeacoffee.com/f0rty_tw0)
 
-Runs one turbo task per Playwright spec file, with a shared web server and merged reports. Unchanged files replay from turbo's cache, and a retry runs only the files that failed.
+Runs one turbo task per Playwright or vitest spec file, with a shared web server and merged reports. Unchanged files replay from turbo's cache, and a retry runs only the files that failed.
 
 ```sh
 npx turbo-atomizer init --package apps/web-e2e   # once
