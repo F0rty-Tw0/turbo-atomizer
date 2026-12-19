@@ -237,7 +237,7 @@ npx turbo run build --filter=web-e2e^...
 npx turbo-atomizer sync
 ```
 
-Commit the generated package, the lockfile and the changed config files. Re-run `sync` and commit whenever you add, rename or remove a spec, or change the atomizer config.
+Commit the generated package, the lockfile and the changed config files. Re-run `sync` and commit whenever you add, rename or remove a spec, change the atomizer config, or upgrade turbo-atomizer.
 
 **5. Run the suite.**
 
