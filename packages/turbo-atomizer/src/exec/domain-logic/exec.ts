@@ -1,41 +1,19 @@
-import { constants } from 'node:os';
-
+import { failExec } from './exec-failure.ts';
+import { runPlaywrightFile } from './playwright-file-run.ts';
 import { ATOMIZER_DEFINITIONS_TAG, TURBO_ATOMIZER_ARGS_ENV } from '../../shared/atomizer/common/atomizer.const.ts';
 import { findPlaywrightConfig } from '../../shared/config/data-access/atomizer-config.store.ts';
+import type { FileRun } from '../../shared/runner/common/runner.type.ts';
 import { readTurboJson } from '../../shared/turbo/data-access/turbo-json.store.ts';
 import { toAtomSlug } from '../../sync/utils/atom-slug.util.ts';
-import type { ExecArgs, ExecDeps, PlaywrightTestRun, SlugPaths } from '../common/exec.type.ts';
-import { readCountFile } from '../data-access/count-file.store.ts';
+import type { ExecArgs, ExecDeps } from '../common/exec.type.ts';
 import { packageFileExists } from '../data-access/package-file.store.ts';
-import { runPlaywrightTest } from '../data-access/playwright-test.process.ts';
-import { resetSlugDir, writeTestList } from '../data-access/slug-dir.store.ts';
+import { resetSlugDir } from '../data-access/slug-dir.store.ts';
 import { parseAtomizerArgs } from '../utils/atomizer-args.util.ts';
 import { parseExecArgv } from '../utils/exec-argv.util.ts';
-import { toExitCode } from '../utils/exit-code.util.ts';
-import { toPlaywrightTestArgs, toPlaywrightTestEnv } from '../utils/playwright-test-run.util.ts';
-import { zeroTestVerdict } from '../utils/zero-test-guard.util.ts';
-
-type SlugRun = {
-  readonly cwd: string;
-  readonly execArgs: ExecArgs;
-  readonly paths: SlugPaths;
-  readonly countReporterPath: string;
-};
-
-const failExec = (message: string): number => {
-  process.stderr.write(`turbo-atomizer exec: ${message}\n`);
-
-  return 1;
-};
+import { commaReporterPathMessage, toRunnerExecArgs } from '../utils/playwright-exec-args.util.ts';
 
 const failInvalidAtomizerArgs = (value: string | undefined): number => {
   return failExec(`${TURBO_ATOMIZER_ARGS_ENV} is not a JSON array of strings: ${String(value)}`);
-};
-
-const failCommaReporterPath = (countReporterPath: string): number => {
-  return failExec(
-    `the counting reporter path ${countReporterPath} contains a comma, which Playwright's --add-reporter splits on; install turbo-atomizer under a path without commas`
-  );
 };
 
 const findConfigFile = (cwd: string, execArgs: ExecArgs): string | undefined => {
@@ -63,28 +41,6 @@ const skipGeneratedCopy = async (cwd: string, taskPath: string): Promise<number>
   return 0;
 };
 
-const runPlaywright = async (run: SlugRun, leaseEnv: Record<string, string>): Promise<number> => {
-  await writeTestList(run.paths, run.execArgs.listLine);
-
-  const args = toPlaywrightTestArgs(run.execArgs, run.paths, run.countReporterPath);
-  const env = toPlaywrightTestEnv(process.env, leaseEnv, run.paths);
-  const testRun: PlaywrightTestRun = { args, cwd: run.cwd, env };
-  const exit = await runPlaywrightTest(testRun);
-
-  return toExitCode(exit.code, exit.signal, constants.signals);
-};
-
-const guardZeroTests = async (run: SlugRun): Promise<number> => {
-  const count = await readCountFile(run.paths.count);
-  const verdict = zeroTestVerdict(count, run.execArgs.hasFilter);
-
-  if (verdict === 'missing') return failExec(`the counting reporter wrote no count file at ${run.paths.count}`);
-
-  if (verdict === 'empty') return failExec(`no tests selected for ${run.execArgs.taskPath}; run turbo-atomizer sync`);
-
-  return 0;
-};
-
 /** Spec §6.3: runs one spec file's Playwright run in the test package `cwd` and returns the exit code. */
 export const runExec = async (argv: string[], cwd: string, deps: ExecDeps): Promise<number> => {
   const envArgs = parseAtomizerArgs(deps.atomizerArgs);
@@ -97,7 +53,7 @@ export const runExec = async (argv: string[], cwd: string, deps: ExecDeps): Prom
 
   const hasCommaReporterPath = deps.countReporterPath.includes(',');
 
-  if (hasCommaReporterPath) return failCommaReporterPath(deps.countReporterPath);
+  if (hasCommaReporterPath) return failExec(commaReporterPathMessage(deps.countReporterPath));
 
   const hasTaskFile = packageFileExists(cwd, execArgs.taskPath);
 
@@ -105,15 +61,13 @@ export const runExec = async (argv: string[], cwd: string, deps: ExecDeps): Prom
 
   const slug = toAtomSlug(execArgs.taskPath);
   const paths = await resetSlugDir(cwd, slug);
-  const run: SlugRun = { cwd, execArgs, paths, countReporterPath: deps.countReporterPath };
+  const args = toRunnerExecArgs(execArgs);
   const lease = await deps.ensureServer(cwd, configFile);
 
   try {
-    const exitCode = await runPlaywright(run, lease.env);
+    const run: FileRun = { args, configFile, leaseEnv: lease.env, packageDir: cwd, paths };
 
-    if (exitCode !== 0) return exitCode;
-
-    return await guardZeroTests(run);
+    return await runPlaywrightFile(deps.countReporterPath, run);
   } finally {
     lease.release();
   }
