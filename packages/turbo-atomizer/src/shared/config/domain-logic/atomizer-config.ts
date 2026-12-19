@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { ATOMIZER_CONFIG_FILE, ATOMIZER_PACKAGE_JSON_KEY } from '../../atomizer/common/atomizer.const.ts';
 import { RUNNER_DEFAULTS } from '../../runner/common/runner-defaults.const.ts';
+import type { RunnerName } from '../../runner/common/runner.type.ts';
 import { atomizerConfigSchema } from '../common/atomizer-config.schema.ts';
 import type {
   AtomizerConfig,
@@ -61,6 +62,11 @@ const resolveConfig = (packageDir: string, raw: unknown, source: AtomizerConfigS
   const loaded: LoadedAtomizerConfig = { config, hasGeneratedPackage, source };
 
   return loaded;
+};
+
+/** The config of a package that has none, with the defaults of the given runner. */
+export const defaultAtomizerConfig = (packageDir: string, runner: RunnerName): LoadedAtomizerConfig => {
+  return resolveConfig(packageDir, { runner }, 'default');
 };
 
 /**

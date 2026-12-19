@@ -6,6 +6,7 @@ import { ATOMIZER_CONFIG_FILE, ATOMIZER_OUTPUT_DIR } from '../../shared/atomizer
 import { writeAtomizerConfigFile } from '../../shared/config/data-access/atomizer-config.store.ts';
 import { METADATA_ONLY } from '../../shared/runner/common/runner.const.ts';
 import type { Runner, RunnerEntries } from '../../shared/runner/common/runner.type.ts';
+import { runnerConfigFields } from '../../shared/runner/utils/runner-config-fields.util.ts';
 import type { JsonEdit } from '../../shared/turbo/common/turbo-json.type.ts';
 import { editTurboJson } from '../../shared/turbo/data-access/turbo-json.store.ts';
 import { getTurboVersion } from '../../shared/turbo/data-access/turbo-version.path.ts';
@@ -57,7 +58,8 @@ const writeInitFiles = async (plan: InitPlan): Promise<string[]> => {
   const packagePath = relative(root, packageDir).replaceAll('\\', '/');
   const generatedPath = `${root}/${generated.dir}`;
   const globsFile = pm === 'pnpm' ? 'pnpm-workspace.yaml' : 'package.json workspaces';
-  const configWritten = await writeAtomizerConfigFile(packageDir, { generatedPackage: generated.dir });
+  const runnerFields = runnerConfigFields(plan.runner.name);
+  const configWritten = await writeAtomizerConfigFile(packageDir, { ...runnerFields, generatedPackage: generated.dir });
   const packageWritten = await writeGeneratedPackage(generatedPath, generated.name, plan.config.task);
   const globAdded = await ensureWorkspaceGlob(root, pm, generated.dir);
   const flagsSet = await editTurboJson(root, FUTURE_FLAG_EDITS);

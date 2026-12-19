@@ -2,7 +2,7 @@
 import { resolve } from 'node:path';
 
 import { affectedHandler } from './affected/feature/affected.handler.ts';
-import type { CliCommand } from './cli/common/cli.type.ts';
+import type { CliCommand, InitCommand } from './cli/common/cli.type.ts';
 import { parseCliArgs } from './cli/utils/cli-args.util.ts';
 import { getCliVersion } from './config/build-info.ts';
 import { doctorHandler } from './doctor/feature/doctor.handler.ts';
@@ -32,11 +32,11 @@ const runForTargets = async (packageDir: string | undefined, handler: PackagesHa
 };
 
 /** init targets one package, the cwd unless --package is given (spec §6). */
-const runInit = async (packageDir: string | undefined, generatedDir: string | undefined): Promise<number> => {
+const runInit = async ({ generatedDir, package: packageDir, runner: runnerName }: InitCommand): Promise<number> => {
   const target = resolve(process.cwd(), packageDir ?? '.');
   const cliVersion = getCliVersion();
 
-  return initHandler([target], { cliVersion, entries: RUNNER_ENTRIES, generatedDir });
+  return initHandler([target], { cliVersion, entries: RUNNER_ENTRIES, generatedDir, runnerName });
 };
 
 const runCommand = async (command: CliCommand): Promise<number> => {
@@ -55,7 +55,7 @@ const runCommand = async (command: CliCommand): Promise<number> => {
       return 0;
 
     case 'init':
-      return runInit(command.package, command.generatedDir);
+      return runInit(command);
 
     case 'sync': {
       const { check } = command;

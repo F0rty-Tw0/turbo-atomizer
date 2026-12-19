@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import type { ParseArgsOptionDescriptor, ParseArgsOptionsConfig } from 'node:util';
 
+import { runnerNameSchema } from '../../shared/runner/common/runner-name.schema.ts';
 import { CLI_USAGE } from '../common/cli.const.ts';
 import type { CliCommand } from '../common/cli.type.ts';
 
@@ -16,7 +17,7 @@ type OptionValues = Record<string, boolean | string | (boolean | string)[] | und
 const stringOption: ParseArgsOptionDescriptor = { type: 'string' };
 const booleanOption: ParseArgsOptionDescriptor = { type: 'boolean' };
 const COMMON_OPTIONS: ParseArgsOptionsConfig = { help: booleanOption, package: stringOption };
-const INIT_OPTIONS: ParseArgsOptionsConfig = { 'generated-dir': stringOption };
+const INIT_OPTIONS: ParseArgsOptionsConfig = { 'generated-dir': stringOption, runner: stringOption };
 const SYNC_OPTIONS: ParseArgsOptionsConfig = { check: booleanOption };
 const COMMAND_OPTIONS: Record<CommandName, ParseArgsOptionsConfig> = {
   affected: {},
@@ -66,6 +67,22 @@ const splitForwarded = (name: CommandName, args: string[]): SplitArgs => {
   return split;
 };
 
+const toInitCommand = (values: OptionValues, packageDir: string | undefined): CliCommand => {
+  const generatedDir = readString(values, 'generated-dir');
+  const name = readString(values, 'runner');
+  const runner = runnerNameSchema.unwrap().optional().safeParse(name);
+
+  if (!runner.success) {
+    const known = runnerNameSchema.unwrap().options.join(' or ');
+
+    return usageError(`unknown runner "${String(name)}"; use ${known}`);
+  }
+
+  const command: CliCommand = { command: 'init', generatedDir, package: packageDir, runner: runner.data };
+
+  return command;
+};
+
 const toCommand = (name: CommandName, values: OptionValues, forwarded: string[]): CliCommand => {
   const packageDir = readString(values, 'package');
 
@@ -76,12 +93,8 @@ const toCommand = (name: CommandName, values: OptionValues, forwarded: string[])
       return command;
     }
 
-    case 'init': {
-      const generatedDir = readString(values, 'generated-dir');
-      const command: CliCommand = { command: 'init', generatedDir, package: packageDir };
-
-      return command;
-    }
+    case 'init':
+      return toInitCommand(values, packageDir);
 
     case 'sync': {
       const check = values['check'] === true;
