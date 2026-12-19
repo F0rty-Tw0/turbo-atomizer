@@ -11,7 +11,10 @@ const form = process.env['ATOMIZER_FIXTURE_FORM'] ?? 'object';
 const reuse = process.env['ATOMIZER_FIXTURE_REUSE'] === '1' ? { reuseExistingServer: true } : {};
 const url = `http://127.0.0.1:${port}/index.html`;
 const secondUrl = `http://127.0.0.1:${secondPort}/index.html`;
-const command = `node ../../fixtures/server-config/static-server.mjs --port ${port} --starts-log .atomizer/starts.log`;
+const script = 'node ../../fixtures/server-config/static-server.mjs --starts-log .atomizer/starts.log';
+const command = `${script} --port ${port}`;
+const secondCommand = `${script} --port ${secondPort}`;
+const quickKill = { signal: 'SIGTERM', timeout: 500 } as const;
 const failing = `node -e "console.error('fixture server failed'); process.exit(1)"`;
 const needsFirstSteps = [
   `require('node:fs').appendFileSync('.atomizer/starts.log', process.pid + '\\n')`,
@@ -27,7 +30,7 @@ const servers: Record<string, WebServerOptions | WebServerOptions[]> = {
   ok,
   'second-fails': [ok, { command: failing, url: secondUrl }],
   slow: { command: `${command} --delay 10000`, url },
-  stubborn: { command: `${command} --ignore-sigterm`, gracefulShutdown: { signal: 'SIGTERM', timeout: 500 }, url },
+  stubborn: { command: `${command} --ignore-sigterm`, gracefulShutdown: quickKill, url },
   two: [
     { command: `${command} --delay 500`, url },
     { command: needsFirst, wait: { stdout: /first is up/ } }
@@ -41,12 +44,23 @@ const projects = [
   { extends: true as const, test: { name: 'one' } },
   { extends: true as const, test: { name: 'two' } }
 ];
+/** As in a root config that lists packages: each project starts its own server. */
+const ownServers = [
+  withAtomizer(
+    { test: { ...config.test, name: 'one' } },
+    { webServer: { command: `${command} --ignore-sigterm`, gracefulShutdown: quickKill, url } }
+  ),
+  withAtomizer({ test: { ...config.test, name: 'two' } }, { webServer: { command: secondCommand, url: secondUrl } })
+];
 const forms: Record<string, ViteUserConfigExport> = {
   'async-function': async () => config,
   function: () => config,
   object: defineConfig(config),
+  'own-servers': { test: { projects: ownServers } },
   projects: { test: { ...config.test, projects } },
   promise: Promise.resolve(config)
 };
 
-export default withAtomizer(forms[form] ?? config, { webServer: servers[kind] });
+const webServer = form === 'own-servers' ? [] : servers[kind];
+
+export default withAtomizer(forms[form] ?? config, { webServer });

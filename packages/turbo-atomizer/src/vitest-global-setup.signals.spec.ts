@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { freePort, isAlive, waitUntil } from './server/test/utils/static-server.spec.util.ts';
+import { freePorts, isAlive, waitUntil } from './server/test/utils/static-server.spec.util.ts';
 import { killSupervisor, startedPids } from './server/test/utils/supervisor-cleanup.spec.util.ts';
 import type { FixtureCopy } from './test/common/fixture-copy.type.ts';
 import type { VitestRun } from './test/common/vitest-run.type.ts';
@@ -38,8 +38,10 @@ describe.skipIf(IS_WINDOWS)('FEATURE: vitest global setup on signals and reruns'
   const areStopped = async (pids: number[]): Promise<boolean> => waitUntil((): boolean => !pids.some(isAlive), STOP_TIMEOUT_MS);
 
   beforeEach(async (): Promise<void> => {
+    const [first, second] = await freePorts(2);
+
     copy = await copyFixture('vitest-server-config');
-    env = { ['ATOMIZER_FIXTURE_PORT']: String(await freePort()) };
+    env = { ['ATOMIZER_FIXTURE_PORT']: String(first), ['ATOMIZER_FIXTURE_PORT2']: String(second) };
     run = undefined;
 
     await mkdir(join(copy.directory, '.atomizer'));
@@ -65,6 +67,28 @@ describe.skipIf(IS_WINDOWS)('FEATURE: vitest global setup on signals and reruns'
       expect(pids).toHaveLength(1);
       await expect(areStopped(pids)).resolves.toBe(true);
     });
+  });
+
+  describe('GIVEN a plain run of two projects that each have their own withAtomizer', (): void => {
+    it.each(EXITS)(
+      'WHEN %s arrives THEN the servers of both are stopped and the exit code is %i',
+      async (signal, exitCode): Promise<void> => {
+        run = startVitest(copy.directory, ['run'], {
+          ...env,
+          ['ATOMIZER_FIXTURE_FORM']: 'own-servers',
+          ['ATOMIZER_FIXTURE_HOLD']: '1'
+        });
+        await waitForLines('runs.log', 2);
+        run.child.kill(signal);
+
+        const { code } = await run.finished;
+        const pids = await startedPids(copy.directory);
+
+        expect(code).toBe(exitCode);
+        expect(pids).toHaveLength(2);
+        await expect(areStopped(pids)).resolves.toBe(true);
+      }
+    );
   });
 
   describe('GIVEN a plain run whose server is still starting', (): void => {
