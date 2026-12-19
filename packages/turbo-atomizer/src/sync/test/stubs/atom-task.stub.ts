@@ -17,7 +17,7 @@ export const ATOMIZER_CONFIG_STUB: AtomizerConfig = {
   runner: 'playwright',
   server,
   snapshotGlobs: ['**/*-snapshots/**'],
-  specGlobs: ['**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
+  specGlobs: ['**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
   task: 'e2e-ci',
   uncached
 };

@@ -37,7 +37,7 @@ describe('FEATURE: atomizer config loading', (): void => {
           runner: 'playwright',
           server,
           snapshotGlobs: ['**/*-snapshots/**'],
-          specGlobs: ['**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
+          specGlobs: ['**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
           task: 'e2e',
           uncached
         };
@@ -120,7 +120,7 @@ describe('FEATURE: atomizer config loading', (): void => {
           runner: 'playwright',
           server,
           snapshotGlobs: ['**/*-snapshots/**'],
-          specGlobs: ['**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
+          specGlobs: ['**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
           task: 'e2e-ci',
           uncached
         };

@@ -21,7 +21,7 @@ const ATOMS_FILE = 'tools/e2e-atoms/turbo.json';
 const SPEC_PATHS = ['a.spec.ts', 'b.spec.ts', 'nested/c.spec.ts'];
 const FILE_TASK_NAMES = ['e2e-ci--tests/a.spec.ts', 'e2e-ci--tests/b.spec.ts', 'e2e-ci--tests/nested/c.spec.ts'];
 const NO_DIFF: AtomsDiff = { added: [], removed: [], changed: [] };
-const SPEC_EXCLUSION = '!**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}';
+const SPEC_EXCLUSION = '!**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}';
 
 const isFileTask = ([, task]: [string, TurboTaskDefinition]): boolean => task.tags?.includes('atomizer:e2e-ci') ?? false;
 
@@ -260,6 +260,21 @@ describe('FEATURE: sync one test package', (): void => {
         const sync = syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
 
         await expect(sync).rejects.toThrow('"tests/a.spec.ts" matches no specGlobs entry');
+      },
+      LIST_TIMEOUT_MS
+    );
+
+    it(
+      'WHEN specGlobs leave out .e2e files THEN only the given globs are excluded from the inputs',
+      async (): Promise<void> => {
+        await writeAtomizerConfig(packageDir, { specGlobs: ['**/*.spec.ts'] });
+
+        await syncPackage(packageDir, { check: false, entries: RUNNER_ENTRIES_STUB });
+
+        const tasks = await readGeneratedTasks(join(copy.directory, ATOMS_FILE));
+        const inputs = ['$TURBO_DEFAULT$', '!**/*.spec.ts', '!**/*-snapshots/**', '!turbo-atomizer.json'];
+
+        expect(fileInputsOf(tasks)).toStrictEqual([inputs, inputs, inputs]);
       },
       LIST_TIMEOUT_MS
     );

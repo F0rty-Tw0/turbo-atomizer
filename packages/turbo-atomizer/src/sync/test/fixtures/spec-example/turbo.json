@@ -23,7 +23,7 @@
       ],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "!**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+        "!**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
         "!**/*-snapshots/**",
         "!turbo-atomizer.json"
       ],
@@ -57,7 +57,7 @@
       ],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "!**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
+        "!**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
         "!**/*-snapshots/**",
         "!turbo-atomizer.json"
       ],

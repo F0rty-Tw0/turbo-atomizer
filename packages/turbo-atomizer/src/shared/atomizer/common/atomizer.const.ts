@@ -28,7 +28,7 @@ export const DEFAULT_TASK = 'e2e-ci';
 /** Per-package output dir; each file task writes to `.atomizer/<slug>/`. */
 export const ATOMIZER_OUTPUT_DIR = '.atomizer';
 
-export const DEFAULT_SPEC_GLOBS = ['**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'];
+export const DEFAULT_SPEC_GLOBS = ['**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'];
 
 export const DEFAULT_SNAPSHOT_GLOBS = ['**/*-snapshots/**'];
 
