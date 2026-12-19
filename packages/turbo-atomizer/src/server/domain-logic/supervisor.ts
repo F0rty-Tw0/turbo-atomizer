@@ -4,6 +4,7 @@ import type { Writable } from 'node:stream';
 import { claimRendezvous, ownRendezvousPath, ownRendezvousToken, preparePrivateDir, releaseRendezvous } from './rendezvous.ts';
 import { SupervisorLoop } from './supervisor-loop.ts';
 import { DEFAULT_SERVER_IDLE_MS } from '../../shared/atomizer/common/atomizer.const.ts';
+import { errorMessageOf } from '../../shared/atomizer/utils/error-message.util.ts';
 import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
 import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import type { SupervisorLoopOptions } from '../common/server.type.ts';
@@ -19,8 +20,7 @@ const loadSettings = async (packageDir: string): Promise<SupervisorSettings> => 
 
     return settings;
   } catch (error) {
-    const unknownFailure = String(error);
-    const startupFailure = error instanceof Error ? error.message : unknownFailure;
+    const startupFailure = errorMessageOf(error);
     const settings: SupervisorSettings = { idleMs: DEFAULT_SERVER_IDLE_MS, startupFailure };
 
     return settings;

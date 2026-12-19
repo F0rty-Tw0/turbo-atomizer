@@ -1,5 +1,6 @@
 import { failExec } from './exec-failure.ts';
 import { ATOMIZER_DEFINITIONS_TAG, TURBO_ATOMIZER_ARGS_ENV } from '../../shared/atomizer/common/atomizer.const.ts';
+import { errorMessageOf } from '../../shared/atomizer/utils/error-message.util.ts';
 import { findRunnerConfig } from '../../shared/config/data-access/atomizer-config.store.ts';
 import type { FileRun, Runner, RunnerExecArgs } from '../../shared/runner/common/runner.type.ts';
 import { readTurboJson } from '../../shared/turbo/data-access/turbo-json.store.ts';
@@ -40,8 +41,7 @@ const skipGeneratedCopy = async (cwd: string, taskPath: string, failure: string)
 };
 
 const rejectExecArgs = async (cwd: string, taskPath: string | undefined, error: unknown): Promise<number> => {
-  const unknownFailure = String(error);
-  const failure = error instanceof Error ? error.message : unknownFailure;
+  const failure = errorMessageOf(error);
 
   if (taskPath === undefined) return failExec(failure);
 

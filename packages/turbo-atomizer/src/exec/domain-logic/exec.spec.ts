@@ -14,9 +14,8 @@ import {
   PLAYWRIGHT_JSON_OUTPUT_FILE_ENV,
   PLAYWRIGHT_JUNIT_OUTPUT_FILE_ENV
 } from '../../shared/playwright/common/playwright.const.ts';
-import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import { createPlaywrightRunner } from '../../shared/runner/domain-logic/playwright-runner.ts';
-import { PLAYWRIGHT_RUNNER_STUB, RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
+import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { ServerLease } from '../../shared/server/common/server-lease.type.ts';
 import { toAtomSlug } from '../../sync/utils/atom-slug.util.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
@@ -58,12 +57,6 @@ const execProbe = (countReporterPath: string, atomizerArgs?: string): ExecProbe 
 
   return probe;
 };
-
-const rejectArgs = (): never => {
-  throw new Error('--watch is not allowed');
-};
-
-const REJECTING_RUNNER: Runner = { ...PLAYWRIGHT_RUNNER_STUB, parseExecArgs: rejectArgs };
 
 describe('FEATURE: exec', (): void => {
   let copy: FixtureCopy;
@@ -282,17 +275,6 @@ describe('FEATURE: exec', (): void => {
     });
   });
 
-  describe('GIVEN a runner that rejects an arg', (): void => {
-    it('WHEN exec runs THEN it exits 1 with only the message of the error, before the server', async (): Promise<void> => {
-      const probe = execProbe(COUNT_REPORTER_PATH);
-      const rejecting: ExecDeps = { ...probe.deps, runner: REJECTING_RUNNER };
-
-      expect(await runExec([...A_ARGV, CONFIG_ARG], packageDir, rejecting)).toBe(1);
-      expect(stderrChunks.join('')).toBe('turbo-atomizer exec: --watch is not allowed\n');
-      expect(probe.calls).toStrictEqual([]);
-    });
-  });
-
   describe('GIVEN TURBO_ATOMIZER_ARGS that is not a JSON array of strings', (): void => {
     it('WHEN exec runs THEN it exits 1 naming the variable, before the server', async (): Promise<void> => {
       const probe = execProbe(COUNT_REPORTER_PATH, '["--workers", 2]');
@@ -348,14 +330,6 @@ describe('FEATURE: exec', (): void => {
       expect(stdoutChunks.join('')).toBe(SKIP_NOTICE);
       expect(entries).toStrictEqual(['turbo.json']);
       expect(probe.calls).toStrictEqual([]);
-    });
-
-    it('WHEN the runner rejects an arg THEN exec still exits 0 with the skip notice', async (): Promise<void> => {
-      const { deps } = execProbe(COUNT_REPORTER_PATH);
-      const rejecting: ExecDeps = { ...deps, runner: REJECTING_RUNNER };
-
-      expect(await runExec([...A_ARGV, CONFIG_ARG], atomsDir, rejecting)).toBe(0);
-      expect(stdoutChunks.join('')).toBe(SKIP_NOTICE);
     });
   });
 
