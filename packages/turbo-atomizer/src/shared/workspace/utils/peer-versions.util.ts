@@ -1,3 +1,4 @@
+import type { Runner } from '../../runner/common/runner.type.ts';
 import { PLAYWRIGHT_MIN_VERSION, TURBO_MIN_VERSION, TURBO_UNTESTED_VERSION } from '../common/workspace.const.ts';
 import type { PeerName, PeerVersionFinding, PeerVersionLevel } from '../common/workspace.type.ts';
 
@@ -79,10 +80,14 @@ const peerFindings = (peer: PeerName, version: string): PeerVersionFinding[] => 
 
 export const checkPlaywrightVersion = (version: string): PeerVersionFinding[] => peerFindings('@playwright/test', version);
 
-/** Checks the installed turbo and Playwright versions against the peer ranges (init step 2, doctor). */
-export const checkPeerVersions = (turbo: string, playwright: string): PeerVersionFinding[] => {
+/** Checks the installed turbo and test tool versions against the peer ranges (init step 2, doctor). */
+export const checkPeerVersions = (
+  turbo: string,
+  runnerVersion: string,
+  runner: Pick<Runner, 'checkVersion'>
+): PeerVersionFinding[] => {
   const turboResults = peerFindings('turbo', turbo);
-  const playwrightResults = checkPlaywrightVersion(playwright);
+  const runnerResults = runner.checkVersion(runnerVersion);
 
-  return [...turboResults, ...playwrightResults];
+  return [...turboResults, ...runnerResults];
 };

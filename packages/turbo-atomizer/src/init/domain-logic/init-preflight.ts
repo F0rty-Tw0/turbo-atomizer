@@ -2,8 +2,10 @@ import { existsSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 import type { LoadedAtomizerConfig } from '../../shared/config/common/atomizer-config.type.ts';
-import { findPlaywrightConfig } from '../../shared/config/data-access/atomizer-config.store.ts';
+import { findRunnerConfig } from '../../shared/config/data-access/atomizer-config.store.ts';
 import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
+import type { Runner } from '../../shared/runner/common/runner.type.ts';
+import { getRunner } from '../../shared/runner/domain-logic/runner-registry.ts';
 import { readTurboJson } from '../../shared/turbo/data-access/turbo-json.store.ts';
 import { findWorkspaceRoot } from '../../shared/turbo/data-access/workspace-root.store.ts';
 import { PeerVersionException } from '../../shared/workspace/common/peer-version.exception.ts';
@@ -28,9 +30,14 @@ type TestPackage = {
 const isError = (finding: PeerVersionFinding): boolean => finding.level === 'error';
 
 /** Step 2: a peer below its minimum stops init before any write; the rest are warnings. */
-const readPeerWarnings = async (root: string, packageDir: string, readVersions: PeerVersionsReader): Promise<string[]> => {
-  const installed = await readVersions(root, packageDir);
-  const findings = checkPeerVersions(installed.turbo, installed.playwright);
+const readPeerWarnings = async (
+  root: string,
+  packageDir: string,
+  runner: Runner,
+  readVersions: PeerVersionsReader
+): Promise<string[]> => {
+  const installed = await readVersions(root, packageDir, runner);
+  const findings = checkPeerVersions(installed.turbo, installed.runner, runner);
   const errors = findings.filter(isError);
 
   if (errors.length > 0) throw new PeerVersionException(errors);
@@ -38,10 +45,10 @@ const readPeerWarnings = async (root: string, packageDir: string, readVersions: 
   return findings.map((finding): string => finding.message);
 };
 
-const requireTestPackage = async (packageDir: string): Promise<TestPackage> => {
-  const playwrightConfig = findPlaywrightConfig(packageDir);
+const requireTestPackage = async (packageDir: string, runner: Runner): Promise<TestPackage> => {
+  const runnerConfig = findRunnerConfig(packageDir, runner);
 
-  if (playwrightConfig === undefined) {
+  if (runnerConfig === undefined) {
     throw new InitConflictException(packageDir, 'has no playwright.config.*; run init in the test package or pass --package <dir>.');
   }
 
@@ -138,9 +145,10 @@ export const planInit = async (options: InitOptions, readVersions: PeerVersionsR
   const packageDir = resolve(options.packageDir);
   const root = await findWorkspaceRoot(packageDir);
   const pm = detectPackageManager(root);
-  const testPackage = await requireTestPackage(packageDir);
-  const warnings = await readPeerWarnings(root, packageDir, readVersions);
   const loaded = await loadAtomizerConfig(packageDir);
+  const runner = getRunner(loaded.config.runner, options.entries);
+  const testPackage = await requireTestPackage(packageDir, runner);
+  const warnings = await readPeerWarnings(root, packageDir, runner, readVersions);
   const generated = resolveGenerated(root, testPackage, loaded, options.generatedDir);
 
   await requireOwnGeneratedDir(root, generated);
@@ -155,6 +163,7 @@ export const planInit = async (options: InitOptions, readVersions: PeerVersionsR
     packageName: testPackage.name,
     pm,
     root,
+    runner,
     turboJsonPlan,
     warnings
   };

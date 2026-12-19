@@ -4,8 +4,7 @@ import { planInit } from './init-preflight.ts';
 import { MERGE_CONFIG_FILE } from '../../reports/common/reports.const.ts';
 import { ATOMIZER_CONFIG_FILE, ATOMIZER_OUTPUT_DIR } from '../../shared/atomizer/common/atomizer.const.ts';
 import { writeAtomizerConfigFile } from '../../shared/config/data-access/atomizer-config.store.ts';
-import { listSpecs } from '../../shared/playwright/data-access/playwright-list.process.ts';
-import { getPlaywrightVersion } from '../../shared/playwright/data-access/playwright-version.path.ts';
+import type { DescribeOptions, Runner, RunnerEntries } from '../../shared/runner/common/runner.type.ts';
 import type { JsonEdit } from '../../shared/turbo/common/turbo-json.type.ts';
 import { editTurboJson } from '../../shared/turbo/data-access/turbo-json.store.ts';
 import { getTurboVersion } from '../../shared/turbo/data-access/turbo-version.path.ts';
@@ -18,7 +17,6 @@ import { syncPackage } from '../../sync/domain-logic/sync.ts';
 import { InitConflictException } from '../common/init-conflict.exception.ts';
 import type { InitDeps, InitOptions, InitPlan, InitReport, PeerVersions, TurboJsonPlan } from '../common/init.type.ts';
 import { writeGeneratedPackage } from '../data-access/generated-package.store.ts';
-import { initNextSteps } from '../utils/init-summary.util.ts';
 
 type InitChange = {
   readonly changed: boolean;
@@ -26,6 +24,8 @@ type InitChange = {
 };
 
 const CLI_PACKAGE = 'turbo-atomizer';
+
+const METADATA_ONLY: DescribeOptions = { captureServerEnv: false, listSpecs: false };
 
 const GITIGNORE_LINES = [`${ATOMIZER_OUTPUT_DIR}/`, MERGE_CONFIG_FILE];
 
@@ -78,19 +78,19 @@ const writeInitFiles = async (plan: InitPlan): Promise<string[]> => {
   return changes.filter(isChanged).map((change): string => change.label);
 };
 
-/** Step 11: sync only when the Playwright config already carries the helper metadata; init never edits that config. */
-const syncOrNextSteps = async (plan: InitPlan, base: InitReport): Promise<InitReport> => {
-  const { config, packageDir } = plan;
-  const listing = await listSpecs(packageDir, config.configFile, { metadataOnly: true });
+/** Step 11: sync only when the runner's config already carries the helper metadata; init never edits that config. */
+const syncOrNextSteps = async (plan: InitPlan, base: InitReport, entries: RunnerEntries): Promise<InitReport> => {
+  const { config, packageDir, runner } = plan;
+  const listing = await runner.describe(packageDir, config.configFile, METADATA_ONLY);
 
   if (listing.metadata === undefined) {
-    const nextSteps = initNextSteps(config.configFile, plan.packageName);
+    const nextSteps = runner.nextSteps(config.configFile, plan.packageName);
     const skipped: InitReport = { ...base, nextSteps };
 
     return skipped;
   }
 
-  const sync = await syncPackage(packageDir, { check: false });
+  const sync = await syncPackage(packageDir, { check: false, entries });
   const synced: InitReport = { ...base, sync };
 
   return synced;
@@ -113,7 +113,7 @@ export const initPackage = async (options: InitOptions, deps: InitDeps): Promise
     warnings: plan.warnings
   };
 
-  return syncOrNextSteps(plan, base);
+  return syncOrNextSteps(plan, base, options.entries);
 };
 
 const readTurboVersion = async (root: string): Promise<string> => {
@@ -127,10 +127,10 @@ const readTurboVersion = async (root: string): Promise<string> => {
   }
 };
 
-const readPeerVersions = async (root: string, packageDir: string): Promise<PeerVersions> => {
+const readPeerVersions = async (root: string, packageDir: string, runner: Pick<Runner, 'version'>): Promise<PeerVersions> => {
   const turbo = await readTurboVersion(root);
-  const playwright = getPlaywrightVersion(packageDir);
-  const versions: PeerVersions = { playwright, turbo };
+  const runnerVersion = runner.version(packageDir);
+  const versions: PeerVersions = { runner: runnerVersion, turbo };
 
   return versions;
 };
