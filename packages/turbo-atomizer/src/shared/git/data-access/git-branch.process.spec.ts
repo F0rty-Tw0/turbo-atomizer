@@ -7,7 +7,16 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { currentGitBranch, hasGitRef } from './git-branch.process.ts';
 
-const GIT_IDENTITY = ['-c', 'user.name=turbo-atomizer', '-c', 'user.email=test@turbo-atomizer.invalid', '-c', 'commit.gpgsign=false'];
+const GIT_IDENTITY = [
+  '-c',
+  'user.name=turbo-atomizer',
+  '-c',
+  'user.email=test@turbo-atomizer.invalid',
+  '-c',
+  'commit.gpgsign=false',
+  '-c',
+  'tag.gpgsign=false'
+];
 
 describe('FEATURE: git branch process', (): void => {
   let directory: string;
