@@ -66,6 +66,9 @@ export const ATOMIZER_TASK_TAG_PREFIX = 'atomizer:';
 /** exec flag: add a blob reporter because the config has none (spec §6.2 step 5). */
 export const ATOMIZER_BLOB_FLAG = '--atomizer-blob';
 
+/** exec flag: the runner of the file task, `--atomizer-runner=<name>`; left out for Playwright. */
+export const ATOMIZER_RUNNER_FLAG_PREFIX = '--atomizer-runner=';
+
 /** Playwright flag `sync` adds to the generated command when `failOnFlaky` is set; exec accepts it there. */
 export const FAIL_ON_FLAKY_FLAG = '--fail-on-flaky-tests';
 
