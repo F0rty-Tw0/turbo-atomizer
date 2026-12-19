@@ -27,6 +27,13 @@ const resolveConfig = async (config: ViteUserConfigExport): Promise<ViteUserConf
   return config;
 };
 
+/** What a config function returns, without waiting for it. */
+const callConfig = (config: ViteUserConfigExport): unknown => {
+  if (typeof config !== 'function') return undefined;
+
+  return config(ENV);
+};
+
 describe('FEATURE: apply atomizer to a vitest config', (): void => {
   describe('GIVEN a config with web servers', (): void => {
     it.each(FORMS)('WHEN %s is wrapped THEN setup and facts are in it and the rest is kept', async (_name, config): Promise<void> => {
@@ -53,9 +60,9 @@ describe('FEATURE: apply atomizer to a vitest config', (): void => {
       const wrapped = applyVitestAtomizer((): ViteUserConfig => CONFIG, [FACT], SETUP);
       const test = { ...TEST, globalSetup: [SETUP], provide: PROVIDED };
 
-      const resolved = typeof wrapped === 'function' ? wrapped(ENV) : undefined;
+      const result = callConfig(wrapped);
 
-      expect(resolved).toStrictEqual({ root: '/p', test });
+      expect(result).toStrictEqual({ root: '/p', test });
     });
 
     it('WHEN the config has no test field THEN it gets one', async (): Promise<void> => {
