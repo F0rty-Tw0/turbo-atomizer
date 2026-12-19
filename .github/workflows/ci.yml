@@ -144,11 +144,11 @@ jobs:
 
       - name: Check the generated tasks
         if: github.event_name == 'pull_request'
-        run: pnpm --filter @turbo-atomizer/e2e exec turbo-atomizer sync --check
+        run: pnpm --filter @turbo-atomizer/e2e run atomizer sync --check
 
       - name: Doctor
         if: github.event_name == 'pull_request'
-        run: pnpm --filter @turbo-atomizer/e2e exec turbo-atomizer doctor
+        run: pnpm --filter @turbo-atomizer/e2e run atomizer doctor
 
       - name: E2E, one task per spec file
         id: split
@@ -157,7 +157,7 @@ jobs:
 
       - name: Merge the reports
         if: ${{ !cancelled() && (steps.split.outcome == 'success' || steps.split.outcome == 'failure') }}
-        run: pnpm --filter @turbo-atomizer/e2e exec turbo-atomizer merge-reports
+        run: pnpm --filter @turbo-atomizer/e2e run atomizer merge-reports
 
       # SHA = actions/cache@v6.1.0
       - name: Save the turbo cache

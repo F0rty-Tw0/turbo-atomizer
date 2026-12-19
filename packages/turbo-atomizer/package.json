@@ -22,9 +22,14 @@
     "url": "https://github.com/F0rty-Tw0/turbo-atomizer/issues"
   },
   "type": "module",
+  "exports": {
+    "./exec": {
+      "require": "./dist/exec.cjs"
+    }
+  },
   "scripts": {
     "build": "node ../../tools/src/build-package.ts packages/turbo-atomizer",
-    "typecheck": "node ../../node_modules/typescript7/bin/tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings=0",
     "test": "vitest run --config vitest.config.ts"
   },
@@ -52,6 +57,7 @@
   "devDependencies": {
     "@playwright/test": "catalog:dev",
     "turbo": "catalog:dev",
+    "typescript7": "catalog:dev",
     "vitest": "catalog:dev"
   },
   "publishConfig": {

@@ -103,7 +103,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: npm-package
-          path: dist/packages/turbo-atomizer
+          path: packages/turbo-atomizer/dist
           if-no-files-found: error
           # Re-running the whole workflow run uploads under the same name again
           overwrite: true
