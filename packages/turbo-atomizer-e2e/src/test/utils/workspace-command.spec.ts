@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runningCommandOf } from './workspace-command.spec.util.ts';
 import { isAlive } from './workspace-processes.spec.util.ts';
 
-const LIMIT_MS = 1_000;
+const LIMIT_MS = 5_000;
 
 const HANGING_SCRIPT = `console.log('said before it hung'); setInterval(() => undefined, 1_000);`;
 
@@ -27,7 +27,7 @@ describe('FEATURE: fixture workspace commands', (): void => {
     const result = await running.result;
 
     expect(result).toMatchObject({ exitCode: 124, stdout: 'said before it hung\n' });
-    expect(result.stderr).toContain('killed after 1000 ms');
+    expect(result.stderr).toContain('killed after 5000 ms');
     expect(isAlive(running.pid)).toBe(false);
   }, 20_000);
 });

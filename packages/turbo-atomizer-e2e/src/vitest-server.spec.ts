@@ -20,7 +20,8 @@ const ALL_FILE_TASKS = VITEST_BASIC_SPECS.map(fileTaskId);
 const ATOMIZER_CONFIG = `${TEST_PACKAGE_DIR}/turbo-atomizer.json`;
 const INIT = `turbo-atomizer init --package ${TEST_PACKAGE_DIR}`;
 const EXIT_TIMEOUT_MS = 10_000;
-const HOLD_TIMEOUT_MS = 60_000;
+// Longer than the limit of a command, so a vitest that never holds a test ends first and its output says why
+const HOLD_TIMEOUT_MS = 200_000;
 const IS_WINDOWS = process.platform === 'win32';
 
 /** Files that changed since the last commit, as `git status` prints them. */

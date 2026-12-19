@@ -26,7 +26,7 @@ import {
   taskkill
 } from './test/utils/windows-gate.spec.util.ts';
 import { windowsProcesses } from './test/utils/windows-processes.spec.util.ts';
-import { outputOf, startCommand } from './test/utils/workspace-command.spec.util.ts';
+import { TIMEOUT_EXIT_CODE, outputOf, startCommand } from './test/utils/workspace-command.spec.util.ts';
 import { isAlive, killQuietly } from './test/utils/workspace-processes.spec.util.ts';
 
 const IS_WINDOWS = process.platform === 'win32';
@@ -153,7 +153,11 @@ describe('FEATURE: Windows gate', (): void => {
         const snapshot = await pollUntil(browserRunning, RUN_START_MS, 'a headless browser under turbo.exe');
 
         await taskkill(snapshot.turboPid, false);
-        await running.result;
+
+        const result = await running.result;
+
+        // At its limit the command is killed with every process of the workspace, so a survivor would go unseen
+        expect(result.exitCode, outputOf(result)).not.toBe(TIMEOUT_EXIT_CODE);
         await sleep(ORPHAN_WAIT_MS);
 
         const after = await windowsProcesses();
