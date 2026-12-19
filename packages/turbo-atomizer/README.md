@@ -433,7 +433,7 @@ A vitest file task accepts only these args. Any other arg fails the task, and th
 | `-u`, `--update`                                                      | Updates snapshots. Takes an optional `all`, `new` or `none`. |
 | `--reporter`                                                          | Adds a reporter to the configured ones. Can be repeated.     |
 
-With a filter, a file without a matching test passes. A file that holds no tests at all always fails.
+With a filter, a file without a matching test passes. A file that holds no tests at all fails, unless `--project` leaves it out.
 
 Every file task reads the variable, and the two test tools take different args. In a repo with both, set it for one package at a time, with `--filter`.
 
@@ -706,7 +706,7 @@ The same config serves both kinds of run:
 
 - Right after a file task, a plain run can fail with `<url> is already in use`, because the shared server stays up for `server.idleMs`. Wait, or set `reuseExistingServer: true`.
 - When a server fails to start in a file task, later file tasks get the same error until the supervisor has been idle for `server.idleMs`. After a fix, wait that long before you run again.
-- Keep `gracefulShutdown.timeout` below vitest's `teardownTimeout` (10 seconds by default). Otherwise vitest can exit first and a server can survive.
+- Keep `gracefulShutdown.timeout` below vitest's `teardownTimeout` (10 seconds by default). Otherwise vitest can exit first, and the server is then killed without its graceful stop.
 - A plain run stops its servers on Ctrl-C and SIGTERM. SIGHUP, such as a closed terminal, and SIGKILL can leave a server running.
 
 ## Console contract
