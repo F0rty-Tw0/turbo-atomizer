@@ -57,14 +57,14 @@ describe('FEATURE: vitest merge script', { timeout: MERGE_TIMEOUT_MS }, (): void
   });
 
   describe('GIVEN a whole blob and one that was cut off', (): void => {
-    it('WHEN they are merged THEN it exits 1 and names only the cut-off blob', async (): Promise<void> => {
+    it('WHEN they are merged THEN it exits 1, prints the parse error and names only the cut-off blob', async (): Promise<void> => {
       await writeVitestBlob(packageDir, 'src/a.spec.ts', join(blobDir, 'whole.json'));
       await writeFile(join(blobDir, 'cut-off.json'), '[["1","2"');
 
       const { code, output } = await runMerge({});
 
       expect(code).toBe(1);
-      expect(output).toContain('turbo-atomizer: cannot read the blob cut-off.json');
+      expect(output).toMatch(/JSON.*\nturbo-atomizer: cannot read the blob cut-off\.json\n/);
       expect(output).not.toContain('whole.json');
     });
   });
