@@ -21,7 +21,7 @@ const BRANCH_WARNING =
   'turbo-atomizer affected: warning: on main, only uncommitted changes are compared. ' +
   'Set TURBO_SCM_BASE (for example HEAD~1) to compare with an earlier commit\n';
 
-const affectedProbe = (fullNames: string[], turboCode: number, branch?: string): AffectedProbe => {
+const affectedProbe = (fullNames: string[], turboCode: number, branch?: string, hasMain = false): AffectedProbe => {
   const calls: unknown[][] = [];
 
   const queryAffectedTasks = async (root: string, task: string): Promise<string[]> => {
@@ -37,7 +37,8 @@ const affectedProbe = (fullNames: string[], turboCode: number, branch?: string):
   };
 
   const currentBranch = async (): Promise<string | undefined> => Promise.resolve(branch);
-  const deps: AffectedDeps = { currentBranch, queryAffectedTasks, runTurbo };
+  const hasGitRef = async (): Promise<boolean> => Promise.resolve(hasMain);
+  const deps: AffectedDeps = { currentBranch, hasGitRef, queryAffectedTasks, runTurbo };
   const probe: AffectedProbe = { deps, calls };
 
   return probe;
@@ -78,6 +79,14 @@ describe('FEATURE: affected package', (): void => {
 
       expect(code).toBe(0);
       expect(stderrSpy).toHaveBeenCalledExactlyOnceWith(BRANCH_WARNING);
+    });
+
+    it('WHEN run on master while a main exists THEN it does not warn, since turbo compares with main', async (): Promise<void> => {
+      const probe = affectedProbe([], 0, 'master', true);
+
+      await affectedPackage(PACKAGE_DIR, [], probe.deps);
+
+      expect(stderrSpy).not.toHaveBeenCalled();
     });
 
     it('WHEN run on main with TURBO_SCM_BASE THEN it does not warn', async (): Promise<void> => {

@@ -392,7 +392,7 @@ npx turbo-atomizer affected -- --concurrency=4
 ```
 
 - It compares with `TURBO_SCM_BASE`, a branch or commit, such as `TURBO_SCM_BASE=origin/main`. `TURBO_SCM_HEAD` sets the other end. Uncommitted changes always count.
-- Without `TURBO_SCM_BASE` it compares with the local `main` or `master` branch. CI checkouts often lack that branch, and turbo then counts every file as affected.
+- Without `TURBO_SCM_BASE` it compares with the local `main` branch, or with `master` when there is no `main`. CI checkouts often lack that branch, and turbo then counts every file as affected.
 - On the default branch, set `TURBO_SCM_BASE`, for example to `HEAD~1`. Without it only uncommitted changes are compared. When that finds nothing, `affected` prints a warning and exits 0. On a GitHub Actions `push` turbo compares with the commit before the push, so there is no warning.
 - It exits 1 when `TURBO_SCM_BASE` names a commit the checkout does not have. Fetch more history (`fetch-depth: 0`).
 - Args after `--` go to `turbo run`.
