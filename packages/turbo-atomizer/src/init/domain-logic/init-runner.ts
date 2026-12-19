@@ -64,11 +64,12 @@ const pickRunnerName = (packageDir: string, candidates: RunnerCandidate[], reque
   return detected;
 };
 
+/** A config file that the package names itself is a wrong path, not a wrong runner, so no other runner is suggested then. */
 const missingConfigFile = (packageDir: string, loaded: LoadedAtomizerConfig, candidates: RunnerCandidate[]): InitConflictException => {
   const { configFile, runner } = loaded.config;
   const other = candidates.find((candidate): boolean => candidate.name !== runner && candidate.configFile !== undefined);
 
-  if (other?.configFile !== undefined) {
+  if (other?.configFile !== undefined && !loaded.hasConfigFileField) {
     return new InitConflictException(
       packageDir,
       `has no ${configFile}; found ${other.configFile}, so set "runner": "${other.name}" in the atomizer config.`

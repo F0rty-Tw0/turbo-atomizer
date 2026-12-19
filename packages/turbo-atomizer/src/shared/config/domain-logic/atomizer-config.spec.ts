@@ -72,6 +72,24 @@ describe('FEATURE: atomizer config loading', (): void => {
     });
   });
 
+  describe('GIVEN packages with and without their own config file field', (): void => {
+    const ownFieldCases = [
+      { fixture: 'package-json-config', hasConfigFileField: true },
+      { fixture: 'vitest-custom', hasConfigFileField: true },
+      { fixture: 'vitest-config', hasConfigFileField: false },
+      { fixture: 'no-config', hasConfigFileField: false }
+    ];
+
+    it.each(ownFieldCases)(
+      'WHEN the config of $fixture is loaded THEN hasConfigFileField is $hasConfigFileField',
+      async ({ fixture, hasConfigFileField }): Promise<void> => {
+        const loaded = await loadAtomizerConfig(configFixtureDir(fixture));
+
+        expect(loaded.hasConfigFileField).toBe(hasConfigFileField);
+      }
+    );
+  });
+
   describe('GIVEN a package with both turbo-atomizer.json and a package.json key', (): void => {
     it('WHEN the config is loaded THEN it rejects with ConfigConflictException', async (): Promise<void> => {
       const loading = loadAtomizerConfig(configFixtureDir('both-configs'));
