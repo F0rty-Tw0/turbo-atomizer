@@ -1,16 +1,27 @@
 import { spawn } from 'node:child_process';
+import type { ChildProcessByStdio } from 'node:child_process';
 import { delimiter, join } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import type { Readable } from 'node:stream';
 
 import { GIT_ENV, QUIET_ENV } from '../common/fixture-workspace.const.ts';
 import type { CommandEnv, RunResult, RunningCommand } from '../common/fixture-workspace.type.ts';
 
+const DROPPED_KEYS = new Set(['FORCE_COLOR', 'NODE_ENV', 'TEST']);
+
+const DROPPED_PREFIXES = ['GITHUB_', 'TURBO_', 'VITEST'];
+
 /**
  * Outer `TURBO_*` settings (remote cache, SCM base), `FORCE_COLOR`, which would colour the output the specs read, and the
  * runner's `GITHUB_*`: with `GITHUB_ACTIONS` and `GITHUB_BASE_REF` set, a turbo run without a base takes it from the PR, fails to
- * find that ref in the fixture repo and treats every file as changed.
+ * find that ref in the fixture repo and treats every file as changed. `VITEST*`, `TEST` and `NODE_ENV` come from the vitest that
+ * runs the specs; with them the vitest of a fixture would think it runs inside another one.
  */
-const isDroppedKey = (key: string): boolean => key.startsWith('TURBO_') || key.startsWith('GITHUB_') || key === 'FORCE_COLOR';
+const isDroppedKey = (key: string): boolean => {
+  const hasDroppedPrefix = DROPPED_PREFIXES.some((prefix): boolean => key.startsWith(prefix));
+
+  return hasDroppedPrefix || DROPPED_KEYS.has(key);
+};
 
 const definedEntries = (env: NodeJS.ProcessEnv): [string, string][] => {
   const entries: [string, string][] = [];
@@ -28,7 +39,7 @@ const definedEntries = (env: NodeJS.ProcessEnv): [string, string][] => {
 const isPathKey = (key: string): boolean => key.toUpperCase() === 'PATH';
 
 /** The vitest env minus the dropped keys, plus the workspace bins first on PATH. */
-const commandEnv = (root: string, overrides: CommandEnv): CommandEnv => {
+export const commandEnv = (root: string, overrides: CommandEnv): CommandEnv => {
   const inherited = Object.fromEntries(definedEntries(process.env));
   // Windows spells it `Path`; a second `PATH` key would leave the child with either one
   const pathKey = Object.keys(inherited).find(isPathKey) ?? 'PATH';
@@ -40,11 +51,9 @@ const commandEnv = (root: string, overrides: CommandEnv): CommandEnv => {
   return env;
 };
 
-/** Starts `command` through a shell in `root`; `result` collects its output and never rejects on a non-zero exit. */
-export const startCommand = (root: string, command: string, overrides: CommandEnv = {}): RunningCommand => {
-  const env = commandEnv(root, overrides);
+/** Collects the output of `child`, which was just spawned; `result` never rejects on a non-zero exit. */
+export const runningCommandOf = (child: ChildProcessByStdio<null, Readable, Readable>): RunningCommand => {
   const startedAt = performance.now();
-  const child = spawn(command, { cwd: root, env, shell: true, stdio: ['ignore', 'pipe', 'pipe'] });
   const stdoutChunks: Buffer[] = [];
   const stderrChunks: Buffer[] = [];
 
@@ -67,6 +76,14 @@ export const startCommand = (root: string, command: string, overrides: CommandEn
   const running: RunningCommand = { pid: child.pid ?? 0, result };
 
   return running;
+};
+
+/** Starts `command` through a shell in `root`; `result` collects its output and never rejects on a non-zero exit. */
+export const startCommand = (root: string, command: string, overrides: CommandEnv = {}): RunningCommand => {
+  const env = commandEnv(root, overrides);
+  const child = spawn(command, { cwd: root, env, shell: true, stdio: ['ignore', 'pipe', 'pipe'] });
+
+  return runningCommandOf(child);
 };
 
 /** Runs `command` through a shell in `root` and collects its output; never rejects on a non-zero exit. */
