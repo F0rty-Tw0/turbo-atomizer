@@ -17,6 +17,16 @@ describe('FEATURE: error message', (): void => {
 
       expect(message).toBe('boom');
     });
+
+    it.each([
+      [42, '42'],
+      [null, 'null'],
+      [{ code: 5 }, '{ code: 5 }']
+    ])('WHEN its message field is %j THEN it is that value as text', (value, text): void => {
+      const message = errorMessageOf({ message: value, type: 'Unhandled Rejection' });
+
+      expect(message).toBe(text);
+    });
   });
 
   describe('GIVEN a caught value that is not an Error', (): void => {
@@ -24,6 +34,12 @@ describe('FEATURE: error message', (): void => {
       const message = errorMessageOf('boom');
 
       expect(message).toBe('boom');
+    });
+
+    it('WHEN it is an object without a message THEN its fields are shown', (): void => {
+      const message = errorMessageOf({ type: 'Unhandled Rejection' });
+
+      expect(message).toBe("{ type: 'Unhandled Rejection' }");
     });
   });
 });
