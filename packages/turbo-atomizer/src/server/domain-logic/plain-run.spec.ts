@@ -11,13 +11,15 @@ import { startPlainServers } from './plain-run.ts';
 import type { WaitFact, WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import type { VitestServerFact } from '../../shared/vitest/common/vitest-provided.type.ts';
 import { ServerFailedException } from '../common/server-failed.exception.ts';
+import { stopServer } from '../data-access/server.process.ts';
 import { isAlive, waitUntil } from '../test/utils/static-server.spec.util.ts';
 
 const IS_WINDOWS = process.platform === 'win32';
 const PIDS_LOG = 'pids.log';
 const STOP_TIMEOUT_MS = 3000;
 const MARK = 'ATOMIZER_PLAIN_MARK';
-const SIGNALS = ['SIGINT', 'SIGTERM'] as const;
+const EVENTS = ['SIGINT', 'SIGTERM', 'exit'];
+const STOP_ERROR = new Error('cannot stop');
 
 /** Logs its pid, prints `up 7` and stays until SIGKILL. */
 const STUBBORN_STEPS = [
@@ -32,6 +34,10 @@ const UP: WaitFact = { stdout: UP_PATTERN };
 const SLOW_SHUTDOWN: WebServerFact['gracefulShutdown'] = { signal: 'SIGTERM', timeout: 1000 };
 const STUBBORN: VitestServerFact = { command: `node -e "${STUBBORN_SOURCE}"`, gracefulShutdown: SLOW_SHUTDOWN, wait: UP };
 const FAILING: VitestServerFact = { command: `node -e "console.error('no luck'); process.exit(1)"`, wait: UP };
+
+vi.mock(import('../data-access/server.process.ts'), { spy: true });
+
+const listenersNow = (): unknown[][] => EVENTS.map((event) => process.rawListeners(event));
 
 const isAddressInfo = (address: AddressInfo | string | null): address is AddressInfo =>
   typeof address === 'object' && address !== null;
@@ -71,7 +77,7 @@ describe('FEATURE: plain run', (): void => {
 
   describe('GIVEN a server that captures a value', (): void => {
     it('WHEN it is ready THEN the value is in process.env, and the teardown stops it and puts the listeners back', async (): Promise<void> => {
-      const before = SIGNALS.map((signal) => process.rawListeners(signal));
+      const before = listenersNow();
 
       const stop = await startPlainServers([STUBBORN], configDir);
       const captured = process.env[MARK];
@@ -79,7 +85,7 @@ describe('FEATURE: plain run', (): void => {
       await stop();
 
       const pids = await readPids();
-      const after = SIGNALS.map((signal) => process.rawListeners(signal));
+      const after = listenersNow();
 
       expect(captured).toBe('7');
       expect(pids).toHaveLength(1);
@@ -90,18 +96,60 @@ describe('FEATURE: plain run', (): void => {
 
   describe('GIVEN a server that fails after another one started', (): void => {
     it('WHEN they are started THEN it throws the log tail, stops the first and puts the listeners back', async (): Promise<void> => {
-      const before = SIGNALS.map((signal) => process.rawListeners(signal));
+      const before = listenersNow();
 
       const error = await startPlainServers([STUBBORN, FAILING], configDir).catch((reason: unknown): unknown => reason);
 
       const pids = await readPids();
-      const after = SIGNALS.map((signal) => process.rawListeners(signal));
+      const after = listenersNow();
 
       expect(error).toBeInstanceOf(ServerFailedException);
       expect(error).toHaveProperty('logTail', expect.stringContaining('no luck'));
       expect(pids).toHaveLength(1);
       await expect(areStopped(pids)).resolves.toBe(true);
       expect(process.env[MARK]).toBeUndefined();
+      expect(after).toStrictEqual(before);
+    });
+  });
+
+  describe('GIVEN a server with its own env', (): void => {
+    it('WHEN it is started THEN the server gets that env', async (): Promise<void> => {
+      const command = `node -e "console.log('up ' + process.env.PLAIN_VALUE); setInterval(() => {}, 1000)"`;
+      const env = { ['PLAIN_VALUE']: '42' };
+
+      teardown = await startPlainServers([{ command, env, timeout: 5000, wait: UP }], configDir);
+
+      expect(process.env[MARK]).toBe('42');
+    }, 10_000);
+  });
+
+  describe('GIVEN a server that cannot be stopped', (): void => {
+    beforeEach((): void => {
+      vi.mocked(stopServer).mockRejectedValueOnce(STOP_ERROR);
+    });
+
+    it('WHEN the one after it fails to start THEN it throws the failed start and puts the listeners back', async (): Promise<void> => {
+      const before = listenersNow();
+
+      const error = await startPlainServers([STUBBORN, FAILING], configDir).catch((reason: unknown): unknown => reason);
+
+      const after = listenersNow();
+
+      expect(stopServer).toHaveBeenCalledTimes(2);
+      expect(error).toBeInstanceOf(ServerFailedException);
+      expect(error).toHaveProperty('logTail', expect.stringContaining('no luck'));
+      expect(after).toStrictEqual(before);
+    });
+
+    it('WHEN the teardown runs THEN it rejects with the reason and puts the listeners back', async (): Promise<void> => {
+      const before = listenersNow();
+      const stop = await startPlainServers([STUBBORN], configDir);
+
+      const error = await stop().catch((reason: unknown): unknown => reason);
+
+      const after = listenersNow();
+
+      expect(error).toHaveProperty('errors', [STOP_ERROR]);
       expect(after).toStrictEqual(before);
     });
   });

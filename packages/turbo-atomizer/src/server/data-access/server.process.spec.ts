@@ -1,18 +1,19 @@
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { spawnServer, stopServer } from './server.process.ts';
+import { killOnExit, spawnServer, stopServer } from './server.process.ts';
 import type { WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import { fixtureDirectory } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { RunningServer, ServerChild } from '../common/server.type.ts';
 import { WEB_SERVER_FACT_STUB } from '../test/stubs/web-server.stub.ts';
 import { isAlive, waitUntil } from '../test/utils/static-server.spec.util.ts';
 
+const IS_WINDOWS = process.platform === 'win32';
 const REAP_MS = 2000;
 const IDLE_SERVER = `node -e "setInterval(() => {}, 1000); console.log('up')"`;
 const IGNORE_SIGTERM = `node -e "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000); console.log('up')"`;
@@ -34,6 +35,15 @@ const stdoutOf = async (child: ServerChild): Promise<string> => {
   return new Promise((resolve): void => {
     child.once('close', (): void => resolve(chunks.join('')));
   });
+};
+
+/** The `exit` listeners that `act` adds; a real `exit` event would also run the ones of vitest. */
+const addedExitListeners = (act: () => void): NodeJS.ExitListener[] => {
+  const before = process.listeners('exit');
+
+  act();
+
+  return process.listeners('exit').filter((listener): boolean => !before.includes(listener));
 };
 
 /** Timers that keep this process alive; an unref'd one does not count. */
@@ -126,6 +136,87 @@ describe('FEATURE: server process', (): void => {
       await stopServer(running(child, fact));
 
       await expect(output).resolves.toContain('got SIGINT');
+    });
+  });
+
+  describe.skipIf(IS_WINDOWS)('GIVEN a server to kill on exit whose shell ends before it does', (): void => {
+    it('WHEN the process exits THEN the server is killed', async (): Promise<void> => {
+      const startsLog = join(directory, 'starts.log');
+      const script = join(fixtureDirectory('server-config'), 'static-server.mjs');
+      const command = `node ${script} --ignore-sigterm --starts-log ${startsLog} & wait`;
+      const child = spawnServer(command, directory, { PATH: process.env['PATH'] ?? '' });
+      const exited = once(child, 'exit');
+
+      await firstLine(child);
+
+      const serverPid = Number(await readFile(startsLog, 'utf8'));
+
+      child.kill('SIGTERM');
+      await exited;
+
+      const added = addedExitListeners((): void => void killOnExit(running(child, WEB_SERVER_FACT_STUB)));
+
+      added.forEach((onExit): void => onExit(0));
+      added.forEach((onExit): NodeJS.Process => process.removeListener('exit', onExit));
+
+      const isGone = await waitUntil((): boolean => !isAlive(serverPid), REAP_MS);
+
+      if (!isGone) process.kill(serverPid, 'SIGKILL');
+
+      expect(isGone).toBe(true);
+    });
+  });
+
+  describe.skipIf(IS_WINDOWS)('GIVEN Windows and a server to kill on exit', (): void => {
+    let child: ServerChild;
+    let onExit: NodeJS.ExitListener | undefined;
+
+    const taskkillCalls = async (): Promise<string> => readFile(join(directory, 'calls.log'), 'utf8').catch((): string => '');
+
+    beforeEach(async (): Promise<void> => {
+      const platform = { value: 'win32' };
+      const path = `${directory}:${process.env['PATH'] ?? ''}`;
+      const taskkill = join(directory, 'taskkill');
+
+      await writeFile(taskkill, `#!/bin/sh\necho "$@" >> ${directory}/calls.log\n`);
+      await chmod(taskkill, 0o755);
+      child = spawnServer(IDLE_SERVER, directory, { PATH: process.env['PATH'] ?? '' });
+      await firstLine(child);
+
+      vi.stubEnv('PATH', path);
+      vi.stubGlobal('process', Object.create(process, { platform }));
+      vi.resetModules();
+
+      const windows = await import('./server.process.ts');
+
+      vi.unstubAllGlobals();
+      [onExit] = addedExitListeners((): void => void windows.killOnExit(running(child, WEB_SERVER_FACT_STUB)));
+    });
+
+    afterEach(async (): Promise<void> => {
+      if (onExit !== undefined) process.removeListener('exit', onExit);
+
+      vi.unstubAllEnvs();
+      await stopServer(running(child, WEB_SERVER_FACT_STUB));
+    });
+
+    it('WHEN the process exits THEN taskkill has ended its tree before the exit goes on', async (): Promise<void> => {
+      onExit?.(0);
+
+      await expect(taskkillCalls()).resolves.toBe(`/pid ${String(child.pid)} /T /F\n`);
+    });
+
+    it('WHEN it has exited by itself THEN its pid is left alone, because another process can have it', async (): Promise<void> => {
+      await stopServer(running(child, WEB_SERVER_FACT_STUB));
+      onExit?.(0);
+
+      await expect(taskkillCalls()).resolves.toBe('');
+    });
+
+    it('WHEN there is no taskkill THEN the exit goes on', (): void => {
+      vi.stubEnv('PATH', '');
+
+      expect((): void => onExit?.(0)).not.toThrow();
     });
   });
 });
