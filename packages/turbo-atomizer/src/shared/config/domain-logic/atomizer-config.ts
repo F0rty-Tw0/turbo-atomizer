@@ -58,8 +58,9 @@ const resolveConfig = (packageDir: string, raw: unknown, source: AtomizerConfigS
   const configFile = ownConfigFile ?? findRunnerConfig(packageDir, defaults) ?? defaults.configFiles[0];
   const snapshotGlobs = fields.snapshotGlobs ?? defaults.snapshotGlobs;
   const config: AtomizerConfig = { ...fields, configFile, generatedPackage, snapshotGlobs };
+  const hasConfigFileField = ownConfigFile !== undefined;
   const hasGeneratedPackage = fields.generatedPackage !== undefined;
-  const loaded: LoadedAtomizerConfig = { config, hasGeneratedPackage, source };
+  const loaded: LoadedAtomizerConfig = { config, hasConfigFileField, hasGeneratedPackage, source };
 
   return loaded;
 };

@@ -134,6 +134,7 @@ describe('FEATURE: init runner', (): void => {
     const foundPlaywright =
       'has no vitest.config.ts; found playwright.config.ts, so set "runner": "playwright" in the atomizer config.';
     const goneFile = 'has no gone.config.ts; set "playwrightConfig" in the atomizer config to the right file.';
+    const goneVitestFile = 'has no gone.config.ts; set "vitestConfig" in the atomizer config to the right file.';
 
     const bothPlacesPickCases: ConfiguredPickCase[] = [
       { config: {}, configFile: PLAYWRIGHT_FILE, files: [PLAYWRIGHT_FILE, VITEST_FILE], name: 'playwright', runnerName: undefined },
@@ -177,12 +178,15 @@ describe('FEATURE: init runner', (): void => {
     );
 
     const goneConfig: AtomizerConfigContent = { playwrightConfig: 'gone.config.ts' };
+    const goneVitestConfig: AtomizerConfigContent = { runner: 'vitest', vitestConfig: 'gone.config.ts' };
     const errorCases: ConfiguredErrorCase[] = [
       { config: {}, details: wantsVitest, files: [PLAYWRIGHT_FILE], runnerName: 'vitest' },
       { config: VITEST_CONFIG, details: wantsPlaywright, files: [VITEST_FILE], runnerName: 'playwright' },
       { config: {}, details: foundVitest, files: [VITEST_FILE], runnerName: undefined },
       { config: VITEST_CONFIG, details: foundPlaywright, files: [PLAYWRIGHT_FILE], runnerName: undefined },
-      { config: goneConfig, details: goneFile, files: [PLAYWRIGHT_FILE], runnerName: undefined }
+      { config: goneConfig, details: goneFile, files: [PLAYWRIGHT_FILE], runnerName: undefined },
+      { config: goneConfig, details: goneFile, files: [VITEST_FILE], runnerName: undefined },
+      { config: goneVitestConfig, details: goneVitestFile, files: [PLAYWRIGHT_FILE], runnerName: undefined }
     ];
 
     it.each(errorCases)(
