@@ -12,6 +12,7 @@ const options = {
   host: { type: 'string', default: '127.0.0.1' },
   port: { type: 'string', default: '0' },
   // On SIGTERM the server takes a second to end, and writes `stopping`, then `stopped`, to this file.
+  // With `--ignore-sigterm` it writes only `stopping`.
   'slow-stop-log': { type: 'string' },
   'starts-log': { type: 'string' },
   tls: { type: 'boolean', default: false }
@@ -41,6 +42,9 @@ if (values['ignore-sigterm']) process.on('SIGTERM', () => {});
 if (values['slow-stop-log'] !== undefined) {
   process.once('SIGTERM', async () => {
     appendFileSync(values['slow-stop-log'], 'stopping\n');
+
+    if (values['ignore-sigterm']) return;
+
     await sleep(1000);
     appendFileSync(values['slow-stop-log'], 'stopped\n');
     process.exit();
