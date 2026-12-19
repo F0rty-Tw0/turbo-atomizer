@@ -4,8 +4,10 @@ import { basename, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 
+import { currentPortRange } from './free-port.spec.util.ts';
 import { loggedServerPids } from './server-starts.spec.util.ts';
 import { windowsProcesses } from './windows-processes.spec.util.ts';
+import type { PortRange } from '../common/port-range.type.ts';
 import type { ProcessEntry, WindowsProcess } from '../common/workspace-process.type.ts';
 
 const execFileAsync = promisify(execFile);
@@ -17,14 +19,21 @@ const EXIT_TIMEOUT_MS = 10_000;
 
 const PS_LINE = /^\s*(\d+)\s+(.*)$/;
 
-/** The fixtures' webServer entry, which logs its pid under `.atomizer/`. */
-const SERVER_ENTRY = 'server.js';
+/** The fixtures' webServer, which logs its pid under `.atomizer/`, and its port. */
+const SERVER_COMMAND = /server\.js"? (\d+)/;
 
 const isPidName = (name: string): boolean => /^\d+$/.test(name);
 
 const isEntry = (entry: ProcessEntry | null): entry is ProcessEntry => entry !== null;
 
 const isInside = (path: string, root: string): boolean => path === root || path.startsWith(`${root}${sep}`);
+
+const isServerIn = (range: PortRange, commandLine: string): boolean => {
+  const match = SERVER_COMMAND.exec(commandLine);
+  const port = Number(match?.[1]);
+
+  return port >= range.start && port < range.start + range.size;
+};
 
 const procEntry = async (pid: string): Promise<ProcessEntry | null> => {
   try {
@@ -96,14 +105,16 @@ export const isAlive = (pid: number): boolean => {
 /**
  * Pids that belong to `root`: a command line naming its unique dir name, a cwd inside it (Linux), or a fixture server
  * that logged its pid there and still runs (webServer commands use relative paths, so their command lines miss it).
- * A logged pid counts only while its command line runs `server.js`, so a process that reused the pid is left alone.
+ * A logged pid counts only while its command line runs `server.js` on a port of this spec file. Windows reuses pids soon, and
+ * the process that got one can be the server of another spec file.
  */
 const workspacePids = async (root: string): Promise<number[]> => {
   const name = basename(root);
   const entries = await listProcesses();
   const loggedPids = await loggedServerPids(root);
   const logged = new Set(loggedPids);
-  const isLoggedServer = (entry: ProcessEntry): boolean => logged.has(entry.pid) && entry.commandLine.includes(SERVER_ENTRY);
+  const range = currentPortRange();
+  const isLoggedServer = (entry: ProcessEntry): boolean => logged.has(entry.pid) && isServerIn(range, entry.commandLine);
 
   const isOwn = (entry: ProcessEntry): boolean =>
     entry.commandLine.includes(name) || isInside(entry.cwd, root) || isLoggedServer(entry);
