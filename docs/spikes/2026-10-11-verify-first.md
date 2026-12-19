@@ -162,3 +162,5 @@ Workspace: the pnpm-basic fixture after `init` and `sync`. It has 6 specs, a set
 - `require.resolve('@playwright/test/cli.js')` throws `ERR_PACKAGE_PATH_NOT_EXPORTED`. Resolving `package.json` and reading `bin.playwright` (spec §6) works.
 - In 3 early runs, `node_modules/.bin/playwright` (gitignored) showed up in the `$TURBO_DEFAULT$` inputs. It did not reproduce later. Cause unknown; worth watching in Task 12.
 - The package name `turbo-atomizer` is unclaimed on npm (`npm view turbo-atomizer` → 404).
+
+Trial of 2026-12-19: this line only proves that a later push replays every e2e file task from cache. Do not merge it.
