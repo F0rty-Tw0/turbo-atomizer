@@ -75,6 +75,22 @@ describe('FEATURE: vitest global setup', { timeout: RUN_TIMEOUT_MS }, (): void =
     });
   });
 
+  describe('GIVEN a web server with a relative cwd, and vitest started in another folder than the one of its config', (): void => {
+    it('WHEN a plain run starts it THEN the cwd starts at the folder of the config', async (): Promise<void> => {
+      const runDir = join(copy.directory, 'src');
+
+      await mkdir(join(runDir, '.atomizer'));
+
+      const args = ['run', '--config', '../vitest.config.ts', 'server.spec.ts'];
+      const { code, output } = await startVitest(runDir, args, { ...env, ['ATOMIZER_FIXTURE_SERVER']: 'src-cwd' }).finished;
+      const pids = await startedPids(copy.directory);
+
+      expect(code, output).toBe(0);
+      expect(pids).toHaveLength(1);
+      await expect(areStopped(pids)).resolves.toBe(true);
+    });
+  });
+
   describe('GIVEN a second web server that needs the first', (): void => {
     it('WHEN a plain run starts them THEN the first was ready before the second started, and both are stopped', async (): Promise<void> => {
       const { code, output } = await runPlain({ ['ATOMIZER_FIXTURE_SERVER']: 'two' });
