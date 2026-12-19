@@ -9,6 +9,12 @@ const secondPort = process.env['ATOMIZER_FIXTURE_PORT2'] ?? '0';
 const kind = process.env['ATOMIZER_FIXTURE_SERVER'] ?? 'ok';
 const form = process.env['ATOMIZER_FIXTURE_FORM'] ?? 'object';
 const reuse = process.env['ATOMIZER_FIXTURE_REUSE'] === '1' ? { reuseExistingServer: true } : {};
+
+// A config may change the env while it loads; the servers have to get the changed one.
+if (kind === 'captured-env') process.env['ATOMIZER_FROM_CONFIG'] = 'set-by-config';
+
+if (kind === 'throws') throw new Error('fixture config broke');
+
 const url = `http://127.0.0.1:${port}/index.html`;
 const secondUrl = `http://127.0.0.1:${secondPort}/index.html`;
 const script = 'node ../../fixtures/server-config/static-server.mjs --starts-log .atomizer/starts.log';
@@ -26,7 +32,13 @@ const needsFirst = `node -e "${needsFirstSteps.join('; ')}"`;
 const portWait = { stdout: /ready on (?<served_port>\d+)/ };
 
 const ok: WebServerOptions = { command, url, ...reuse };
+const capturedEnv: WebServerOptions = {
+  command: `node echo-env-server.mjs --port ${port}`,
+  port: Number(port),
+  wait: { stdout: /from=(?<from_config>\S+)/ }
+};
 const servers: Record<string, WebServerOptions | WebServerOptions[]> = {
+  'captured-env': capturedEnv,
   exit1: { command: failing, url },
   none: { command },
   ok,

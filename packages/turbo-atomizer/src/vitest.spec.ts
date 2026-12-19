@@ -14,6 +14,7 @@ import { startVitest } from './test/utils/vitest-run.spec.util.ts';
 
 const RUN_TIMEOUT_MS = 60_000;
 const CONFIG_FILE = 'vitest.config.ts';
+const SPEC_FILE = 'src/server.spec.ts';
 
 describe('FEATURE: withAtomizer for vitest', { timeout: RUN_TIMEOUT_MS }, (): void => {
   let copy: FixtureCopy;
@@ -44,7 +45,10 @@ describe('FEATURE: withAtomizer for vitest', { timeout: RUN_TIMEOUT_MS }, (): vo
     });
 
     it('WHEN vitest runs on its own THEN it passes and one server was started', async (): Promise<void> => {
-      const run = startVitest(copy.directory, ['run'], { ['ATOMIZER_FIXTURE_FORM']: form, ['ATOMIZER_FIXTURE_PORT']: port });
+      const run = startVitest(copy.directory, ['run', SPEC_FILE], {
+        ['ATOMIZER_FIXTURE_FORM']: form,
+        ['ATOMIZER_FIXTURE_PORT']: port
+      });
       const { code, output } = await run.finished;
       const pids = await startedPids(copy.directory);
 
@@ -55,7 +59,10 @@ describe('FEATURE: withAtomizer for vitest', { timeout: RUN_TIMEOUT_MS }, (): vo
 
   describe('GIVEN a config with two projects that extend the root', (): void => {
     it('WHEN vitest runs on its own THEN it passes and one server was started for both', async (): Promise<void> => {
-      const run = startVitest(copy.directory, ['run'], { ['ATOMIZER_FIXTURE_FORM']: 'projects', ['ATOMIZER_FIXTURE_PORT']: port });
+      const run = startVitest(copy.directory, ['run', SPEC_FILE], {
+        ['ATOMIZER_FIXTURE_FORM']: 'projects',
+        ['ATOMIZER_FIXTURE_PORT']: port
+      });
       const { code, output } = await run.finished;
       const pids = await startedPids(copy.directory);
 
