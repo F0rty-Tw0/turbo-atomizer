@@ -1,4 +1,4 @@
-import { ATOMIZER_BLOB_FLAG } from '../../shared/atomizer/common/atomizer.const.ts';
+import { ATOMIZER_BLOB_FLAG, FAIL_ON_FLAKY_FLAG } from '../../shared/atomizer/common/atomizer.const.ts';
 import type { ExecArgs } from '../common/exec.type.ts';
 import {
   ADD_REPORTER_OPTION,
@@ -24,8 +24,6 @@ type AttachedValue = {
 const EXEC_FLAG_PREFIX = '--atomizer-';
 
 const FIXED_CONFIG_PREFIX = '--config=';
-
-const FIXED_FAIL_ON_FLAKY_FLAG = '--fail-on-flaky-tests';
 
 const isOptionLike = (token: string): boolean => {
   return token.length > 1 && token.startsWith('-');
@@ -171,7 +169,7 @@ const isFilterArg = (arg: ParsedArg): boolean => {
 const isForwardedArg = (token: string): boolean => {
   const isExecFlag = token.startsWith(EXEC_FLAG_PREFIX);
   const isFixedConfig = token.startsWith(FIXED_CONFIG_PREFIX);
-  const isFixedFailOnFlaky = token === FIXED_FAIL_ON_FLAKY_FLAG;
+  const isFixedFailOnFlaky = token === FAIL_ON_FLAKY_FLAG;
 
   return !isExecFlag && !isFixedConfig && !isFixedFailOnFlaky;
 };

@@ -1,4 +1,5 @@
-import type { ExecArgs, SlugPaths } from '../../common/exec.type.ts';
+import type { RunnerExecArgs } from '../../../shared/runner/common/runner.type.ts';
+import type { SlugPaths } from '../../common/exec.type.ts';
 
 export const SLUG_PATHS_STUB: SlugPaths = {
   dir: '/pkg/.atomizer/slug',
@@ -11,12 +12,13 @@ export const SLUG_PATHS_STUB: SlugPaths = {
   count: '/pkg/.atomizer/slug/count.json'
 };
 
-export const EXEC_ARGS_STUB: ExecArgs = {
+export const EXEC_ARGS_STUB: RunnerExecArgs = {
   taskPath: 'tests/a.spec.ts',
   listLine: 'a.spec.ts',
   needsBlob: false,
   configFile: 'playwright.config.ts',
-  playwrightArgs: ['--config=playwright.config.ts'],
+  failOnFlaky: false,
+  runnerArgs: ['--config=playwright.config.ts'],
   forwardedReporters: [],
   hasFilter: false
 };

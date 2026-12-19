@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { z } from 'zod';
 
 import { ATOMIZER_CONFIG_FILE, ATOMIZER_PACKAGE_JSON_KEY, PLAYWRIGHT_CONFIG_FILES } from '../../atomizer/common/atomizer.const.ts';
-import type { AtomizerConfig } from '../common/atomizer-config.type.ts';
+import type { Runner } from '../../runner/common/runner.type.ts';
+import type { ParsedAtomizerConfig } from '../common/atomizer-config.type.ts';
 import { ConfigInvalidException } from '../common/config-invalid.exception.ts';
 
 const packageConfigField = z.unknown().optional();
@@ -48,11 +49,16 @@ export const readPackageJsonConfig = async (packageDir: string): Promise<unknown
   return manifest[ATOMIZER_PACKAGE_JSON_KEY];
 };
 
-export const findPlaywrightConfig = (packageDir: string): string | undefined => {
-  return PLAYWRIGHT_CONFIG_FILES.find((name) => existsSync(join(packageDir, name)));
+/** The first of the runner's config files that exists in the package. */
+export const findRunnerConfig = (packageDir: string, runner: Pick<Runner, 'configFiles'>): string | undefined => {
+  return runner.configFiles.find((name) => existsSync(join(packageDir, name)));
 };
 
-export const writeAtomizerConfigFile = async (packageDir: string, partial: Partial<AtomizerConfig>): Promise<boolean> => {
+export const findPlaywrightConfig = (packageDir: string): string | undefined => {
+  return findRunnerConfig(packageDir, { configFiles: PLAYWRIGHT_CONFIG_FILES });
+};
+
+export const writeAtomizerConfigFile = async (packageDir: string, partial: Partial<ParsedAtomizerConfig>): Promise<boolean> => {
   const fileConfig = await readAtomizerConfigFile(packageDir);
   const packageConfig = await readPackageJsonConfig(packageDir);
   const hasConfig = fileConfig !== undefined || packageConfig !== undefined;

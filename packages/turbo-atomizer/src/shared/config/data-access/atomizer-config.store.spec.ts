@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   findPlaywrightConfig,
+  findRunnerConfig,
   readAtomizerConfigFile,
   readPackageJsonConfig,
   writeAtomizerConfigFile
@@ -26,6 +27,14 @@ describe('FEATURE: atomizer config store', (): void => {
       const playwrightConfig = findPlaywrightConfig(configFixtureDir('file-config'));
 
       expect(playwrightConfig).toBe('playwright.config.mjs');
+    });
+
+    it('WHEN the config of a runner is looked up THEN the first existing candidate is returned', (): void => {
+      const runner = { configFiles: ['playwright.config.ts', 'playwright.config.mjs'] };
+
+      const configFile = findRunnerConfig(configFixtureDir('file-config'), runner);
+
+      expect(configFile).toBe('playwright.config.mjs');
     });
   });
 
@@ -62,6 +71,12 @@ describe('FEATURE: atomizer config store', (): void => {
       const playwrightConfig = findPlaywrightConfig(configFixtureDir('no-config'));
 
       expect(playwrightConfig).toBeUndefined();
+    });
+
+    it('WHEN the config of a runner is looked up THEN undefined is returned', (): void => {
+      const configFile = findRunnerConfig(configFixtureDir('no-config'), { configFiles: ['playwright.config.ts'] });
+
+      expect(configFile).toBeUndefined();
     });
   });
 

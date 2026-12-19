@@ -2,12 +2,17 @@ import { basename, join, resolve } from 'node:path';
 
 import { z } from 'zod';
 
-import { ATOMIZER_CONFIG_FILE, ATOMIZER_PACKAGE_JSON_KEY, DEFAULT_PLAYWRIGHT_CONFIG } from '../../atomizer/common/atomizer.const.ts';
+import {
+  ATOMIZER_CONFIG_FILE,
+  ATOMIZER_PACKAGE_JSON_KEY,
+  DEFAULT_PLAYWRIGHT_CONFIG,
+  PLAYWRIGHT_CONFIG_FILES
+} from '../../atomizer/common/atomizer.const.ts';
 import { atomizerConfigSchema } from '../common/atomizer-config.schema.ts';
 import type { AtomizerConfig, AtomizerConfigSource, LoadedAtomizerConfig } from '../common/atomizer-config.type.ts';
 import { ConfigConflictException } from '../common/config-conflict.exception.ts';
 import { ConfigInvalidException } from '../common/config-invalid.exception.ts';
-import { findPlaywrightConfig, readAtomizerConfigFile, readPackageJsonConfig } from '../data-access/atomizer-config.store.ts';
+import { findRunnerConfig, readAtomizerConfigFile, readPackageJsonConfig } from '../data-access/atomizer-config.store.ts';
 
 const configLocation = (packageDir: string, source: AtomizerConfigSource): string => {
   if (source === 'package-json') return `${join(packageDir, 'package.json')} "${ATOMIZER_PACKAGE_JSON_KEY}"`;
@@ -26,10 +31,12 @@ const resolveConfig = (packageDir: string, raw: unknown, source: AtomizerConfigS
   }
 
   const packageName = basename(resolve(packageDir));
-  const generatedPackage = result.data.generatedPackage ?? `tools/${packageName}-atoms`;
-  const playwrightConfig = result.data.playwrightConfig ?? findPlaywrightConfig(packageDir) ?? DEFAULT_PLAYWRIGHT_CONFIG;
-  const config: AtomizerConfig = { ...result.data, generatedPackage, playwrightConfig };
-  const hasGeneratedPackage = result.data.generatedPackage !== undefined;
+  const { playwrightConfig, ...fields } = result.data;
+  const generatedPackage = fields.generatedPackage ?? `tools/${packageName}-atoms`;
+  const configFile =
+    playwrightConfig ?? findRunnerConfig(packageDir, { configFiles: PLAYWRIGHT_CONFIG_FILES }) ?? DEFAULT_PLAYWRIGHT_CONFIG;
+  const config: AtomizerConfig = { ...fields, configFile, generatedPackage, runner: 'playwright' };
+  const hasGeneratedPackage = fields.generatedPackage !== undefined;
   const loaded: LoadedAtomizerConfig = { config, hasGeneratedPackage, source };
 
   return loaded;

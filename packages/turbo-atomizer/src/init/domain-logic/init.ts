@@ -81,10 +81,10 @@ const writeInitFiles = async (plan: InitPlan): Promise<string[]> => {
 /** Step 11: sync only when the Playwright config already carries the helper metadata; init never edits that config. */
 const syncOrNextSteps = async (plan: InitPlan, base: InitReport): Promise<InitReport> => {
   const { config, packageDir } = plan;
-  const listing = await listSpecs(packageDir, config.playwrightConfig, { metadataOnly: true });
+  const listing = await listSpecs(packageDir, config.configFile, { metadataOnly: true });
 
   if (listing.metadata === undefined) {
-    const nextSteps = initNextSteps(config.playwrightConfig, plan.packageName);
+    const nextSteps = initNextSteps(config.configFile, plan.packageName);
     const skipped: InitReport = { ...base, nextSteps };
 
     return skipped;
@@ -120,7 +120,10 @@ const readTurboVersion = async (root: string): Promise<string> => {
   try {
     return await getTurboVersion(root);
   } catch {
-    throw new InitConflictException(root, 'cannot read turbo/package.json from the workspace root; install turbo there, then re-run init.');
+    throw new InitConflictException(
+      root,
+      'cannot read turbo/package.json from the workspace root; install turbo there, then re-run init.'
+    );
   }
 };
 

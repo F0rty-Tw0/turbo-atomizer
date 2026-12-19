@@ -6,13 +6,14 @@ const server = { idleMs: DEFAULT_SERVER_IDLE_MS };
 const uncached = { patterns: [] };
 
 export const ATOMIZER_CONFIG_STUB: AtomizerConfig = {
+  configFile: 'playwright.config.ts',
   dependsOn: ['^build'],
   env: [],
   extraInputs: [],
   failOnFlaky: false,
   generatedPackage: 'tools/web-e2e-atoms',
   passThroughEnv: [],
-  playwrightConfig: 'playwright.config.ts',
+  runner: 'playwright',
   server,
   snapshotGlobs: ['**/*-snapshots/**'],
   specGlobs: ['**/*.{spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
