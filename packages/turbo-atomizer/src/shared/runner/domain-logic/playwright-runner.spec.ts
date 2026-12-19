@@ -7,12 +7,12 @@ import { ATOMIZER_METADATA_STUB } from '../../../sync/test/stubs/atomizer-metada
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../../test/utils/fixture-copy.spec.util.ts';
 import type { AtomizerMetadata } from '../../atomizer/common/atomizer.type.ts';
+import { METADATA_ONLY } from '../common/runner.const.ts';
 import type { DescribeOptions } from '../common/runner.type.ts';
 import { RUNNER_ENTRIES_STUB } from '../test/stubs/runner.stub.ts';
 
 const LIST_TIMEOUT_MS = 60_000;
 const CONFIG_FILE = 'playwright.config.ts';
-const METADATA_ONLY: DescribeOptions = { captureServerEnv: false, listSpecs: false };
 
 describe('FEATURE: Playwright runner', (): void => {
   const runner = createPlaywrightRunner(RUNNER_ENTRIES_STUB);

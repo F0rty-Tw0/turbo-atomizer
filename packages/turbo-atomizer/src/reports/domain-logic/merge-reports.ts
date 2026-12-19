@@ -4,6 +4,7 @@ import { failMerge } from './merge-failure.ts';
 import { toFileTaskPaths } from '../../shared/atomizer/utils/file-tasks.util.ts';
 import type { AtomizerConfig } from '../../shared/config/common/atomizer-config.type.ts';
 import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
+import { METADATA_ONLY } from '../../shared/runner/common/runner.const.ts';
 import type { MergeInput, Runner, RunnerEntries } from '../../shared/runner/common/runner.type.ts';
 import { getRunner } from '../../shared/runner/domain-logic/runner-registry.ts';
 import { readTurboJson } from '../../shared/turbo/data-access/turbo-json.store.ts';
@@ -49,7 +50,7 @@ const mergeBlobs = async (input: MergeInput, slugs: string[], runner: Runner): P
 export const mergeReports = async (packageDir: string, entries: RunnerEntries): Promise<number> => {
   const { config } = await loadAtomizerConfig(packageDir);
   const runner = getRunner(config.runner, entries);
-  const listing = await runner.describe(packageDir, config.configFile, { captureServerEnv: false, listSpecs: false });
+  const listing = await runner.describe(packageDir, config.configFile, METADATA_ONLY);
   const metadata = listing.metadata;
 
   if (metadata === undefined) return failMerge(packageDir, `${config.configFile} is not wrapped in withAtomizer()`);
