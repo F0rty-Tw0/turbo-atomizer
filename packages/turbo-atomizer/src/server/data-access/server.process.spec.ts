@@ -169,9 +169,10 @@ describe('FEATURE: server process', (): void => {
     });
   });
 
-  describe.skipIf(IS_WINDOWS)('GIVEN Windows and a server to kill on exit', (): void => {
+  describe.skipIf(IS_WINDOWS)('GIVEN Windows and a server to stop or to kill on exit', (): void => {
     let child: ServerChild;
     let onExit: NodeJS.ExitListener | undefined;
+    let stopOnWindows: (server: RunningServer) => Promise<void>;
 
     const taskkillCalls = async (): Promise<string> => readFile(join(directory, 'calls.log'), 'utf8').catch((): string => '');
 
@@ -192,6 +193,7 @@ describe('FEATURE: server process', (): void => {
       const windows = await import('./server.process.ts');
 
       vi.unstubAllGlobals();
+      stopOnWindows = windows.stopServer;
       [onExit] = addedExitListeners((): void => void windows.killOnExit(running(child, WEB_SERVER_FACT_STUB)));
     });
 
@@ -211,6 +213,19 @@ describe('FEATURE: server process', (): void => {
     it('WHEN it has exited by itself THEN its pid is left alone, because another process can have it', async (): Promise<void> => {
       await stopServer(running(child, WEB_SERVER_FACT_STUB));
       onExit?.(0);
+
+      await expect(taskkillCalls()).resolves.toBe('');
+    });
+
+    it('WHEN it is stopped THEN taskkill ends its tree', async (): Promise<void> => {
+      await stopOnWindows(running(child, WEB_SERVER_FACT_STUB));
+
+      await expect(taskkillCalls()).resolves.toBe(`/pid ${String(child.pid)} /T /F\n`);
+    });
+
+    it('WHEN it is stopped after it has exited by itself THEN its pid is left alone', async (): Promise<void> => {
+      await stopServer(running(child, WEB_SERVER_FACT_STUB));
+      await stopOnWindows(running(child, WEB_SERVER_FACT_STUB));
 
       await expect(taskkillCalls()).resolves.toBe('');
     });

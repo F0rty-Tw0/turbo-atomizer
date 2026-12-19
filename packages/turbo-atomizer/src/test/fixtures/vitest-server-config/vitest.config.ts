@@ -50,6 +50,11 @@ const servers: Record<string, WebServerOptions | WebServerOptions[]> = {
     { command: `${command} --delay 500`, url },
     { command: needsFirst, wait: { stdout: /first is up/ } }
   ],
+  'src-cwd': {
+    command: `node ../../../fixtures/server-config/static-server.mjs --starts-log ../.atomizer/starts.log --port ${port}`,
+    cwd: 'src',
+    url
+  },
   'url-wait': { command, url, wait: portWait },
   'wait-only': { command: `${command} --delay 300`, wait: portWait }
 };

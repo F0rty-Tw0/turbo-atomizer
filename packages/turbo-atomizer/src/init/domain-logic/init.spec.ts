@@ -101,10 +101,10 @@ describe('FEATURE: init package', (): void => {
       expect(turboJson).toStrictEqual({ extends: ['//', '@acme/web-e2e-atoms'], tasks });
     });
 
-    it('THEN .gitignore gains the output dir and the merge config', async (): Promise<void> => {
+    it('THEN .gitignore gains the output dir, the merge config and the log dir of turbo', async (): Promise<void> => {
       const text = await readText(copy, '.gitignore');
 
-      expect(text).toBe('node_modules\n.atomizer/\nplaywright.atomizer-merge.config.mjs\n');
+      expect(text).toBe('node_modules\n.atomizer/\nplaywright.atomizer-merge.config.mjs\n.turbo/\n');
     });
 
     it('THEN the root devDependencies gain turbo-atomizer at ^<cliVersion>', async (): Promise<void> => {

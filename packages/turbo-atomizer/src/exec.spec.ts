@@ -65,4 +65,23 @@ describe('FEATURE: exec entry', (): void => {
       expect(leaseModule.ensureServer).toHaveBeenCalledExactlyOnceWith(PACKAGE_DIR, CONFIG_FILE, SUPERVISOR_PATH, supervisorArgs);
     });
   });
+
+  describe('GIVEN a file task whose run rejects', (): void => {
+    it('WHEN the entry is loaded THEN stderr names exec and the error, and the exit code is 1', async (): Promise<void> => {
+      const write = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+
+      execModule.runExec.mockRejectedValue(new Error('no supervisor'));
+      process.argv = ['node', SPEC_FILE, SPEC_FILE];
+      process.exitCode = undefined;
+
+      await import('./exec.ts');
+      await vi.waitFor((): void => expect(process.exitCode).toBe(1));
+
+      const { calls } = write.mock;
+
+      write.mockRestore();
+
+      expect(calls).toStrictEqual([['turbo-atomizer exec: Error: no supervisor\n']]);
+    });
+  });
 });

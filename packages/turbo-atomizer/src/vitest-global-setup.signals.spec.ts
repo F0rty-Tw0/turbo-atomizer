@@ -129,6 +129,24 @@ describe.skipIf(IS_WINDOWS)('FEATURE: vitest global setup on signals, reruns and
     });
   });
 
+  describe('GIVEN vitest in watch mode and a server that is up', (): void => {
+    it('WHEN the config changes THEN the server is stopped and another one serves the next run', async (): Promise<void> => {
+      run = startVitest(copy.directory, ['watch', SPEC_FILE], env);
+      await waitForLines('runs.log', 1);
+      await appendFile(join(copy.directory, 'vitest.config.ts'), '// changed\n');
+      await waitForLines('runs.log', 2);
+
+      const pids = await startedPids(copy.directory);
+      const wereAlive = pids.map(isAlive);
+
+      run.child.kill('SIGTERM');
+      await run.finished;
+
+      expect(wereAlive).toStrictEqual([false, true]);
+      await expect(areStopped(pids)).resolves.toBe(true);
+    });
+  });
+
   describe('GIVEN vitest in watch mode and a server that needs longer to stop than teardownTimeout', (): void => {
     it('WHEN the user quits THEN vitest exits during the teardown and the server is killed', async (): Promise<void> => {
       const args = ['watch', '--teardownTimeout=200', '--reporter=default', '--reporter=./quit-reporter.ts'];

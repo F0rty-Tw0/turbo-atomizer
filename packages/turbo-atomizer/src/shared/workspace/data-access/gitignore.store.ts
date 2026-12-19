@@ -10,12 +10,15 @@ const readTextOrEmpty = async (filePath: string): Promise<string> => {
   return readFile(filePath, 'utf8');
 };
 
+/** `.turbo` ignores the folder too, so it counts as `.turbo/`. */
+const toEntry = (line: string): string => line.trim().replace(/\/$/, '');
+
 /** Appends each of `lines` that `.gitignore` in `root` does not already hold, creating the file when absent (init step 9). */
 export const ensureGitignoreLines = async (root: string, lines: string[]): Promise<boolean> => {
   const filePath = join(root, '.gitignore');
   const text = await readTextOrEmpty(filePath);
-  const present = new Set(text.split(/\r?\n/).map((line) => line.trim()));
-  const missing = lines.filter((line) => !present.has(line));
+  const present = new Set(text.split(/\r?\n/).map(toEntry));
+  const missing = lines.filter((line) => !present.has(toEntry(line)));
 
   if (missing.length === 0) return false;
 

@@ -60,6 +60,20 @@ describe('FEATURE: gitignore store', (): void => {
     });
   });
 
+  describe('GIVEN a .gitignore with the same folder without a slash', (): void => {
+    beforeEach(async (): Promise<void> => {
+      copy = await copyFixture('init-pnpm');
+
+      await writeFile(join(copy.directory, '.gitignore'), '.turbo\n');
+    });
+
+    it('WHEN the line is ensured THEN no change is reported', async (): Promise<void> => {
+      const changed = await ensureGitignoreLines(copy.directory, ['.turbo/']);
+
+      expect(changed).toBe(false);
+    });
+  });
+
   describe('GIVEN a workspace without .gitignore', (): void => {
     beforeEach(async (): Promise<void> => {
       copy = await copyFixture('init-npm');
