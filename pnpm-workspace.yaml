@@ -18,7 +18,7 @@ catalogs:
     esbuild: '0.28.2'
     eslint: '10.17.0'
     jiti: '2.7.0'
-    lint-suite: '3.0.4'
+    lint-suite: '4.0.0'
     prettier: '3.10.3'
     turbo: '2.11.17'
     # The npm version, not the workspace package: it runs this repo's own e2e suite
@@ -26,8 +26,8 @@ catalogs:
     # TS 6 stays for typescript-eslint and editors; TS 7 runs typecheck and declaration emit.
     typescript: '6.0.3'
     typescript7: 'npm:typescript@7.1.2'
-    # Matches lint-suite 3.0.4's own pin, so one copy is installed.
-    typescript-eslint: '8.71.1'
+    # Matches lint-suite 4.0.0's own pin, so one copy is installed.
+    typescript-eslint: '8.76.0'
     vitest: '5.1.2'
     yaml: '2.9.1'
 
@@ -67,3 +67,30 @@ minimumReleaseAgeExclude:
   - playwright@1.66.1
   - turbo-atomizer@0.1.0
   - typescript@7.1.2
+  - '@lint-suite/eslint-arrow-fits-line@2.0.0'
+  - '@lint-suite/eslint-bem-class-pattern@1.0.0'
+  - '@lint-suite/eslint-chain-fits-line@2.0.0'
+  - '@lint-suite/eslint-chain-receiver-name@2.0.0'
+  - '@lint-suite/eslint-explicit-accessibility@2.0.0'
+  - '@lint-suite/eslint-max-condition-operands@2.0.0'
+  - '@lint-suite/eslint-modular-boundaries@2.0.0'
+  - '@lint-suite/eslint-no-call-in-condition@2.0.0'
+  - '@lint-suite/eslint-no-grouped-condition@2.0.0'
+  - '@lint-suite/eslint-no-inline-object-types@2.0.0'
+  - '@lint-suite/eslint-no-inline-return-object@2.0.0'
+  - '@lint-suite/eslint-no-modifier-without-base@1.0.0'
+  - '@lint-suite/eslint-no-nested-object-value@2.0.0'
+  - '@lint-suite/eslint-no-spread-expression@2.0.0'
+  - '@lint-suite/eslint-no-unstyled-classes@2.0.0'
+  - '@lint-suite/eslint-no-unused-angular-fields@2.0.0'
+  - '@lint-suite/eslint-no-unused-exports@2.0.0'
+  - '@lint-suite/eslint-no-weak-optional-expect@1.0.0'
+  - '@lint-suite/eslint-one-line-guard@2.0.0'
+  - '@lint-suite/eslint-readonly-type-properties@2.0.0'
+  - '@lint-suite/eslint-ternary-branch-shape@2.0.0'
+  - '@lint-suite/eslint-test-file-shape@2.0.0'
+  - '@lint-suite/eslint-type-placement@2.0.0'
+  - '@lint-suite/eslint-util-purity@2.0.0'
+  - '@lint-suite/stylelint-bem-pattern@1.0.0'
+  - '@lint-suite/stylelint-no-unused-classes@3.0.0'
+  - lint-suite@4.0.0
