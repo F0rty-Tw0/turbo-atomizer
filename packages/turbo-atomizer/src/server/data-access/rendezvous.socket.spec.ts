@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it } from 'vitest';
 
 import type { ServerMessage } from '../common/server-protocol.type.ts';
 import { NONCE_TIMEOUT_MS } from '../common/server.const.ts';
@@ -146,7 +146,8 @@ describe('FEATURE: rendezvous socket', (): void => {
     });
 
     it('WHEN the rendezvous closes THEN its socket file is gone', async (): Promise<void> => {
-      if (server !== undefined) await closeRendezvous(server);
+      assert(server, 'the rendezvous is not listening');
+      await closeRendezvous(server);
 
       server = undefined;
 
