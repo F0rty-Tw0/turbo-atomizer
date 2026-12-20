@@ -3,12 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "node ../../node_modules/typescript7/bin/tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings=0",
-    "e2e": "vitest run --config vitest.e2e.config.ts"
+    "e2e": "vitest run --config vitest.e2e.config.ts",
+    "atomizer": "turbo run build --filter=turbo-atomizer --output-logs=errors-only && node ../turbo-atomizer/dist/cli.js"
   },
   "devDependencies": {
-    "turbo-atomizer": "catalog:dev",
+    "turbo-atomizer": "workspace:*",
+    "typescript7": "catalog:dev",
     "vitest": "catalog:dev",
     "zod": "catalog:runtime"
   }

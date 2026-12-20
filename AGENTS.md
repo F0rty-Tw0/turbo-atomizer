@@ -9,7 +9,7 @@ Run from the root; turbo caches all but `e2e`.
 | Command                      | What it does                                                                                         |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `pnpm install`               | Install. Versions live in the catalogs of `pnpm-workspace.yaml`, not in `package.json`               |
-| `pnpm build`                 | Build the npm package into `dist/packages/turbo-atomizer`                                            |
+| `pnpm build`                 | Build the npm package into `packages/turbo-atomizer/dist`                                            |
 | `pnpm typecheck`             | TypeScript 7, no emit                                                                                |
 | `pnpm lint`                  | ESLint, no warnings allowed                                                                          |
 | `pnpm test`                  | Unit tests (vitest)                                                                                  |
@@ -59,5 +59,5 @@ Each feature folder (`affected`, `doctor`, `exec`, `init`, `reports`, `server`, 
 - A changed command, option, config field, finding code or message also changes the package's `README.md` and `AGENTS.md`. Config field descriptions live in `atomizer-config.schema.ts` and end up in `schema.json`.
 - Minimum versions are in two places: the `peer` catalog in `pnpm-workspace.yaml` and `src/shared/workspace/common/workspace.const.ts`.
 - `packages/turbo-atomizer/CHANGELOG.md` is written by `tools/src/release.ts` from Conventional Commits. Do not edit it.
-- The e2e suite is split by the npm version of turbo-atomizer, not by your build. After you add, rename or remove an e2e spec, run `pnpm --filter @turbo-atomizer/e2e exec turbo-atomizer sync` and commit the result; CI checks it. To move to a newer version, change it in the `dev` catalog and in `minimumReleaseAgeExclude` of `pnpm-workspace.yaml`, install, then run the same `sync`.
+- The e2e suite is split by the workspace build of turbo-atomizer, not by the npm version. After you add, rename or remove an e2e spec, or change what `sync` writes, run `pnpm --filter @turbo-atomizer/e2e run atomizer sync` and commit the result; CI checks it. The `atomizer` script builds first and takes any `turbo-atomizer` command.
 - Never publish by hand. The Release workflow does it from `master`.
