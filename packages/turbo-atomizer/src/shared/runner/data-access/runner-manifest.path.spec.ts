@@ -7,10 +7,10 @@ import { promisify } from 'node:util';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resolveRunnerManifest } from './runner-manifest.path.ts';
 import { fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
 import { RunnerMissingException } from '../common/runner-missing.exception.ts';
 import type { Runner } from '../common/runner.type.ts';
+import { resolveRunnerManifest } from './runner-manifest.path.ts';
 
 const execFileAsync = promisify(execFile);
 

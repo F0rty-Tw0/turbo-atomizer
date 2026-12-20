@@ -2,13 +2,13 @@ import { join } from 'node:path';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { createVitestRunner } from './vitest-runner.ts';
 import { ATOMIZER_METADATA_STUB } from '../../../sync/test/stubs/atomizer-metadata.stub.ts';
 import { fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
 import { mergeVitestReports } from '../../vitest/data-access/vitest-merge.process.ts';
 import { METADATA_ONLY } from '../common/runner.const.ts';
 import type { MergeInput } from '../common/runner.type.ts';
 import { RUNNER_ENTRIES_STUB } from '../test/stubs/runner.stub.ts';
+import { createVitestRunner } from './vitest-runner.ts';
 
 vi.mock(import('../../vitest/data-access/vitest-merge.process.ts'), { spy: true });
 

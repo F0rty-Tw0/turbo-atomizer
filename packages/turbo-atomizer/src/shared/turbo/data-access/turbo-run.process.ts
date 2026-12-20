@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 
-import { resolveTurboBin } from './turbo-bin.path.ts';
 import type { TurboExit } from '../common/turbo-run.type.ts';
+import { resolveTurboBin } from './turbo-bin.path.ts';
 
 const FORWARDED_SIGNALS: NodeJS.Signals[] = ['SIGINT', 'SIGTERM'];
 

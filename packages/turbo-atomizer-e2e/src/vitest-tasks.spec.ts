@@ -111,9 +111,10 @@ describe('FEATURE: vitest file tasks', (): void => {
 
       it('WHEN the report of each file task is read THEN it holds only its own file, also for src/a.spec.ts and foo/src/a.spec.ts', async (): Promise<void> => {
         const reports = await slugReportFiles(packageDir);
+        const sortedReports = reports.toSorted((left, right): number => left.join().localeCompare(right.join()));
         const ownFiles = VITEST_BASIC_SPECS.map((spec): string[] => [spec]);
 
-        expect(reports.toSorted()).toStrictEqual(ownFiles);
+        expect(sortedReports).toStrictEqual(ownFiles);
       });
 
       it('WHEN the outputs are deleted and e2e-ci replays from cache THEN merge-reports lists the same tests as the run without turbo', async (): Promise<void> => {

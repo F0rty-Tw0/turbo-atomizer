@@ -5,12 +5,12 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { mergeVitestReports } from './vitest-merge.process.ts';
 import { readMergedVitestFiles, writeVitestBlob } from '../../../reports/test/utils/vitest-blob.spec.util.ts';
 import { ATOMIZER_METADATA_STUB } from '../../../sync/test/stubs/atomizer-metadata.stub.ts';
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../../test/utils/fixture-copy.spec.util.ts';
 import type { MergeInput } from '../../runner/common/runner.type.ts';
+import { mergeVitestReports } from './vitest-merge.process.ts';
 
 const ENTRY = join(import.meta.dirname, '../../../vitest-merge.ts');
 /** What the outer vitest run sets in this process, and a user's shell does not. */

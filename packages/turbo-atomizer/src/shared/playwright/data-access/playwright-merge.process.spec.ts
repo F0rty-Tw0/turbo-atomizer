@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { runPlaywrightMerge } from './playwright-merge.process.ts';
 import { fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
+import { runPlaywrightMerge } from './playwright-merge.process.ts';
 
 const MERGE_TIMEOUT_MS = 60_000;
 const packageDir = join(fixtureDirectory('basic'), 'apps/e2e');

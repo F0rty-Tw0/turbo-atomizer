@@ -4,11 +4,11 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { runPlaywrightFile } from './playwright-file-run.ts';
 import type { FileRun, RunnerExecArgs } from '../../shared/runner/common/runner.type.ts';
 import type { SlugPaths } from '../common/exec.type.ts';
 import { runPlaywrightTest } from '../data-access/playwright-test.process.ts';
 import { EXEC_ARGS_STUB, SLUG_PATHS_STUB } from '../test/stubs/exec.stub.ts';
+import { runPlaywrightFile } from './playwright-file-run.ts';
 
 vi.mock('../data-access/playwright-test.process.ts');
 

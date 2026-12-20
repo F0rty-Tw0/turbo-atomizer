@@ -5,8 +5,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { appendServerLog, rotateServerLog, spawnSupervisor } from './supervisor.process.ts';
 import { waitUntil } from '../test/utils/static-server.spec.util.ts';
+import { appendServerLog, rotateServerLog, spawnSupervisor } from './supervisor.process.ts';
 
 const ECHO_SUPERVISOR = join(import.meta.dirname, '../test/fixtures/echo-supervisor.mjs');
 const LOG_WAIT_MS = 5000;

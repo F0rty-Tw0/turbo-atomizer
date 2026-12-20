@@ -6,15 +6,15 @@ import { createServer } from 'node:net';
 import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it } from 'vitest';
 
-import { claimRendezvous, releaseRendezvous, rendezvousPathOn, rendezvousTokenOn } from './rendezvous.ts';
 import type { ServerMessage } from '../common/server-protocol.type.ts';
 import { RENDEZVOUS_TOKEN_FILE } from '../common/server.const.ts';
 import { connectSocket, onVerifiedMessages } from '../data-access/rendezvous-client.socket.ts';
 import { acquireLock } from '../data-access/rendezvous.lock.ts';
 import { OTHER_TOKEN_STUB, POISONED_READY_LINE_STUB } from '../test/stubs/rendezvous-token.stub.ts';
 import { listenAsSupervisor } from '../test/utils/fake-supervisor.spec.util.ts';
+import { claimRendezvous, releaseRendezvous, rendezvousPathOn, rendezvousTokenOn } from './rendezvous.ts';
 
 const PACKAGE_DIR = 'C:\\repo\\apps\\web-e2e';
 
@@ -49,16 +49,18 @@ describe('FEATURE: rendezvous', (): void => {
       const server = await claimRendezvous(socketPath, endConnection);
       const lock = await readFile(lockPath, 'utf8');
 
-      expect(server?.listening).toBe(true);
+      assert(server, 'the claim failed');
+      expect(server.listening).toBe(true);
       expect(lock).toContain(`"pid":${String(process.pid)}`);
 
-      if (server !== undefined) await releaseRendezvous(server, socketPath);
+      await releaseRendezvous(server, socketPath);
     });
 
     it('WHEN the claim is released THEN the socket and the lock are gone', async (): Promise<void> => {
       const server = await claimRendezvous(socketPath, endConnection);
 
-      if (server !== undefined) await releaseRendezvous(server, socketPath);
+      assert(server, 'the claim failed');
+      await releaseRendezvous(server, socketPath);
 
       await expect(exists(socketPath)).resolves.toBe(false);
       await expect(exists(lockPath)).resolves.toBe(false);

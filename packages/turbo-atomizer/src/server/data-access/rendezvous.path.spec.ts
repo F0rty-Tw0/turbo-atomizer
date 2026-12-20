@@ -7,8 +7,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { ensurePrivateDir, readOrCreateToken, refuseForeignSocket } from './rendezvous.path.ts';
 import { RENDEZVOUS_TOKEN_PATTERN } from '../common/server.const.ts';
+import { ensurePrivateDir, readOrCreateToken, refuseForeignSocket } from './rendezvous.path.ts';
 
 const PERMISSION_BITS = 0o777;
 const PIPE_TOKEN = '0123456789abcdef0123456789abcdef';

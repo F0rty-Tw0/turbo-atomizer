@@ -1,8 +1,7 @@
 import { join } from 'node:path';
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, assert, beforeAll, describe, expect, it } from 'vitest';
 
-import { createPlaywrightRunner } from './playwright-runner.ts';
 import { ATOMIZER_METADATA_STUB } from '../../../sync/test/stubs/atomizer-metadata.stub.ts';
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../../test/utils/fixture-copy.spec.util.ts';
@@ -10,6 +9,7 @@ import type { AtomizerMetadata } from '../../atomizer/common/atomizer.type.ts';
 import { METADATA_ONLY } from '../common/runner.const.ts';
 import type { DescribeOptions } from '../common/runner.type.ts';
 import { RUNNER_ENTRIES_STUB } from '../test/stubs/runner.stub.ts';
+import { createPlaywrightRunner } from './playwright-runner.ts';
 
 const LIST_TIMEOUT_MS = 60_000;
 const CONFIG_FILE = 'playwright.config.ts';
@@ -99,8 +99,8 @@ describe('FEATURE: Playwright runner', (): void => {
         const facts = await runner.describe(packageDir, CONFIG_FILE, METADATA_ONLY);
 
         expect(facts.files).toStrictEqual([]);
-        expect(facts.metadata).toBeDefined();
-        expect(facts.metadata?.serverEnv).toBeUndefined();
+        assert(facts.metadata, 'the config reported no metadata');
+        expect(facts.metadata.serverEnv).toBeUndefined();
       },
       LIST_TIMEOUT_MS
     );

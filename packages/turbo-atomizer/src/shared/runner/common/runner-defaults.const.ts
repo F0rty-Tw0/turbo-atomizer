@@ -1,10 +1,10 @@
-import type { RunnerDefaults, RunnerName } from './runner.type.ts';
 import {
   DEFAULT_SNAPSHOT_GLOBS,
   DEFAULT_VITEST_SNAPSHOT_GLOBS,
   PLAYWRIGHT_CONFIG_FILES,
   VITEST_CONFIG_FILES
 } from '../../atomizer/common/atomizer.const.ts';
+import type { RunnerDefaults, RunnerName } from './runner.type.ts';
 
 const PLAYWRIGHT_DEFAULTS: RunnerDefaults = {
   configField: 'playwrightConfig',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseJsonLine } from './json-line.util.ts';
 import { nonceLineSchema } from '../common/server-protocol.schema.ts';
+import { parseJsonLine } from './json-line.util.ts';
 
 const NONCE = '00112233445566778899aabbccddeeff';
 

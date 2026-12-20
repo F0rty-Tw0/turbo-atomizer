@@ -4,14 +4,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFailed, vi } from 'vitest';
 
-import { killOnExit, spawnServer, stopServer } from './server.process.ts';
 import type { WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import { fixtureDirectory } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { RunningServer, ServerChild } from '../common/server.type.ts';
 import { WEB_SERVER_FACT_STUB } from '../test/stubs/web-server.stub.ts';
 import { isAlive, waitUntil } from '../test/utils/static-server.spec.util.ts';
+import { killOnExit, spawnServer, stopServer } from './server.process.ts';
 
 const IS_WINDOWS = process.platform === 'win32';
 const REAP_MS = 2000;
@@ -153,6 +153,8 @@ describe('FEATURE: server process', (): void => {
 
       const serverPid = Number(await readFile(startsLog, 'utf8'));
 
+      onTestFailed((): void => void process.kill(serverPid, 'SIGKILL'));
+
       child.kill('SIGTERM');
       await exited;
 
@@ -162,8 +164,6 @@ describe('FEATURE: server process', (): void => {
       added.forEach((onExit): NodeJS.Process => process.removeListener('exit', onExit));
 
       const isGone = await waitUntil((): boolean => !isAlive(serverPid), REAP_MS);
-
-      if (!isGone) process.kill(serverPid, 'SIGKILL');
 
       expect(isGone).toBe(true);
     });

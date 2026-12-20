@@ -1,7 +1,7 @@
-import { reporterFindings, serverFindings } from './doctor-metadata.util.ts';
 import type { AtomizerMetadata } from '../../shared/atomizer/common/atomizer.type.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
 import { VITEST_BUILT_IN_REPORTERS } from '../common/doctor.const.ts';
+import { reporterFindings, serverFindings } from './doctor-metadata.util.ts';
 
 const snapshotFindings = (metadata: AtomizerMetadata): DoctorFinding[] => {
   const hasOwnPaths = metadata.snapshotPathTemplates.some((template): boolean => template !== null);

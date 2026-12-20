@@ -1,9 +1,9 @@
 import type { PlaywrightTestConfig } from '@playwright/test';
 
-import { describeConfig } from './atomizer-metadata.util.ts';
 import { ATOMIZER_METADATA_KEY } from '../../atomizer/common/atomizer.const.ts';
 import type { AtomizerEnv } from '../../atomizer/common/atomizer.type.ts';
 import type { PlaywrightWebServer } from '../common/playwright.type.ts';
+import { describeConfig } from './atomizer-metadata.util.ts';
 
 type WebServerConfig = PlaywrightWebServer | PlaywrightWebServer[];
 

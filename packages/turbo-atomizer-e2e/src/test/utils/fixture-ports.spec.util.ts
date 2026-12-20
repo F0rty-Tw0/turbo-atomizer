@@ -2,8 +2,8 @@ import type { Dirent } from 'node:fs';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { freePorts } from './free-port.spec.util.ts';
 import { MAX_FIXTURE_PORTS, PORT_PLACEHOLDER } from '../common/fixture-workspace.const.ts';
+import { freePorts } from './free-port.spec.util.ts';
 
 const isFile = (entry: Dirent): boolean => entry.isFile();
 

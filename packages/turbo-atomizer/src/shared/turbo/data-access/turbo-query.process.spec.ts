@@ -3,11 +3,11 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { turboQueryAffectedTasks, turboQueryFileDeps, turboQueryPackageTasks } from './turbo-query.process.ts';
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import { TurboQueryException } from '../common/turbo-query.exception.ts';
 import type { PackageTasks } from '../common/turbo-query.type.ts';
 import { commitEdits, commitQueryWorkspace, copyQueryWorkspace, stubLocalScmBase } from '../test/utils/query-workspace.spec.util.ts';
+import { turboQueryAffectedTasks, turboQueryFileDeps, turboQueryPackageTasks } from './turbo-query.process.ts';
 
 describe('FEATURE: turbo query process', (): void => {
   describe('GIVEN a workspace where a spec imports a helper, an outside file, a node_modules package and a missing package', (): void => {

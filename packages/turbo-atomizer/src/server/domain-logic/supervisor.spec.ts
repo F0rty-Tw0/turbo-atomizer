@@ -7,8 +7,6 @@ import { PassThrough } from 'node:stream';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ownRendezvousPath, ownRendezvousToken } from './rendezvous.ts';
-import { runSupervisor } from './supervisor.ts';
 import { PLAYWRIGHT_RUNNER_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
@@ -17,6 +15,8 @@ import { connectSocket, onVerifiedMessages } from '../data-access/rendezvous-cli
 import { freePort, isAlive, waitUntil } from '../test/utils/static-server.spec.util.ts';
 import { startedPids } from '../test/utils/supervisor-cleanup.spec.util.ts';
 import { lockPathOf } from '../utils/rendezvous-path.util.ts';
+import { ownRendezvousPath, ownRendezvousToken } from './rendezvous.ts';
+import { runSupervisor } from './supervisor.ts';
 
 const RUN_TIMEOUT_MS = 30_000;
 const LISTEN_WAIT_MS = 10_000;

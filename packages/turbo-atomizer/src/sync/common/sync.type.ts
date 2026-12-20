@@ -1,5 +1,5 @@
-import type { AtomsDiff } from './atoms-diff.type.ts';
 import type { RunnerEntries } from '../../shared/runner/common/runner.type.ts';
+import type { AtomsDiff } from './atoms-diff.type.ts';
 
 export type SyncOptions = {
   readonly check: boolean;

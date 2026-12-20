@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import type { ParsedAtomizerConfig } from './atomizer-config.type.ts';
 import { DEFAULT_DEPENDS_ON, DEFAULT_SERVER_IDLE_MS, DEFAULT_SPEC_GLOBS, DEFAULT_TASK } from '../../atomizer/common/atomizer.const.ts';
 import { runnerNameSchema } from '../../runner/common/runner-name.schema.ts';
+import type { ParsedAtomizerConfig } from './atomizer-config.type.ts';
 
 const stringList = z.array(z.string().min(1));
 

@@ -1,10 +1,10 @@
 import type { PlaywrightTestConfig, PlaywrightTestProject } from '@playwright/test';
 import { describe, expect, it } from 'vitest';
 
-import { describeConfig } from './atomizer-metadata.util.ts';
 import type { WebServerFact } from '../../atomizer/common/atomizer.type.ts';
 import type { PlaywrightWebServer } from '../common/playwright.type.ts';
 import { PLAYWRIGHT_WEB_SERVER_STUB } from '../test/stubs/playwright.stub.ts';
+import { describeConfig } from './atomizer-metadata.util.ts';
 
 describe('FEATURE: atomizer metadata', (): void => {
   describe('GIVEN an empty config', (): void => {

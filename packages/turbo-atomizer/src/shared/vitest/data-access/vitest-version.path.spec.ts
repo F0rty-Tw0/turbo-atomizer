@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { getVitestVersion } from './vitest-version.path.ts';
 import { fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
+import { getVitestVersion } from './vitest-version.path.ts';
 
 describe('FEATURE: vitest version path', (): void => {
   describe('GIVEN a test package that resolves vitest', (): void => {

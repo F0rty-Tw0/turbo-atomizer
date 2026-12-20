@@ -5,7 +5,6 @@ import { PassThrough } from 'node:stream';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { launchWebServer } from './web-server-launch.ts';
 import type { WaitFact, WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import { fixtureDirectory } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { LaunchOptions, LaunchOutcome, LaunchPlace, RunningServer } from '../common/server.type.ts';
@@ -13,6 +12,7 @@ import { stopServer } from '../data-access/server.process.ts';
 import type { StaticServer } from '../test/common/server.type.ts';
 import { WEB_SERVER_FACT_STUB } from '../test/stubs/web-server.stub.ts';
 import { freePort, freePorts, startStaticServer } from '../test/utils/static-server.spec.util.ts';
+import { launchWebServer } from './web-server-launch.ts';
 
 const configDir = fixtureDirectory('server-config');
 const env = { PATH: process.env['PATH'] ?? '' };

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseCliArgs } from './cli-args.util.ts';
 import { CLI_USAGE } from '../common/cli.const.ts';
 import type { CliCommand } from '../common/cli.type.ts';
+import { parseCliArgs } from './cli-args.util.ts';
 
 describe('FEATURE: CLI arguments', () => {
   describe('GIVEN the sync command', () => {

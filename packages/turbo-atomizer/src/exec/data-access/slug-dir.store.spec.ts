@@ -5,8 +5,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { resetSlugDir, writeTestList } from './slug-dir.store.ts';
 import type { SlugPaths } from '../common/exec.type.ts';
+import { resetSlugDir, writeTestList } from './slug-dir.store.ts';
 
 describe('FEATURE: slug dir store', (): void => {
   let packageDir: string;

@@ -2,9 +2,9 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import { takeOverTermination } from './termination.process.ts';
 import { DEFAULT_GRACEFUL_SHUTDOWN, EXIT_TASKKILL_TIMEOUT_MS } from '../common/server.const.ts';
 import type { RunningServer, ServerChild } from '../common/server.type.ts';
+import { takeOverTermination } from './termination.process.ts';
 
 const isWindows = process.platform === 'win32';
 

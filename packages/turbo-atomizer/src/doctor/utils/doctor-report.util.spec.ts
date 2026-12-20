@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDoctorReport, hasDoctorError } from './doctor-report.util.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
+import { formatDoctorReport, hasDoctorError } from './doctor-report.util.ts';
 
 const rootFlagError: DoctorFinding = { level: 'error', code: 'root-flag-missing', message: 'Set the flag.' };
 

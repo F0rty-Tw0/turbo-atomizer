@@ -2,11 +2,11 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { loadAtomizerConfig } from './atomizer-config.ts';
 import type { AtomizerConfig } from '../common/atomizer-config.type.ts';
 import { ConfigConflictException } from '../common/config-conflict.exception.ts';
 import { ConfigInvalidException } from '../common/config-invalid.exception.ts';
 import { configFixtureDir } from '../test/utils/config-fixture.spec.util.ts';
+import { loadAtomizerConfig } from './atomizer-config.ts';
 
 describe('FEATURE: atomizer config loading', (): void => {
   describe('GIVEN a package with turbo-atomizer.json', (): void => {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { probeTargetOf } from './probe-target.util.ts';
 import type { WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import { WEB_SERVER_FACT_STUB } from '../test/stubs/web-server.stub.ts';
+import { probeTargetOf } from './probe-target.util.ts';
 
 describe('FEATURE: probe target', (): void => {
   describe('GIVEN a server with a url and a port', (): void => {

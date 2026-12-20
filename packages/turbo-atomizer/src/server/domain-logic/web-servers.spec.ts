@@ -6,7 +6,6 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { startWebServers, stopWebServers } from './web-servers.ts';
 import type { SpecListing } from '../../shared/playwright/common/spec-listing.type.ts';
 import { RunnerListException } from '../../shared/runner/common/runner-list.exception.ts';
 import type { Runner } from '../../shared/runner/common/runner.type.ts';
@@ -17,6 +16,7 @@ import type { RunningServer, StartOutcome, WebServersStart } from '../common/ser
 import { stopServer } from '../data-access/server.process.ts';
 import { WEB_SERVER_FACT_STUB } from '../test/stubs/web-server.stub.ts';
 import { freePorts } from '../test/utils/static-server.spec.util.ts';
+import { startWebServers, stopWebServers } from './web-servers.ts';
 
 const START_TIMEOUT_MS = 30_000;
 const SLOW_STOP_MS = 200;

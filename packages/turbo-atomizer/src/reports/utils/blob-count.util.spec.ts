@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { blobCountWarning, missingBlobMessage } from './blob-count.util.ts';
 import type { BlobCollection } from '../common/reports.type.ts';
+import { blobCountWarning, missingBlobMessage } from './blob-count.util.ts';
 
 describe('FEATURE: blob count warning', () => {
   describe('GIVEN one blob per file task', () => {

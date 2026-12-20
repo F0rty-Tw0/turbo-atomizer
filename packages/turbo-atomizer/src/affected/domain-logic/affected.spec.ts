@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
-import { affectedPackage } from './affected.ts';
 import { fixtureDirectory } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { AffectedDeps } from '../common/affected.type.ts';
+import { affectedPackage } from './affected.ts';
 
 type AffectedProbe = {
   readonly deps: AffectedDeps;

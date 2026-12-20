@@ -1,7 +1,7 @@
 import { dirname, resolve } from 'node:path';
 
-import { readTurboJson } from './turbo-json.store.ts';
 import { WorkspaceRootMissingException } from '../common/workspace-root-missing.exception.ts';
+import { readTurboJson } from './turbo-json.store.ts';
 
 const findFrom = async (directory: string, fromDir: string): Promise<string> => {
   const turboJson = await readTurboJson(directory);

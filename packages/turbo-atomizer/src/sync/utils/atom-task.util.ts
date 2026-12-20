@@ -1,6 +1,5 @@
 import { posix } from 'node:path';
 
-import { toAtomSlug } from './atom-slug.util.ts';
 import {
   ATOMIZER_CARRIER_TAG,
   ATOMIZER_CONFIG_FILE,
@@ -12,6 +11,7 @@ import {
   TURBO_ATOMIZER_ARGS_ENV
 } from '../../shared/atomizer/common/atomizer.const.ts';
 import type { AtomTask, AtomTaskInput, TurboTask, TurboTaskDefinition } from '../common/atom-task.type.ts';
+import { toAtomSlug } from './atom-slug.util.ts';
 
 const EXEC_COMMAND = ['node', '-e', "require('turbo-atomizer/exec')"];
 // turbo rejects an empty-string argument, so the carrier runs a no-op script instead of `node -e ''`.

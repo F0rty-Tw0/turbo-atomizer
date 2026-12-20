@@ -5,7 +5,6 @@ import { join } from 'node:path';
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { runExec } from './exec.ts';
 import { TURBO_ATOMIZER_COUNT_FILE_ENV, TURBO_ATOMIZER_ENV } from '../../shared/atomizer/common/atomizer.const.ts';
 import {
   PLAYWRIGHT_BLOB_OUTPUT_FILE_ENV,
@@ -21,6 +20,7 @@ import { toAtomSlug } from '../../sync/utils/atom-slug.util.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { ExecDeps } from '../common/exec-deps.type.ts';
+import { runExec } from './exec.ts';
 
 const RUN_TIMEOUT_MS = 60_000;
 const COUNT_REPORTER_PATH = join(import.meta.dirname, '../../count-reporter.ts');

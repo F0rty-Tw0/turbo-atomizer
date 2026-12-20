@@ -4,8 +4,6 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ownRendezvousPath } from './rendezvous.ts';
-import { ensureServer } from './server-lease.ts';
 import type { ExecDeps } from '../../exec/common/exec-deps.type.ts';
 import { runExec } from '../../exec/domain-logic/exec.ts';
 import { getRunner } from '../../shared/runner/domain-logic/runner-registry.ts';
@@ -19,6 +17,8 @@ import type { StaticServer } from '../test/common/server.type.ts';
 import { freePort, isAlive, startStaticServer, waitUntil } from '../test/utils/static-server.spec.util.ts';
 import { killSupervisor, startedPids } from '../test/utils/supervisor-cleanup.spec.util.ts';
 import { lockPathOf } from '../utils/rendezvous-path.util.ts';
+import { ownRendezvousPath } from './rendezvous.ts';
+import { ensureServer } from './server-lease.ts';
 
 const SOURCE_DIR = join(import.meta.dirname, '../..');
 const SUPERVISOR_PATH = join(SOURCE_DIR, 'supervisor.ts');

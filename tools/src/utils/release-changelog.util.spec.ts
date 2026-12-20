@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseCommit, renderChangelogSection } from './release-changelog.util.ts';
 import type { ReleaseCommit } from '../common/release.type.ts';
+import { parseCommit, renderChangelogSection } from './release-changelog.util.ts';
 
 const BUMP_ONLY_SECTION = '## 0.0.2 (2026-12-20)\n\nThis was a version bump only, there were no code changes.\n';
 

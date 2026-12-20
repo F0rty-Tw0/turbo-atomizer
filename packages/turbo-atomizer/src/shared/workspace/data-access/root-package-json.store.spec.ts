@@ -3,9 +3,9 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { appendPackageJsonWorkspace, ensureRootDevDependency, readPackageJsonWorkspaces } from './root-package-json.store.ts';
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import { copyFixture, fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
+import { appendPackageJsonWorkspace, ensureRootDevDependency, readPackageJsonWorkspaces } from './root-package-json.store.ts';
 
 const readManifest = async (root: string): Promise<unknown> => {
   const text = await readFile(join(root, 'package.json'), 'utf8');

@@ -1,6 +1,5 @@
 import { constants } from 'node:os';
 
-import { failExec } from './exec-failure.ts';
 import type { FileRun } from '../../shared/runner/common/runner.type.ts';
 import type { PlaywrightTestRun } from '../common/exec.type.ts';
 import { readCountFile } from '../data-access/count-file.store.ts';
@@ -9,6 +8,7 @@ import { writeTestList } from '../data-access/slug-dir.store.ts';
 import { toExitCode } from '../utils/exit-code.util.ts';
 import { toPlaywrightTestArgs, toPlaywrightTestEnv } from '../utils/playwright-test-run.util.ts';
 import { zeroTestVerdict } from '../utils/zero-test-guard.util.ts';
+import { failExec } from './exec-failure.ts';
 
 const runPlaywright = async (countReporter: string, run: FileRun): Promise<number> => {
   await writeTestList(run.paths, run.args.listLine);

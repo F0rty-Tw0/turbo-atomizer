@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { probeServer } from './probe.http.ts';
 import type { WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import type { StaticServer } from '../test/common/server.type.ts';
 import { WEB_SERVER_FACT_STUB } from '../test/stubs/web-server.stub.ts';
 import { freePort, startStaticServer } from '../test/utils/static-server.spec.util.ts';
+import { probeServer } from './probe.http.ts';
 
 const urlFact = (url: string): WebServerFact => {
   const fact: WebServerFact = { ...WEB_SERVER_FACT_STUB, url };

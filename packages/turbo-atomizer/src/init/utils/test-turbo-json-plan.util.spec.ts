@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { planTestTurboJson } from './test-turbo-json-plan.util.ts';
 import type { JsonEdit, TurboJsonContent, TurboJsonDoc } from '../../shared/turbo/common/turbo-json.type.ts';
 import type { TurboJsonPlan } from '../common/init.type.ts';
 import { TURBO_JSON_DOC_STUB } from '../test/stubs/init.stub.ts';
+import { planTestTurboJson } from './test-turbo-json-plan.util.ts';
 
 const GENERATED = '@acme/web-e2e-atoms';
 

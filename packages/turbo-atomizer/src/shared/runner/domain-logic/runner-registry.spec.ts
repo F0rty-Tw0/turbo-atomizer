@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { getRunner } from './runner-registry.ts';
 import { RUNNER_ENTRIES_STUB } from '../test/stubs/runner.stub.ts';
+import { getRunner } from './runner-registry.ts';
 
 describe('FEATURE: runner registry', (): void => {
   describe('GIVEN the runner name playwright', (): void => {

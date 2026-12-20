@@ -3,9 +3,9 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { ensureGitignoreLines } from './gitignore.store.ts';
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../../test/utils/fixture-copy.spec.util.ts';
+import { ensureGitignoreLines } from './gitignore.store.ts';
 
 const ATOMIZER_LINES = ['.atomizer/', 'playwright.atomizer-merge.config.mjs'];
 

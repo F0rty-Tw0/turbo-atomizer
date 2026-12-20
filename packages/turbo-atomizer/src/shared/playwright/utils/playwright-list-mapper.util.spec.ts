@@ -2,9 +2,9 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { toSpecListing, toStderrTail } from './playwright-list-mapper.util.ts';
 import type { ListedSuite, PlaywrightListReport } from '../common/spec-listing.type.ts';
 import { ATOMIZER_METADATA_STUB } from '../test/stubs/playwright.stub.ts';
+import { toSpecListing, toStderrTail } from './playwright-list-mapper.util.ts';
 
 const rootDir = join('/repo', 'apps/e2e/tests');
 

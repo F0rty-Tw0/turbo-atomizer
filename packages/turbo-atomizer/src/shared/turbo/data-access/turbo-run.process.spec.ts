@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { runTurbo } from './turbo-run.process.ts';
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import type { TurboExit } from '../common/turbo-run.type.ts';
 import { copyQueryWorkspace } from '../test/utils/query-workspace.spec.util.ts';
+import { runTurbo } from './turbo-run.process.ts';
 
 const RUN_TIMEOUT_MS = 60_000;
 

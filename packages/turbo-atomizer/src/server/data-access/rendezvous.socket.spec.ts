@@ -5,16 +5,16 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it } from 'vitest';
 
-import { connectSocket, onVerifiedMessages } from './rendezvous-client.socket.ts';
-import { closeRendezvous, listenRendezvous, readNonce, removeStaleSocket, sendMessage, sendProof } from './rendezvous.socket.ts';
 import type { ServerMessage } from '../common/server-protocol.type.ts';
 import { NONCE_TIMEOUT_MS } from '../common/server.const.ts';
 import { TOKEN_STUB } from '../test/stubs/rendezvous-token.stub.ts';
 import { READY_MESSAGE_STUB } from '../test/stubs/supervisor-state.stub.ts';
 import { createStaleSocket } from '../test/utils/stale-socket.spec.util.ts';
 import { proofOf } from '../utils/rendezvous-proof.util.ts';
+import { connectSocket, onVerifiedMessages } from './rendezvous-client.socket.ts';
+import { closeRendezvous, listenRendezvous, readNonce, removeStaleSocket, sendMessage, sendProof } from './rendezvous.socket.ts';
 
 const SHORT_NONCE_TIMEOUT_MS = 50;
 const NONCE = '00112233445566778899aabbccddeeff';
@@ -146,7 +146,8 @@ describe('FEATURE: rendezvous socket', (): void => {
     });
 
     it('WHEN the rendezvous closes THEN its socket file is gone', async (): Promise<void> => {
-      if (server !== undefined) await closeRendezvous(server);
+      assert(server, 'the rendezvous is not listening');
+      await closeRendezvous(server);
 
       server = undefined;
 

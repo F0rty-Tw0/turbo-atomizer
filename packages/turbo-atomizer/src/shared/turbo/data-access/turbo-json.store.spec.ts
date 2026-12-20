@@ -3,12 +3,12 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { editTurboJson, readTurboJson } from './turbo-json.store.ts';
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import { fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
 import { TurboJsonInvalidException } from '../common/turbo-json-invalid.exception.ts';
 import type { JsonEdit } from '../common/turbo-json.type.ts';
 import { copyTurboFixture, turboFixtureDir } from '../test/utils/turbo-fixture.spec.util.ts';
+import { editTurboJson, readTurboJson } from './turbo-json.store.ts';
 
 const commandFlag: JsonEdit = { path: ['futureFlags', 'experimentalTaskCommand'], value: true };
 

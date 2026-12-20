@@ -1,8 +1,6 @@
 import { resolve } from 'node:path';
 import type { Writable } from 'node:stream';
 
-import { claimRendezvous, ownRendezvousPath, ownRendezvousToken, preparePrivateDir, releaseRendezvous } from './rendezvous.ts';
-import { SupervisorLoop } from './supervisor-loop.ts';
 import { DEFAULT_SERVER_IDLE_MS } from '../../shared/atomizer/common/atomizer.const.ts';
 import { errorMessageOf } from '../../shared/atomizer/utils/error-message.util.ts';
 import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
@@ -10,6 +8,8 @@ import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import type { SupervisorLoopOptions } from '../common/server.type.ts';
 import { rotateServerLog } from '../data-access/supervisor.process.ts';
 import { takeOverTermination } from '../data-access/termination.process.ts';
+import { claimRendezvous, ownRendezvousPath, ownRendezvousToken, preparePrivateDir, releaseRendezvous } from './rendezvous.ts';
+import { SupervisorLoop } from './supervisor-loop.ts';
 
 type SupervisorSettings = Pick<SupervisorLoopOptions, 'idleMs' | 'startupFailure'>;
 

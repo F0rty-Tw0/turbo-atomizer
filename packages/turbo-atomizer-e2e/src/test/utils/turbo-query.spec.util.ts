@@ -1,6 +1,6 @@
-import { runChecked } from './workspace-command.spec.util.ts';
 import { packageQuerySchema } from '../common/turbo-query.schema.ts';
 import type { QueriedPackage, QueriedTask } from '../common/turbo-query.type.ts';
+import { runChecked } from './workspace-command.spec.util.ts';
 
 /** Package `name`'s tags and its tasks with their tags, from `turbo query`. */
 export const queryPackage = async (root: string, name: string): Promise<QueriedPackage> => {

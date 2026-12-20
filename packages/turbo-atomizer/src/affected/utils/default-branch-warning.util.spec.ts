@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { defaultBranchWarning } from './default-branch-warning.util.ts';
 import { SCM_BASE_ENV } from '../../shared/turbo/common/turbo.const.ts';
 import { GITHUB_EVENT_ENV } from '../common/affected.const.ts';
+import { defaultBranchWarning } from './default-branch-warning.util.ts';
 
 const warningOn = (branch: string): string =>
   `on ${branch}, only uncommitted changes are compared. Set TURBO_SCM_BASE (for example HEAD~1) to compare with an earlier commit`;

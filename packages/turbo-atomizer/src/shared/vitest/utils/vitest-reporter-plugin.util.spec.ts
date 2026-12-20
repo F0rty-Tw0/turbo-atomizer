@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { vitestReporterPlugin } from './vitest-reporter-plugin.util.ts';
 import type { ReporterEntry, VitestReporterPluginOptions, VitestTestConfig } from '../common/vitest-run.type.ts';
+import { vitestReporterPlugin } from './vitest-reporter-plugin.util.ts';
 
 type FileRow = {
   readonly added: string[];

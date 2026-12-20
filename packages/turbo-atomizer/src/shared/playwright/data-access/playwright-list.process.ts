@@ -3,13 +3,13 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { resolvePlaywrightBin } from './playwright-bin.path.ts';
 import { TURBO_ATOMIZER_DESCRIBE_ENV, TURBO_ATOMIZER_ENV } from '../../atomizer/common/atomizer.const.ts';
 import { PlaywrightListException } from '../common/playwright-list.exception.ts';
 import { playwrightListReportSchema } from '../common/playwright-list.schema.ts';
 import { PLAYWRIGHT_JSON_OUTPUT_FILE_ENV } from '../common/playwright.const.ts';
 import type { ListSpecsOptions, SpecListing } from '../common/spec-listing.type.ts';
 import { toSpecListing, toStderrTail } from '../utils/playwright-list-mapper.util.ts';
+import { resolvePlaywrightBin } from './playwright-bin.path.ts';
 
 type ListRun = {
   readonly args: string[];

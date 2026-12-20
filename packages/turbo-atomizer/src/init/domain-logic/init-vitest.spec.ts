@@ -3,7 +3,6 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { initPackage } from './init.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { PeerVersionException } from '../../shared/workspace/common/peer-version.exception.ts';
 import { readGeneratedTasks } from '../../sync/test/utils/generated-turbo-json.spec.util.ts';
@@ -13,6 +12,7 @@ import { InitConflictException } from '../common/init-conflict.exception.ts';
 import type { InitDeps, InitOptions } from '../common/init.type.ts';
 import { initDepsMock } from '../test/mocks/init.mock.ts';
 import { PEER_VERSIONS_STUB } from '../test/stubs/init.stub.ts';
+import { initPackage } from './init.ts';
 
 const LIST_TIMEOUT_MS = 60_000;
 

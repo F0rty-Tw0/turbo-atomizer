@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { checkCoverage } from './doctor-coverage.util.ts';
 import { ALL_TASK_SUFFIX } from '../../shared/atomizer/common/atomizer.const.ts';
 import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import type { PeerVersionFinding } from '../../shared/workspace/common/workspace.type.ts';
@@ -9,6 +8,7 @@ import type { AtomsDiff } from '../../sync/common/atoms-diff.type.ts';
 import type { DoctorFacts } from '../common/doctor-facts.type.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
 import { UNTESTED_CODES } from '../common/doctor.const.ts';
+import { checkCoverage } from './doctor-coverage.util.ts';
 
 const dependsOnField = z.array(z.string()).optional();
 

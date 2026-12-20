@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkCoverage } from './doctor-coverage.util.ts';
 import type { AtomizerMetadata } from '../../shared/atomizer/common/atomizer.type.ts';
 import type { PackageTasks } from '../../shared/turbo/common/turbo-query.type.ts';
 import type { DoctorFacts, OutsideImport } from '../common/doctor-facts.type.ts';
 import { DOCTOR_FACTS_STUB, DOCTOR_METADATA_STUB, WEB_PACKAGE_TASKS_STUB, WEB_SERVER_STUB } from '../test/stubs/doctor-facts.stub.ts';
+import { checkCoverage } from './doctor-coverage.util.ts';
 
 const serverMetadata: AtomizerMetadata = { ...DOCTOR_METADATA_STUB, webServers: [WEB_SERVER_STUB] };
 

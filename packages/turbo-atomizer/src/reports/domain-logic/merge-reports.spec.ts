@@ -4,7 +4,6 @@ import { join } from 'node:path';
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { mergeReports } from './merge-reports.ts';
 import { runPlaywrightMerge } from '../../shared/playwright/data-access/playwright-merge.process.ts';
 import type * as mergeProcess from '../../shared/playwright/data-access/playwright-merge.process.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
@@ -13,6 +12,7 @@ import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import { MERGE_CONFIG_FILE } from '../common/reports.const.ts';
 import { readMergedFiles, runBlobReport, writeMergeFixture } from '../test/utils/merge-fixture.spec.util.ts';
+import { mergeReports } from './merge-reports.ts';
 
 type MergeProcessModule = typeof mergeProcess;
 

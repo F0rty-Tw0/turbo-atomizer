@@ -1,6 +1,5 @@
 import { resolve } from 'node:path';
 
-import { gatherDoctorFacts } from './doctor-facts.ts';
 import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
 import { RunnerListException } from '../../shared/runner/common/runner-list.exception.ts';
 import { getRunner } from '../../shared/runner/domain-logic/runner-registry.ts';
@@ -8,6 +7,7 @@ import { turboQueryFileDeps, turboQueryPackageTasks } from '../../shared/turbo/d
 import type { DoctorDeps } from '../common/doctor-facts.type.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
 import { runDoctorChecks, toVersionFinding } from '../utils/doctor-checks.util.ts';
+import { gatherDoctorFacts } from './doctor-facts.ts';
 
 export const TURBO_DOCTOR_DEPS: Omit<DoctorDeps, 'entries'> = {
   queryFileDeps: turboQueryFileDeps,

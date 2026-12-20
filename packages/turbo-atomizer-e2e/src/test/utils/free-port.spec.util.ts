@@ -4,8 +4,8 @@ import { createServer } from 'node:net';
 
 import { expect } from 'vitest';
 
-import { portRangeOfPath } from './port-range.spec.util.ts';
 import type { PortRange } from '../common/port-range.type.ts';
+import { portRangeOfPath } from './port-range.spec.util.ts';
 
 const randomPortIn = (range: PortRange): number => range.start + Math.floor(Math.random() * range.size);
 

@@ -3,9 +3,9 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { findConfiguredPackages, resolvePackageTargets } from './package-targets.ts';
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import { copyFixture, fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
+import { findConfiguredPackages, resolvePackageTargets } from './package-targets.ts';
 
 describe('FEATURE: package targets', (): void => {
   describe('GIVEN the init-pnpm fixture with no atomizer config', (): void => {

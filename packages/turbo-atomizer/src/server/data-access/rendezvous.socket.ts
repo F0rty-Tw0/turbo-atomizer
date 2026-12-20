@@ -2,12 +2,12 @@ import { rm } from 'node:fs/promises';
 import type { Server, Socket } from 'node:net';
 import { createServer } from 'node:net';
 
-import { connectSocket } from './rendezvous-client.socket.ts';
 import { nonceLineSchema } from '../common/server-protocol.schema.ts';
 import type { ProofLine, ServerMessage } from '../common/server-protocol.type.ts';
 import { MAX_NONCE_LINE_LENGTH } from '../common/server.const.ts';
 import { errorCode } from '../utils/errno.util.ts';
 import { parseJsonLine } from '../utils/json-line.util.ts';
+import { connectSocket } from './rendezvous-client.socket.ts';
 
 /**
  * True when `socketPath` is free to bind. A socket file is unlinked only after a connect to it fails with

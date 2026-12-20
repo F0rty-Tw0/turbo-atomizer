@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { createdPid, quoteWindowsArg, toEnvironmentStrings, toLaunchStdin, toSupervisorLaunch } from './windows-launch.util.ts';
 import { ServerFailedException } from '../common/server-failed.exception.ts';
 import type { SupervisorStart } from '../common/server.type.ts';
+import { createdPid, quoteWindowsArg, toEnvironmentStrings, toLaunchStdin, toSupervisorLaunch } from './windows-launch.util.ts';
 
 const START: SupervisorStart = {
   execPath: 'C:\\Program Files\\nodejs\\node.exe',

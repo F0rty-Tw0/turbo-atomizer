@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { launchOutsideJob } from './windows-launch.process.ts';
 import { ServerFailedException } from '../common/server-failed.exception.ts';
 import type { WindowsLaunch } from '../common/server.type.ts';
 import { installPowerShellStub } from '../test/utils/powershell-stub.spec.util.ts';
+import { launchOutsideJob } from './windows-launch.process.ts';
 
 const IS_WINDOWS = process.platform === 'win32';
 

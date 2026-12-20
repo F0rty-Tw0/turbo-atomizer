@@ -3,9 +3,9 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { findWorkspaceRoot } from './workspace-root.store.ts';
 import { WorkspaceRootMissingException } from '../common/workspace-root-missing.exception.ts';
 import { turboFixtureDir } from '../test/utils/turbo-fixture.spec.util.ts';
+import { findWorkspaceRoot } from './workspace-root.store.ts';
 
 describe('FEATURE: workspace root store', (): void => {
   describe('GIVEN a workspace with a turbo.jsonc at its root', (): void => {

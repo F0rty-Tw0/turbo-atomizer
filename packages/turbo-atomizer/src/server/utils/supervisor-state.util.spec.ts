@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { reduceSupervisor } from './supervisor-state.util.ts';
 import type { SupervisorEffect, SupervisorEvent, SupervisorState, SupervisorTransition } from '../common/server-protocol.type.ts';
 import { STARTING_MESSAGE } from '../common/server.const.ts';
 import { FAILED_MESSAGE_STUB, READY_MESSAGE_STUB, SUPERVISOR_STATE_STUB } from '../test/stubs/supervisor-state.stub.ts';
+import { reduceSupervisor } from './supervisor-state.util.ts';
 
 const readyEnv = { PORT: '4173' };
 const connect: SupervisorEvent = { type: 'connect' };

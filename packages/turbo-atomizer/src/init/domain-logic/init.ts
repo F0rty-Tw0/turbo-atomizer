@@ -1,6 +1,5 @@
 import { relative } from 'node:path';
 
-import { planInit } from './init-preflight.ts';
 import { MERGE_CONFIG_FILE } from '../../reports/common/reports.const.ts';
 import { ATOMIZER_CONFIG_FILE, ATOMIZER_OUTPUT_DIR } from '../../shared/atomizer/common/atomizer.const.ts';
 import { writeAtomizerConfigFile } from '../../shared/config/data-access/atomizer-config.store.ts';
@@ -19,6 +18,7 @@ import { syncPackage } from '../../sync/domain-logic/sync.ts';
 import { InitConflictException } from '../common/init-conflict.exception.ts';
 import type { InitDeps, InitOptions, InitPlan, InitReport, PeerVersions, TurboJsonPlan } from '../common/init.type.ts';
 import { writeGeneratedPackage } from '../data-access/generated-package.store.ts';
+import { planInit } from './init-preflight.ts';
 
 type InitChange = {
   readonly changed: boolean;

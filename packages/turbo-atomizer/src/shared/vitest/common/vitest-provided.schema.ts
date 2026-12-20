@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import type { VitestProvided } from './vitest-provided.type.ts';
 import { webServerFactSchema } from '../../atomizer/common/atomizer-metadata.schema.ts';
+import type { VitestProvided } from './vitest-provided.type.ts';
 
 const vitestServerFactSchema = webServerFactSchema.extend({ reuseExistingServer: z.boolean().optional() });
 

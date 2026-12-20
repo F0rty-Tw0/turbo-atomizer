@@ -5,8 +5,8 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { collectBlobs, createBlobDir, removeBlobDir } from './blob-collect.store.ts';
 import type { BlobCollection } from '../common/reports.type.ts';
+import { collectBlobs, createBlobDir, removeBlobDir } from './blob-collect.store.ts';
 
 const writeBlob = async (packageDir: string, slug: string): Promise<void> => {
   const slugDir = join(packageDir, '.atomizer', slug);

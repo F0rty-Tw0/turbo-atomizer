@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { renderMergeConfig } from './merge-config.util.ts';
 import { importDefaultExport } from '../test/utils/module-text.spec.util.ts';
+import { renderMergeConfig } from './merge-config.util.ts';
 
 const statusOptions = { statusFile: '/tmp/blobs/merge-status.json' };
 const STATUS_REPORTER: [string, unknown] = ['/dist/merge-status-reporter.cjs', statusOptions];

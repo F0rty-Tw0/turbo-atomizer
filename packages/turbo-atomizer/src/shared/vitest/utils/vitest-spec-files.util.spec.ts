@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { toSpecFiles } from './vitest-spec-files.util.ts';
 import type { VitestProject, VitestSpecification } from '../common/vitest-list.type.ts';
+import { toSpecFiles } from './vitest-spec-files.util.ts';
 
 const projectNamed = (name: string, isBrowser: boolean): VitestProject => {
   const project: VitestProject = { name, isBrowserEnabled: (): boolean => isBrowser };

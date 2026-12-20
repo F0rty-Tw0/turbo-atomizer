@@ -1,6 +1,5 @@
 import { dirname, resolve } from 'node:path';
 
-import { launchWebServer } from './web-server-launch.ts';
 import type { AtomizerMetadata, WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import { RunnerListException } from '../../shared/runner/common/runner-list.exception.ts';
 import type { Runner } from '../../shared/runner/common/runner.type.ts';
@@ -10,6 +9,7 @@ import type { LaunchOptions, RunningServer, StartOutcome, WebServersStart } from
 import { stopServer } from '../data-access/server.process.ts';
 import { probeTargetOf } from '../utils/probe-target.util.ts';
 import { serverEnvOf } from '../utils/server-env.util.ts';
+import { launchWebServer } from './web-server-launch.ts';
 
 const failedStart = (message: string, logTail: string, servers: RunningServer[]): StartOutcome => {
   const outcome: StartOutcome = { ok: false, message, logTail, servers };

@@ -5,8 +5,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { startSupervisor } from './supervisor-start.ts';
 import { waitUntil } from '../test/utils/static-server.spec.util.ts';
+import { startSupervisor } from './supervisor-start.ts';
 
 const IS_WINDOWS = process.platform === 'win32';
 const ECHO_SUPERVISOR = join(import.meta.dirname, '../test/fixtures/echo-supervisor.mjs');

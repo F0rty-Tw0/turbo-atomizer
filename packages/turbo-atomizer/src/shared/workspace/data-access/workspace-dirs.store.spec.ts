@@ -2,8 +2,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { listWorkspaceDirs } from './workspace-dirs.store.ts';
 import { fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
+import { listWorkspaceDirs } from './workspace-dirs.store.ts';
 
 describe('FEATURE: workspace dirs store', (): void => {
   describe('GIVEN the init-pnpm fixture', (): void => {

@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
-import { resolveInitRunner } from './init-runner.ts';
 import type { LoadedAtomizerConfig } from '../../shared/config/common/atomizer-config.type.ts';
 import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import { readTurboJson } from '../../shared/turbo/data-access/turbo-json.store.ts';
@@ -19,6 +18,7 @@ import type { GeneratedPackage, InitOptions, InitPlan, PeerVersionsReader, Turbo
 import { readGeneratedPackageOwner } from '../data-access/generated-package.store.ts';
 import { generatedPackageFor } from '../utils/generated-package.util.ts';
 import { planTestTurboJson } from '../utils/test-turbo-json-plan.util.ts';
+import { resolveInitRunner } from './init-runner.ts';
 
 type TestPackage = {
   readonly dir: string;

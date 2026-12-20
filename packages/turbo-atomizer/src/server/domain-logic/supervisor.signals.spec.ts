@@ -7,8 +7,6 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ownRendezvousPath, ownRendezvousToken } from './rendezvous.ts';
-import { ensureServer } from './server-lease.ts';
 import type { ServerLease } from '../../shared/server/common/server-lease.type.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
@@ -16,6 +14,8 @@ import type { ServerMessage } from '../common/server-protocol.type.ts';
 import { connectSocket, onVerifiedMessages } from '../data-access/rendezvous-client.socket.ts';
 import { freePorts, isAlive, waitUntil } from '../test/utils/static-server.spec.util.ts';
 import { killSupervisor, startedPids } from '../test/utils/supervisor-cleanup.spec.util.ts';
+import { ownRendezvousPath, ownRendezvousToken } from './rendezvous.ts';
+import { ensureServer } from './server-lease.ts';
 
 // Windows has no signals between processes: `process.kill` ends the target at once
 const IS_WINDOWS = process.platform === 'win32';

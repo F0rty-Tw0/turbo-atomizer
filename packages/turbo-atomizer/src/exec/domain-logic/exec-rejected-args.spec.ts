@@ -4,10 +4,10 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { runExec } from './exec.ts';
 import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import { PLAYWRIGHT_RUNNER_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { ExecDeps } from '../common/exec-deps.type.ts';
+import { runExec } from './exec.ts';
 
 const ARGV = ['tests/a.spec.ts', 'a.spec.ts'];
 const TAGGED_TURBO_JSON = '{ "extends": ["//"], "tags": ["atomizer:definitions"], "tasks": {} }\n';
