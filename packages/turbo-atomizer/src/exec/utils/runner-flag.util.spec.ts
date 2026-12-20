@@ -53,7 +53,7 @@ describe('FEATURE: runner flag', (): void => {
 
   describe('GIVEN a runner flag with an unknown name', (): void => {
     it('WHEN the runner name is read THEN it throws', (): void => {
-      expect(() => runnerNameOf(['a', 'a', '--atomizer-runner=mocha'])).toThrow();
+      expect(() => runnerNameOf(['a', 'a', '--atomizer-runner=mocha'])).toThrow('Invalid option: expected one of');
     });
   });
 });
