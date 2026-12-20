@@ -21,7 +21,7 @@ import { killWorkspaceProcesses } from './workspace-processes.spec.util.ts';
 
 const FIXTURES_DIR = join(import.meta.dirname, '..', 'fixtures');
 
-const ATOMIZER_DIST = join(import.meta.dirname, '..', '..', '..', '..', '..', 'dist', 'packages', 'turbo-atomizer');
+const ATOMIZER_DIST = join(import.meta.dirname, '..', '..', '..', '..', 'turbo-atomizer', 'dist');
 
 // Windows can hold a file briefly after its process exits
 const RM_RETRIES = 5;

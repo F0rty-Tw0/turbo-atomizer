@@ -23,5 +23,5 @@ if (import.meta.main) {
 
   if (!projectRoot) throw new Error('Usage: node tools/src/build-package.ts <project-root>');
 
-  await buildPackage(projectRoot, join('dist', projectRoot));
+  await buildPackage(projectRoot, join(projectRoot, 'dist'));
 }
