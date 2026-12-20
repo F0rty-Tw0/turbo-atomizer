@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFailed, vi } from 'vitest';
 
 import type { WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import { fixtureDirectory } from '../../test/utils/fixture-copy.spec.util.ts';
@@ -153,6 +153,8 @@ describe('FEATURE: server process', (): void => {
 
       const serverPid = Number(await readFile(startsLog, 'utf8'));
 
+      onTestFailed((): void => void process.kill(serverPid, 'SIGKILL'));
+
       child.kill('SIGTERM');
       await exited;
 
@@ -162,8 +164,6 @@ describe('FEATURE: server process', (): void => {
       added.forEach((onExit): NodeJS.Process => process.removeListener('exit', onExit));
 
       const isGone = await waitUntil((): boolean => !isAlive(serverPid), REAP_MS);
-
-      if (!isGone) process.kill(serverPid, 'SIGKILL');
 
       expect(isGone).toBe(true);
     });
