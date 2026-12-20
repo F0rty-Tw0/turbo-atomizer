@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { recordSelectedCount } from './count-report.ts';
 import { readCountFile } from '../data-access/count-file.store.ts';
+import { recordSelectedCount } from './count-report.ts';
 
 describe('FEATURE: count report', (): void => {
   let tempDir: string;

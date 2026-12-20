@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import type { ListedSuite, PlaywrightListReport } from './spec-listing.type.ts';
 import { atomizerMetadataSchema } from '../../atomizer/common/atomizer-metadata.schema.ts';
+import type { ListedSuite, PlaywrightListReport } from './spec-listing.type.ts';
 
 const listedTestSchema = z.object({ projectName: z.string() });
 

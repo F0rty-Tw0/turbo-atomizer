@@ -4,9 +4,9 @@ import { delimiter, join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import type { Readable } from 'node:stream';
 
-import { killQuietly, killWorkspaceProcesses } from './workspace-processes.spec.util.ts';
 import { GIT_ENV, QUIET_ENV } from '../common/fixture-workspace.const.ts';
 import type { CommandEnv, RunResult, RunningCommand } from '../common/fixture-workspace.type.ts';
+import { killQuietly, killWorkspaceProcesses } from './workspace-processes.spec.util.ts';
 
 /** Below the 300 s of a test, so a command that hangs fails its test with what it printed, and not with a bare timeout. */
 const COMMAND_TIMEOUT_MS = 150_000;

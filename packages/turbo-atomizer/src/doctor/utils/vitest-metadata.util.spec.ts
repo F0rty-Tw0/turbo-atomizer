@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ReportersMap } from 'vitest/node';
 
-import { checkVitestMetadata } from './vitest-metadata.util.ts';
 import type { AtomizerMetadata } from '../../shared/atomizer/common/atomizer.type.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
 import { VITEST_BUILT_IN_REPORTERS } from '../common/doctor.const.ts';
 import { DOCTOR_METADATA_STUB, WEB_SERVER_STUB } from '../test/stubs/doctor-facts.stub.ts';
+import { checkVitestMetadata } from './vitest-metadata.util.ts';
 
 const findingsOf = (metadata: Partial<AtomizerMetadata>): DoctorFinding[] => {
   return checkVitestMetadata({ ...DOCTOR_METADATA_STUB, ...metadata });

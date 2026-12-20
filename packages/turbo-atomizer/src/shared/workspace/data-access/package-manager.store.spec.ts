@@ -2,10 +2,10 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { detectPackageManager } from './package-manager.store.ts';
 import { fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
 import { UnknownLockfileException } from '../common/unknown-lockfile.exception.ts';
 import type { PackageManager } from '../common/workspace.type.ts';
+import { detectPackageManager } from './package-manager.store.ts';
 
 describe('FEATURE: package manager detection', (): void => {
   it('GIVEN a workspace with pnpm-lock.yaml WHEN it is detected THEN pnpm is returned', (): void => {

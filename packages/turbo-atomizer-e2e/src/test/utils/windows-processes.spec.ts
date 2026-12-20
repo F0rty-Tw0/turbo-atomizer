@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { descendantPids } from './windows-processes.spec.util.ts';
 import type { WindowsProcess } from '../common/workspace-process.type.ts';
+import { descendantPids } from './windows-processes.spec.util.ts';
 
 const TURBO: WindowsProcess = { pid: 100, parentPid: 1, name: 'turbo.exe', commandLine: 'turbo run e2e-ci', createdAt: 2_000 };
 

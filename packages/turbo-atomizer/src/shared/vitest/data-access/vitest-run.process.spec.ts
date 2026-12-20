@@ -3,13 +3,13 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { runVitestFile } from './vitest-run.process.ts';
 import { resetSlugDir } from '../../../exec/data-access/slug-dir.store.ts';
 import { toAtomSlug } from '../../../sync/utils/atom-slug.util.ts';
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../../test/utils/fixture-copy.spec.util.ts';
 import type { FileRun, RunnerExecArgs } from '../../runner/common/runner.type.ts';
 import { RUNNER_ENTRIES_STUB } from '../../runner/test/stubs/runner.stub.ts';
+import { runVitestFile } from './vitest-run.process.ts';
 
 const RUN_TIMEOUT_MS = 60_000;
 const CONFIG_FILE = 'vitest.config.ts';

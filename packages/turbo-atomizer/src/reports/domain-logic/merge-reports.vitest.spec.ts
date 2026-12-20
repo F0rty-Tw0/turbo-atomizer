@@ -4,7 +4,6 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { mergeReports } from './merge-reports.ts';
 import type { RunnerEntries } from '../../shared/runner/common/runner.type.ts';
 import { createVitestRunner } from '../../shared/runner/domain-logic/vitest-runner.ts';
 import { runnerEntriesOf } from '../../shared/runner/utils/runner-entries.util.ts';
@@ -12,6 +11,7 @@ import { toAtomSlug } from '../../sync/utils/atom-slug.util.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import { readMergedVitestFiles, writeVitestBlob } from '../test/utils/vitest-blob.spec.util.ts';
+import { mergeReports } from './merge-reports.ts';
 
 const MERGE_TIMEOUT_MS = 120_000;
 const entries = runnerEntriesOf(join(import.meta.dirname, '../..'), 'ts');

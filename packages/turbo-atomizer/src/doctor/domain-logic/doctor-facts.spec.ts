@@ -3,7 +3,6 @@ import { join } from 'node:path';
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { gatherDoctorFacts } from './doctor-facts.ts';
 import { PlaywrightListException } from '../../shared/playwright/common/playwright-list.exception.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { syncPackage } from '../../sync/domain-logic/sync.ts';
@@ -13,6 +12,7 @@ import type { DoctorDeps, DoctorFacts } from '../common/doctor-facts.type.ts';
 import { PackageNameMissingException } from '../common/package-name-missing.exception.ts';
 import { doctorDepsMock } from '../test/mocks/doctor.mock.ts';
 import { WEB_PACKAGE_TASKS_STUB } from '../test/stubs/doctor-facts.stub.ts';
+import { gatherDoctorFacts } from './doctor-facts.ts';
 
 const LIST_TIMEOUT_MS = 60_000;
 

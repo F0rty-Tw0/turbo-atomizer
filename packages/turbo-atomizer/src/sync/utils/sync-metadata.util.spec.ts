@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { hasSharedSnapshots, isSetupOnlyFile, needsBlobReporter } from './sync-metadata.util.ts';
 import type { AtomizerMetadata } from '../../shared/atomizer/common/atomizer.type.ts';
 import type { SpecFile } from '../../shared/playwright/common/spec-listing.type.ts';
 import { ATOMIZER_METADATA_STUB } from '../test/stubs/atomizer-metadata.stub.ts';
+import { hasSharedSnapshots, isSetupOnlyFile, needsBlobReporter } from './sync-metadata.util.ts';
 
 describe('FEATURE: sync metadata facts', (): void => {
   describe('GIVEN the setup project "setup"', (): void => {

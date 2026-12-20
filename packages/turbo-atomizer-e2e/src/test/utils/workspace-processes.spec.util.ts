@@ -4,11 +4,11 @@ import { basename, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 
+import type { PortRange } from '../common/port-range.type.ts';
+import type { ProcessEntry, WindowsProcess } from '../common/workspace-process.type.ts';
 import { currentPortRange } from './free-port.spec.util.ts';
 import { loggedServerPids } from './server-starts.spec.util.ts';
 import { windowsProcesses } from './windows-processes.spec.util.ts';
-import type { PortRange } from '../common/port-range.type.ts';
-import type { ProcessEntry, WindowsProcess } from '../common/workspace-process.type.ts';
 
 const execFileAsync = promisify(execFile);
 

@@ -3,7 +3,6 @@ import { join } from 'node:path';
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { syncPackage } from './sync.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
@@ -13,6 +12,7 @@ import { HelperMissingException } from '../common/helper-missing.exception.ts';
 import { SpecRejectedException } from '../common/spec-rejected.exception.ts';
 import type { SyncResult } from '../common/sync.type.ts';
 import { readGeneratedTasks } from '../test/utils/generated-turbo-json.spec.util.ts';
+import { syncPackage } from './sync.ts';
 
 type GeneratedTasks = Record<string, TurboTaskDefinition>;
 

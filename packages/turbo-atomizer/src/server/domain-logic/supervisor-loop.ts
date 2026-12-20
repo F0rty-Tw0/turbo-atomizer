@@ -1,6 +1,5 @@
 import type { Socket } from 'node:net';
 
-import { startWebServers, stopWebServers } from './web-servers.ts';
 import type { ServerMessage, SupervisorEffect, SupervisorEvent, SupervisorState } from '../common/server-protocol.type.ts';
 import { INITIAL_SUPERVISOR_STATE, NONCE_TIMEOUT_MS, STARTING_INTERVAL_MS, STARTING_MESSAGE } from '../common/server.const.ts';
 import type { RunningServer, SupervisorLoopOptions } from '../common/server.type.ts';
@@ -8,6 +7,7 @@ import { readNonce, sendMessage, sendProof } from '../data-access/rendezvous.soc
 import { stopWithProcess } from '../data-access/server.process.ts';
 import { proofOf } from '../utils/rendezvous-proof.util.ts';
 import { reduceSupervisor } from '../utils/supervisor-state.util.ts';
+import { startWebServers, stopWebServers } from './web-servers.ts';
 
 const CONNECT: SupervisorEvent = { type: 'connect' };
 const DISCONNECT: SupervisorEvent = { type: 'disconnect' };

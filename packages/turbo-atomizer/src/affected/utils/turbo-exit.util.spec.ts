@@ -2,8 +2,8 @@ import { constants } from 'node:os';
 
 import { describe, expect, it } from 'vitest';
 
-import { toTurboExitCode } from './turbo-exit.util.ts';
 import type { TurboExit } from '../../shared/turbo/common/turbo-run.type.ts';
+import { toTurboExitCode } from './turbo-exit.util.ts';
 
 describe('FEATURE: turbo exit code', (): void => {
   describe('GIVEN turbo exits 0 after a forwarded interrupt', (): void => {

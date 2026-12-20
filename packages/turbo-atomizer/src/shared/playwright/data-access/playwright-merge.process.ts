@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 
-import { resolvePlaywrightBin } from './playwright-bin.path.ts';
 import { toPlaywrightMergeEnv, toPlaywrightMergeExitCode } from '../utils/playwright-merge-run.util.ts';
+import { resolvePlaywrightBin } from './playwright-bin.path.ts';
 
 /**
  * Runs `playwright merge-reports <blobDir> --config <configPath>` in `packageDir` with inherited stdio.

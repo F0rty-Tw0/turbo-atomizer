@@ -3,7 +3,6 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { doctorPackage } from './doctor.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { turboQueryPackageTasks } from '../../shared/turbo/data-access/turbo-query.process.ts';
 import { syncPackage } from '../../sync/domain-logic/sync.ts';
@@ -11,6 +10,7 @@ import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { DoctorDeps } from '../common/doctor-facts.type.ts';
 import { doctorDepsMock } from '../test/mocks/doctor.mock.ts';
+import { doctorPackage } from './doctor.ts';
 
 const RUN_TIMEOUT_MS = 60_000;
 

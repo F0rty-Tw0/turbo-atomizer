@@ -2,8 +2,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { packageFileExists } from './package-file.store.ts';
 import { fixtureDirectory } from '../../test/utils/fixture-copy.spec.util.ts';
+import { packageFileExists } from './package-file.store.ts';
 
 const packageDir = join(fixtureDirectory('basic'), 'apps/e2e');
 

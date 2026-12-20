@@ -1,7 +1,5 @@
 import { Writable } from 'node:stream';
 
-import { launchWebServer } from './web-server-launch.ts';
-import { stopWebServers } from './web-servers.ts';
 import { errorMessageOf } from '../../shared/atomizer/utils/error-message.util.ts';
 import { toStringEnv } from '../../shared/atomizer/utils/string-env.util.ts';
 import type { VitestServerFact } from '../../shared/vitest/common/vitest-provided.type.ts';
@@ -10,6 +8,8 @@ import type { LaunchOptions, RunningServer } from '../common/server.type.ts';
 import { stopWithProcess } from '../data-access/server.process.ts';
 import { takeOverTermination } from '../data-access/termination.process.ts';
 import { serverEnvOf } from '../utils/server-env.util.ts';
+import { launchWebServer } from './web-server-launch.ts';
+import { stopWebServers } from './web-servers.ts';
 
 /** A plain run does not print server output; a failed launch brings the tail of it along. */
 const dropOutput = (): Writable => new Writable({ write: (_chunk, _encoding, done): void => done() });

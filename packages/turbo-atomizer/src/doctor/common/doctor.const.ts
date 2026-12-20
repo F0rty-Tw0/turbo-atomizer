@@ -1,5 +1,5 @@
-import type { DoctorFinding } from './doctor-finding.type.ts';
 import type { PeerName } from '../../shared/workspace/common/workspace.type.ts';
+import type { DoctorFinding } from './doctor-finding.type.ts';
 
 /** Reporters Playwright ships; any other name is a custom reporter. */
 export const BUILT_IN_REPORTERS = ['blob', 'dot', 'github', 'html', 'json', 'junit', 'line', 'list', 'null'];

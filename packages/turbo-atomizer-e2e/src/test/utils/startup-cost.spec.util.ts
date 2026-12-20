@@ -1,5 +1,5 @@
-import { fileTaskIds } from './turbo-summary.spec.util.ts';
 import type { TaskRun, TurboRun } from '../common/fixture-workspace.type.ts';
+import { fileTaskIds } from './turbo-summary.spec.util.ts';
 
 const durationOf = (task: TaskRun): number => task.durationMs ?? 0;
 

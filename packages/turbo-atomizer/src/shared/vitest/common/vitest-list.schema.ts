@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import type { VitestListInput } from './vitest-list.type.ts';
 import { atomizerMetadataSchema } from '../../atomizer/common/atomizer-metadata.schema.ts';
 import type { SpecListing } from '../../playwright/common/spec-listing.type.ts';
+import type { VitestListInput } from './vitest-list.type.ts';
 
 export const vitestListInputSchema: z.ZodType<VitestListInput> = z.object({
   captureServerEnv: z.boolean(),

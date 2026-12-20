@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildAtomTask } from './atom-task.util.ts';
 import type { AtomizerConfig } from '../../shared/config/common/atomizer-config.type.ts';
 import type { AtomTaskInput, TurboTask } from '../common/atom-task.type.ts';
 import { ATOMIZER_CONFIG_STUB, ATOM_TASK_INPUT_STUB } from '../test/stubs/atom-task.stub.ts';
+import { buildAtomTask } from './atom-task.util.ts';
 
 const SPEC_GLOB_EXCLUSION = '!**/*.{e2e,spec,test}.{ts,tsx,js,jsx,mts,cts,mjs,cjs}';
 

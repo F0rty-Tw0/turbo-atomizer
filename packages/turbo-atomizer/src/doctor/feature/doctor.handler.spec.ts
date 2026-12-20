@@ -4,11 +4,11 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
-import { doctorHandler } from './doctor.handler.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { syncPackage } from '../../sync/domain-logic/sync.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
+import { doctorHandler } from './doctor.handler.ts';
 
 type WriteSpy = MockInstance<NodeJS.WriteStream['write']>;
 

@@ -1,5 +1,5 @@
-import { runChecked } from './workspace-command.spec.util.ts';
 import type { FixtureWorkspace } from '../common/fixture-workspace.type.ts';
+import { runChecked } from './workspace-command.spec.util.ts';
 
 /** Replaces `from` with `to` in a workspace file; throws when `from` is absent, so a fixture change cannot make a case pass vacuously. */
 export const replaceInWorkspace = async (workspace: FixtureWorkspace, path: string, from: string, to: string): Promise<void> => {

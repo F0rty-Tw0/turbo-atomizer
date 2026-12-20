@@ -4,10 +4,10 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { mergePlaywrightReports } from './playwright-merge.ts';
 import { runPlaywrightMerge } from '../../shared/playwright/data-access/playwright-merge.process.ts';
 import type { MergeInput } from '../../shared/runner/common/runner.type.ts';
 import { ATOMIZER_METADATA_STUB } from '../../sync/test/stubs/atomizer-metadata.stub.ts';
+import { mergePlaywrightReports } from './playwright-merge.ts';
 
 vi.mock('../../shared/playwright/data-access/playwright-merge.process.ts');
 

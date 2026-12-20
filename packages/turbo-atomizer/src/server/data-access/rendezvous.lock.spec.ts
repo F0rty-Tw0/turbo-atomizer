@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { acquireLock, releaseLock } from './rendezvous.lock.ts';
 import { exitedPid } from '../test/utils/static-server.spec.util.ts';
+import { acquireLock, releaseLock } from './rendezvous.lock.ts';
 
 const readOwner = async (lockPath: string): Promise<unknown> => {
   const text = await readFile(lockPath, 'utf8');

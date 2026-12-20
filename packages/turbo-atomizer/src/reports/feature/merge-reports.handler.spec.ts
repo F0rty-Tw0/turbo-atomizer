@@ -4,11 +4,11 @@ import { join } from 'node:path';
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { mergeReportsHandler } from './merge-reports.handler.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import { writeMergeFixture } from '../test/utils/merge-fixture.spec.util.ts';
+import { mergeReportsHandler } from './merge-reports.handler.ts';
 
 const MERGE_TIMEOUT_MS = 120_000;
 

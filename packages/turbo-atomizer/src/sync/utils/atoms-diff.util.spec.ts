@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { diffAtoms } from './atoms-diff.util.ts';
 import type { AtomsDiff } from '../common/atoms-diff.type.ts';
+import { diffAtoms } from './atoms-diff.util.ts';
 
 const loginTask = { command: ['node', 'login'], tags: ['atomizer:e2e-ci'] };
 const cartTask = { command: ['node', 'cart'], tags: ['atomizer:e2e-ci'] };

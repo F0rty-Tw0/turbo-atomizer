@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { hasFutureFlag, toOutsideImports } from './doctor-facts.util.ts';
 import type { TurboJsonDoc } from '../../shared/turbo/common/turbo-json.type.ts';
+import { hasFutureFlag, toOutsideImports } from './doctor-facts.util.ts';
 
 const rootTurboJson = (futureFlags: Record<string, unknown> | undefined): TurboJsonDoc => {
   const content = { futureFlags };

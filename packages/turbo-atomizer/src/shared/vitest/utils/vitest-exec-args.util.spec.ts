@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseVitestExecArgs } from './vitest-exec-args.util.ts';
 import type { RunnerExecArgs } from '../../runner/common/runner.type.ts';
+import { parseVitestExecArgs } from './vitest-exec-args.util.ts';
 
 type AcceptedCase = [args: string[], hasFilter: boolean];
 

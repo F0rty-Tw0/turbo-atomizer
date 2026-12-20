@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ConfigEnv, ViteUserConfig, ViteUserConfigExport } from 'vitest/config';
 
-import { applyVitestAtomizer } from './apply-vitest-atomizer.util.ts';
 import type { VitestServerFact } from '../common/vitest-provided.type.ts';
+import { applyVitestAtomizer } from './apply-vitest-atomizer.util.ts';
 
 type NamedForm = [string, ViteUserConfigExport];
 

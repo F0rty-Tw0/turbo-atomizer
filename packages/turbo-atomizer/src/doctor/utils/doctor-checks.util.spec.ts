@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { runDoctorChecks } from './doctor-checks.util.ts';
 import { PLAYWRIGHT_RUNNER_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { AtomsDiff } from '../../sync/common/atoms-diff.type.ts';
 import type { DoctorFacts } from '../common/doctor-facts.type.ts';
 import { DOCTOR_FACTS_STUB, DOCTOR_METADATA_STUB, TEST_TURBO_JSON_STUB, WEB_SERVER_STUB } from '../test/stubs/doctor-facts.stub.ts';
+import { runDoctorChecks } from './doctor-checks.util.ts';
 
 describe('FEATURE: doctor checks', (): void => {
   describe('GIVEN a healthy package', (): void => {

@@ -8,13 +8,13 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { claimRendezvous, releaseRendezvous, rendezvousPathOn, rendezvousTokenOn } from './rendezvous.ts';
 import type { ServerMessage } from '../common/server-protocol.type.ts';
 import { RENDEZVOUS_TOKEN_FILE } from '../common/server.const.ts';
 import { connectSocket, onVerifiedMessages } from '../data-access/rendezvous-client.socket.ts';
 import { acquireLock } from '../data-access/rendezvous.lock.ts';
 import { OTHER_TOKEN_STUB, POISONED_READY_LINE_STUB } from '../test/stubs/rendezvous-token.stub.ts';
 import { listenAsSupervisor } from '../test/utils/fake-supervisor.spec.util.ts';
+import { claimRendezvous, releaseRendezvous, rendezvousPathOn, rendezvousTokenOn } from './rendezvous.ts';
 
 const PACKAGE_DIR = 'C:\\repo\\apps\\web-e2e';
 

@@ -1,12 +1,12 @@
 import { dirname, join, resolve } from 'node:path';
 
-import { failMerge } from './merge-failure.ts';
 import { runPlaywrightMerge } from '../../shared/playwright/data-access/playwright-merge.process.ts';
 import type { MergeInput } from '../../shared/runner/common/runner.type.ts';
 import { MERGE_STATUS_FILE, PASSED_STATUS } from '../common/reports.const.ts';
 import { removeMergeConfig, writeMergeConfig } from '../data-access/merge-config.store.ts';
 import { readMergeStatus } from '../data-access/merge-status.store.ts';
 import { renderMergeConfig } from '../utils/merge-config.util.ts';
+import { failMerge } from './merge-failure.ts';
 
 /** No status means the reporter never ran, so the merged result is unknown: fail rather than report a pass. */
 const statusExitCode = (packageDir: string, status: string | undefined): number => {

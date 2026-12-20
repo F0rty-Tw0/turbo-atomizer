@@ -4,9 +4,9 @@ import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync }
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { fixtureDirectory } from './fixture-directory.spec.util.ts';
 import type { ReleaseBump } from '../../common/release.type.ts';
 import type { ReleaseScenario } from '../common/release-scenario.type.ts';
+import { fixtureDirectory } from './fixture-directory.spec.util.ts';
 
 type Git = (...args: string[]) => string;
 

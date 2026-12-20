@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { queryTurboFacts } from './doctor-turbo-facts.ts';
 import { TurboQueryException } from '../../shared/turbo/common/turbo-query.exception.ts';
 import type { TurboScan } from '../common/doctor-facts.type.ts';
 import { doctorDepsMock } from '../test/mocks/doctor.mock.ts';
 import { TURBO_SCAN_STUB, WEB_PACKAGE_TASKS_STUB } from '../test/stubs/doctor-facts.stub.ts';
+import { queryTurboFacts } from './doctor-turbo-facts.ts';
 
 describe('FEATURE: query turbo facts', (): void => {
   describe('GIVEN a queryable package', (): void => {

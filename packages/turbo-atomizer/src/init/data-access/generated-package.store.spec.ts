@@ -3,10 +3,10 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { readGeneratedPackageOwner, writeGeneratedPackage } from './generated-package.store.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import { InitConflictException } from '../common/init-conflict.exception.ts';
+import { readGeneratedPackageOwner, writeGeneratedPackage } from './generated-package.store.ts';
 
 const NAME = '@acme/web-e2e-atoms';
 

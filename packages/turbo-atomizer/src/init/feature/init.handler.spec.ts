@@ -3,12 +3,12 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
-import { initHandler } from './init.handler.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture, fixtureDirectory } from '../../test/utils/fixture-copy.spec.util.ts';
 import { initPackage } from '../domain-logic/init.ts';
 import { initDepsMock } from '../test/mocks/init.mock.ts';
+import { initHandler } from './init.handler.ts';
 
 type WriteSpy = MockInstance<NodeJS.WriteStream['write']>;
 

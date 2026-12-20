@@ -9,8 +9,6 @@ import { PassThrough } from 'node:stream';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SupervisorLoop } from './supervisor-loop.ts';
-import { startWebServers, stopWebServers } from './web-servers.ts';
 import { PLAYWRIGHT_RUNNER_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
@@ -21,6 +19,8 @@ import { connectSocket, onVerifiedMessages } from '../data-access/rendezvous-cli
 import { stopServer } from '../data-access/server.process.ts';
 import { TOKEN_STUB } from '../test/stubs/rendezvous-token.stub.ts';
 import { freePort, isAlive, waitUntil } from '../test/utils/static-server.spec.util.ts';
+import { SupervisorLoop } from './supervisor-loop.ts';
+import { startWebServers, stopWebServers } from './web-servers.ts';
 
 const IDLE_MS = 300;
 const LOOP_TIMEOUT_MS = 30_000;

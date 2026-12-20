@@ -5,8 +5,6 @@ import { dirname, join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ownRendezvousPath } from './rendezvous.ts';
-import { ensureServer } from './server-lease.ts';
 import type { ServerLease } from '../../shared/server/common/server-lease.type.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
@@ -17,6 +15,8 @@ import { createStaleSocket } from '../test/utils/stale-socket.spec.util.ts';
 import { exitedPid, freePort, isAlive, startStaticServer, waitUntil } from '../test/utils/static-server.spec.util.ts';
 import { killSupervisor, startedPids } from '../test/utils/supervisor-cleanup.spec.util.ts';
 import { lockPathOf } from '../utils/rendezvous-path.util.ts';
+import { ownRendezvousPath } from './rendezvous.ts';
+import { ensureServer } from './server-lease.ts';
 
 const SUPERVISOR_PATH = join(import.meta.dirname, '../../supervisor.ts');
 const CONFIG_FILE = 'playwright.config.ts';

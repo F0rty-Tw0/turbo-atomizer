@@ -5,8 +5,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { resolvePlaywrightBin, resolvePlaywrightPackageJson } from './playwright-bin.path.ts';
 import { fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
+import { resolvePlaywrightBin, resolvePlaywrightPackageJson } from './playwright-bin.path.ts';
 
 describe('FEATURE: Playwright bin path', (): void => {
   describe('GIVEN a test package that resolves @playwright/test', (): void => {

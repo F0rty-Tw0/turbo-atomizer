@@ -1,10 +1,10 @@
 import type { PlaywrightTestConfig } from '@playwright/test';
 import { describe, expect, it } from 'vitest';
 
-import { applyAtomizer } from './apply-atomizer.util.ts';
 import type { AtomizerEnv } from '../../atomizer/common/atomizer.type.ts';
 import type { PlaywrightWebServer } from '../common/playwright.type.ts';
 import { ATOMIZER_ENV_STUB, PLAYWRIGHT_WEB_SERVER_STUB } from '../test/stubs/playwright.stub.ts';
+import { applyAtomizer } from './apply-atomizer.util.ts';
 
 const api: PlaywrightWebServer = { ...PLAYWRIGHT_WEB_SERVER_STUB, command: 'pnpm api' };
 const emptyConfig: PlaywrightTestConfig = {};

@@ -3,10 +3,10 @@ import { delimiter } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { runInstall } from './install.process.ts';
 import { InstallFailedException } from '../common/install-failed.exception.ts';
 import type { StubCommand } from '../test/common/workspace.type.ts';
 import { stubCommand } from '../test/utils/stub-command.spec.util.ts';
+import { runInstall } from './install.process.ts';
 
 describe('FEATURE: install process', (): void => {
   let stub: StubCommand;

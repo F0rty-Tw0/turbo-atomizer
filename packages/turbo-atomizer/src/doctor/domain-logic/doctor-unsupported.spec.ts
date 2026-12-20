@@ -3,10 +3,10 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { doctorPackage } from './doctor.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import { doctorDepsMock } from '../test/mocks/doctor.mock.ts';
+import { doctorPackage } from './doctor.ts';
 
 const RUN_TIMEOUT_MS = 60_000;
 

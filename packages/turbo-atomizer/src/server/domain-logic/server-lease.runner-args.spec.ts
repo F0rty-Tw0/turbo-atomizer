@@ -6,10 +6,10 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { listenAsSupervisor } from '../test/utils/fake-supervisor.spec.util.ts';
 import { ownRendezvousPath, ownRendezvousToken } from './rendezvous.ts';
 import { ensureServer } from './server-lease.ts';
 import { startSupervisor } from './supervisor-start.ts';
-import { listenAsSupervisor } from '../test/utils/fake-supervisor.spec.util.ts';
 
 vi.mock('./supervisor-start.ts');
 

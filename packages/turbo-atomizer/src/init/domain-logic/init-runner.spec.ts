@@ -4,11 +4,11 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { resolveInitRunner } from './init-runner.ts';
 import type { RunnerName } from '../../shared/runner/common/runner.type.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { InitConflictException } from '../common/init-conflict.exception.ts';
 import type { InitRunner } from '../common/init.type.ts';
+import { resolveInitRunner } from './init-runner.ts';
 
 type PickCase = {
   readonly configFile: string;

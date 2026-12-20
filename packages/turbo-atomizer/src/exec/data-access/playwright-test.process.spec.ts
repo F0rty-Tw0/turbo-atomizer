@@ -4,9 +4,9 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { runPlaywrightTest } from './playwright-test.process.ts';
 import { fixtureDirectory } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { PlaywrightExit, PlaywrightTestRun } from '../common/exec.type.ts';
+import { runPlaywrightTest } from './playwright-test.process.ts';
 
 const RUN_TIMEOUT_MS = 60_000;
 const SLOW_BIN_MANIFEST = '{ "name": "@playwright/test", "bin": { "playwright": "cli.js" } }\n';

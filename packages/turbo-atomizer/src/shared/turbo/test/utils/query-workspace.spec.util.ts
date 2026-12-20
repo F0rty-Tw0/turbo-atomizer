@@ -5,8 +5,8 @@ import { dirname, join } from 'node:path';
 
 import { vi } from 'vitest';
 
-import { copyTurboFixture } from './turbo-fixture.spec.util.ts';
 import type { FixtureCopy } from '../../../../test/common/fixture-copy.type.ts';
+import { copyTurboFixture } from './turbo-fixture.spec.util.ts';
 
 const GIT_IDENTITY = ['-c', 'user.name=turbo-atomizer', '-c', 'user.email=test@turbo-atomizer.invalid', '-c', 'commit.gpgsign=false'];
 

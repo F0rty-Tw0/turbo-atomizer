@@ -1,6 +1,5 @@
 import { resolve } from 'node:path';
 
-import { failMerge } from './merge-failure.ts';
 import { toFileTaskPaths } from '../../shared/atomizer/utils/file-tasks.util.ts';
 import type { AtomizerConfig } from '../../shared/config/common/atomizer-config.type.ts';
 import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
@@ -12,6 +11,7 @@ import { findWorkspaceRoot } from '../../shared/turbo/data-access/workspace-root
 import { toAtomSlug } from '../../sync/utils/atom-slug.util.ts';
 import { collectBlobs, createBlobDir, removeBlobDir } from '../data-access/blob-collect.store.ts';
 import { blobCountWarning, missingBlobMessage } from '../utils/blob-count.util.ts';
+import { failMerge } from './merge-failure.ts';
 
 const readFileTaskSlugs = async (packageDir: string, config: AtomizerConfig): Promise<string[] | undefined> => {
   const root = await findWorkspaceRoot(packageDir);

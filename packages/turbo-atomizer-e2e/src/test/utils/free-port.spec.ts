@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { PortRange } from '../common/port-range.type.ts';
 import { freePorts } from './free-port.spec.util.ts';
 import { e2eSpecFiles, portRangeOf } from './port-range.spec.util.ts';
-import type { PortRange } from '../common/port-range.type.ts';
 
 const THIS_FILE = 'src/test/utils/free-port.spec.ts';
 const FILES = ['src/a.spec.ts', 'src/b.spec.ts', 'src/test/utils/c.spec.ts'];

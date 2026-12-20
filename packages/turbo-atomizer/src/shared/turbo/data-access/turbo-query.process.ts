@@ -1,7 +1,6 @@
 import { spawn } from 'node:child_process';
 import { sep } from 'node:path';
 
-import { resolveTurboBin } from './turbo-bin.path.ts';
 import { ATOMIZER_TASK_TAG_PREFIX } from '../../atomizer/common/atomizer.const.ts';
 import { toStderrTail } from '../../playwright/utils/playwright-list-mapper.util.ts';
 import { TurboQueryException } from '../common/turbo-query.exception.ts';
@@ -9,6 +8,7 @@ import { affectedTasksResultSchema, fileDepsResultSchema, packageTasksResultSche
 import type { PackageTasks } from '../common/turbo-query.type.ts';
 import { SCM_BASE_ENV, SCM_HEAD_ENV } from '../common/turbo.const.ts';
 import { toPosixPath, toWorkspaceFiles } from '../utils/turbo-query-path.util.ts';
+import { resolveTurboBin } from './turbo-bin.path.ts';
 
 type TurboQueryRun = {
   readonly bin: string;

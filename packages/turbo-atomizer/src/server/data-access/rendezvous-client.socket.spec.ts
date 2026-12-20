@@ -7,11 +7,11 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { connectSocket, onVerifiedMessages } from './rendezvous-client.socket.ts';
 import type { ServerMessage } from '../common/server-protocol.type.ts';
 import { OTHER_TOKEN_STUB, POISONED_READY_LINE_STUB, TOKEN_STUB } from '../test/stubs/rendezvous-token.stub.ts';
 import { listenAsSupervisor } from '../test/utils/fake-supervisor.spec.util.ts';
 import { errorCode } from '../utils/errno.util.ts';
+import { connectSocket, onVerifiedMessages } from './rendezvous-client.socket.ts';
 
 const RAW_LINES = '{"state":"starting"}\nnot json\n{"state":"bogus"}\n{"state":"ready","env":{"PORT":"1"}}\n';
 const READY_LINE = '{"state":"ready","env":{"PORT":"1"}}\n';

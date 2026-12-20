@@ -7,12 +7,12 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { startPlainServers } from './plain-run.ts';
 import type { WaitFact, WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import type { VitestServerFact } from '../../shared/vitest/common/vitest-provided.type.ts';
 import { ServerFailedException } from '../common/server-failed.exception.ts';
 import { stopServer } from '../data-access/server.process.ts';
 import { isAlive, waitUntil } from '../test/utils/static-server.spec.util.ts';
+import { startPlainServers } from './plain-run.ts';
 
 const IS_WINDOWS = process.platform === 'win32';
 const PIDS_LOG = 'pids.log';

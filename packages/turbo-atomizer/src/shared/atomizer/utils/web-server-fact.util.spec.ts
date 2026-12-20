@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { toWebServerFact } from './web-server-fact.util.ts';
 import type { WebServerOptions } from '../common/web-server.type.ts';
+import { toWebServerFact } from './web-server-fact.util.ts';
 
 describe('FEATURE: web server fact', (): void => {
   describe('GIVEN a server with every field', (): void => {

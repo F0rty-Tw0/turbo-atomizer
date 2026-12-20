@@ -4,7 +4,6 @@ import { join, relative } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { listVitestSpecs } from './vitest-list.process.ts';
 import { fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
 import type { SpecFile, SpecListing } from '../../playwright/common/spec-listing.type.ts';
 import { RunnerListException } from '../../runner/common/runner-list.exception.ts';
@@ -12,6 +11,7 @@ import { METADATA_ONLY } from '../../runner/common/runner.const.ts';
 import type { DescribeOptions } from '../../runner/common/runner.type.ts';
 import { RUNNER_ENTRIES_STUB } from '../../runner/test/stubs/runner.stub.ts';
 import { VitestListException } from '../common/vitest-list.exception.ts';
+import { listVitestSpecs } from './vitest-list.process.ts';
 
 type NamedFile = [string, string[]];
 

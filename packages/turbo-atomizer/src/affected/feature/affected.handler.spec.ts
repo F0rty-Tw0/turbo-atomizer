@@ -4,13 +4,13 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
-import { affectedHandler } from './affected.handler.ts';
 import {
   commitQueryWorkspace,
   copyQueryWorkspace,
   stubLocalScmBase
 } from '../../shared/turbo/test/utils/query-workspace.spec.util.ts';
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
+import { affectedHandler } from './affected.handler.ts';
 
 const RUN_TIMEOUT_MS = 60_000;
 

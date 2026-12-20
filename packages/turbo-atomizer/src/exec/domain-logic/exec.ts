@@ -1,4 +1,3 @@
-import { failExec } from './exec-failure.ts';
 import { ATOMIZER_DEFINITIONS_TAG, TURBO_ATOMIZER_ARGS_ENV } from '../../shared/atomizer/common/atomizer.const.ts';
 import { errorMessageOf } from '../../shared/atomizer/utils/error-message.util.ts';
 import { findRunnerConfig } from '../../shared/config/data-access/atomizer-config.store.ts';
@@ -10,6 +9,7 @@ import type { ExecDeps } from '../common/exec-deps.type.ts';
 import { packageFileExists } from '../data-access/package-file.store.ts';
 import { resetSlugDir } from '../data-access/slug-dir.store.ts';
 import { parseAtomizerArgs } from '../utils/atomizer-args.util.ts';
+import { failExec } from './exec-failure.ts';
 
 const failInvalidAtomizerArgs = (value: string | undefined): number => {
   return failExec(`${TURBO_ATOMIZER_ARGS_ENV} is not a JSON array of strings: ${String(value)}`);

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkPeerVersions, checkVitestVersion } from './peer-versions.util.ts';
 import { PLAYWRIGHT_RUNNER_STUB } from '../../runner/test/stubs/runner.stub.ts';
 import type { PeerVersionFinding } from '../common/workspace.type.ts';
+import { checkPeerVersions, checkVitestVersion } from './peer-versions.util.ts';
 
 describe('FEATURE: peer versions', (): void => {
   describe('GIVEN versions inside the peer ranges', (): void => {

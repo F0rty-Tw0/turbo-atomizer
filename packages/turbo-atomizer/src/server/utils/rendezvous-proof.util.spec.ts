@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { isProofOf, proofOf } from './rendezvous-proof.util.ts';
 import { OTHER_TOKEN_STUB, TOKEN_STUB } from '../test/stubs/rendezvous-token.stub.ts';
+import { isProofOf, proofOf } from './rendezvous-proof.util.ts';
 
 const NONCE = '00112233445566778899aabbccddeeff';
 const OTHER_NONCE = 'ffeeddccbbaa99887766554433221100';

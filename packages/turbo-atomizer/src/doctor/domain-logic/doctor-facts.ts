@@ -1,6 +1,5 @@
 import { join, resolve } from 'node:path';
 
-import { queryTurboFacts } from './doctor-turbo-facts.ts';
 import { generatedPackageFor } from '../../init/utils/generated-package.util.ts';
 import { loadAtomizerConfig } from '../../shared/config/domain-logic/atomizer-config.ts';
 import { METADATA_ONLY } from '../../shared/runner/common/runner.const.ts';
@@ -18,6 +17,7 @@ import { toListLine } from '../../sync/utils/list-line.util.ts';
 import type { DoctorDeps, DoctorFacts, TurboScan } from '../common/doctor-facts.type.ts';
 import { PackageNameMissingException } from '../common/package-name-missing.exception.ts';
 import { hasFutureFlag } from '../utils/doctor-facts.util.ts';
+import { queryTurboFacts } from './doctor-turbo-facts.ts';
 
 type SyncStatus = {
   readonly stale: AtomsDiff | undefined;

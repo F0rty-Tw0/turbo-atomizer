@@ -3,7 +3,6 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { initPackage, runInit } from './init.ts';
 import { RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import { PeerVersionException } from '../../shared/workspace/common/peer-version.exception.ts';
 import type { PackageManager } from '../../shared/workspace/common/workspace.type.ts';
@@ -14,6 +13,7 @@ import type { InitDeps, InitOptions, InitReport, PeerVersions } from '../common/
 import { initDepsMock } from '../test/mocks/init.mock.ts';
 import { PEER_VERSIONS_STUB } from '../test/stubs/init.stub.ts';
 import { initNextSteps } from '../utils/init-summary.util.ts';
+import { initPackage, runInit } from './init.ts';
 
 type InstallCall = [string, PackageManager];
 

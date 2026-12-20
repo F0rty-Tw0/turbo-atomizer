@@ -5,7 +5,6 @@ import { join } from 'node:path';
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { runExec } from './exec.ts';
 import type { Runner } from '../../shared/runner/common/runner.type.ts';
 import { getRunner } from '../../shared/runner/domain-logic/runner-registry.ts';
 import { PLAYWRIGHT_RUNNER_STUB, RUNNER_ENTRIES_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
@@ -13,6 +12,7 @@ import type { ServerLease } from '../../shared/server/common/server-lease.type.t
 import type { FixtureCopy } from '../../test/common/fixture-copy.type.ts';
 import { copyFixture } from '../../test/utils/fixture-copy.spec.util.ts';
 import type { ExecDeps } from '../common/exec-deps.type.ts';
+import { runExec } from './exec.ts';
 
 const RUN_TIMEOUT_MS = 60_000;
 const PASS_SPEC = 'src/pass.spec.ts';

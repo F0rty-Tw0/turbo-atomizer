@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { toVitestEnv } from './vitest-env.util.ts';
 import { TURBO_ATOMIZER_ENV } from '../../atomizer/common/atomizer.const.ts';
+import { toVitestEnv } from './vitest-env.util.ts';
 
 const NODE_ENV_KEY = 'NODE_ENV';
 

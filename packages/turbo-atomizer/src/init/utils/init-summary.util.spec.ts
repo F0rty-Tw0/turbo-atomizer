@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatInitReport, initNextSteps } from './init-summary.util.ts';
 import type { SyncResult } from '../../sync/common/sync.type.ts';
 import type { InitReport } from '../common/init.type.ts';
 import { INIT_REPORT_STUB } from '../test/stubs/init.stub.ts';
+import { formatInitReport, initNextSteps } from './init-summary.util.ts';
 
 describe('FEATURE: init summary', (): void => {
   describe('GIVEN the Playwright config and the test package name', (): void => {

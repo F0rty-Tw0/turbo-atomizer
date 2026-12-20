@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatSyncError, formatSyncResult } from './sync-summary.util.ts';
 import type { AtomsDiff } from '../common/atoms-diff.type.ts';
 import type { SyncResult } from '../common/sync.type.ts';
+import { formatSyncError, formatSyncResult } from './sync-summary.util.ts';
 
 const NO_DIFF: AtomsDiff = { added: [], removed: [], changed: [] };
 const CURRENT_RESULT: SyncResult = { diff: NO_DIFF, stale: false, written: false };

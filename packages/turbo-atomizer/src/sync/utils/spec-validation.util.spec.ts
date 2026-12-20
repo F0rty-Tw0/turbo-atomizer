@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateListLine, validateSpecLocation, validateTaskPath } from './spec-validation.util.ts';
 import { DEFAULT_SPEC_GLOBS } from '../../shared/atomizer/common/atomizer.const.ts';
+import { validateListLine, validateSpecLocation, validateTaskPath } from './spec-validation.util.ts';
 
 describe('FEATURE: spec validation', () => {
   describe('GIVEN a list line Playwright would misparse', () => {

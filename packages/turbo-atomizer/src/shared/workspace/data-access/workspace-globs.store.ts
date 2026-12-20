@@ -5,9 +5,9 @@ import { join, matchesGlob } from 'node:path';
 import { Document, isMap, isSeq, parseDocument } from 'yaml';
 import { z } from 'zod';
 
-import { appendPackageJsonWorkspace, readPackageJsonWorkspaces } from './root-package-json.store.ts';
 import { PNPM_WORKSPACE_FILE } from '../common/workspace.const.ts';
 import type { PackageManager } from '../common/workspace.type.ts';
+import { appendPackageJsonWorkspace, readPackageJsonWorkspaces } from './root-package-json.store.ts';
 
 const packagesField = z.array(z.string()).optional();
 

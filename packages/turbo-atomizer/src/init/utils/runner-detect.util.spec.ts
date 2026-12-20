@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { detectRunners } from './runner-detect.util.ts';
 import type { RunnerName } from '../../shared/runner/common/runner.type.ts';
 import type { RunnerCandidate } from '../common/init.type.ts';
+import { detectRunners } from './runner-detect.util.ts';
 
 type DetectCase = {
   readonly expected: RunnerName[];

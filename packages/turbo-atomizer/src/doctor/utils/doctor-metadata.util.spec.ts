@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkPlaywrightMetadata } from './doctor-metadata.util.ts';
 import type { AtomizerMetadata, WebServerFact } from '../../shared/atomizer/common/atomizer.type.ts';
 import { HELPER_MISSING_FINDING } from '../common/doctor.const.ts';
 import { DOCTOR_METADATA_STUB, WEB_SERVER_STUB } from '../test/stubs/doctor-facts.stub.ts';
+import { checkPlaywrightMetadata } from './doctor-metadata.util.ts';
 
 describe('FEATURE: doctor metadata checks', (): void => {
   describe('GIVEN a config that reports no metadata', (): void => {

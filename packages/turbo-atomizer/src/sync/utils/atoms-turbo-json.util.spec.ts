@@ -3,12 +3,12 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { buildAtomTask } from './atom-task.util.ts';
-import { renderAtomsTurboJson } from './atoms-turbo-json.util.ts';
 import type { AtomizerConfig } from '../../shared/config/common/atomizer-config.type.ts';
 import type { AtomTask, AtomTaskInput } from '../common/atom-task.type.ts';
 import { ATOMIZER_CONFIG_STUB, ATOM_TASK_INPUT_STUB } from '../test/stubs/atom-task.stub.ts';
 import { syncFixtureFile } from '../test/utils/sync-fixture.spec.util.ts';
+import { buildAtomTask } from './atom-task.util.ts';
+import { renderAtomsTurboJson } from './atoms-turbo-json.util.ts';
 
 const uncached = { patterns: ['**/*.live.spec.ts'] };
 const exampleConfig: AtomizerConfig = { ...ATOMIZER_CONFIG_STUB, failOnFlaky: true, uncached };

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { runDoctorChecks } from './doctor-checks.util.ts';
 import type { AtomizerMetadata } from '../../shared/atomizer/common/atomizer.type.ts';
 import { VITEST_RUNNER_STUB } from '../../shared/runner/test/stubs/runner.stub.ts';
 import type { DoctorFacts } from '../common/doctor-facts.type.ts';
 import type { DoctorFinding } from '../common/doctor-finding.type.ts';
 import { DOCTOR_FACTS_STUB, DOCTOR_METADATA_STUB, WEB_SERVER_STUB } from '../test/stubs/doctor-facts.stub.ts';
+import { runDoctorChecks } from './doctor-checks.util.ts';
 
 const versions = { runner: '5.1.2', turbo: '2.11.17' };
 

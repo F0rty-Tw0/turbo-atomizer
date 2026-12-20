@@ -4,12 +4,12 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { listSpecs } from './playwright-list.process.ts';
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
 import { copyFixture, fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
 import { TURBO_ATOMIZER_SERVER_ENV_ENV } from '../../atomizer/common/atomizer.const.ts';
 import { PlaywrightListException } from '../common/playwright-list.exception.ts';
 import type { SpecListing } from '../common/spec-listing.type.ts';
+import { listSpecs } from './playwright-list.process.ts';
 
 const LIST_TIMEOUT_MS = 60_000;
 const packageDir = join(fixtureDirectory('basic'), 'apps/e2e');

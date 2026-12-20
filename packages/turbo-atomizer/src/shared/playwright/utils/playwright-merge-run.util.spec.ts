@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { toPlaywrightMergeEnv, toPlaywrightMergeExitCode } from './playwright-merge-run.util.ts';
 import { PLAYWRIGHT_HTML_OPEN_ENV } from '../common/playwright.const.ts';
+import { toPlaywrightMergeEnv, toPlaywrightMergeExitCode } from './playwright-merge-run.util.ts';
 
 describe('FEATURE: Playwright merge run', (): void => {
   describe('GIVEN a base env that asks the html reporter to open', (): void => {

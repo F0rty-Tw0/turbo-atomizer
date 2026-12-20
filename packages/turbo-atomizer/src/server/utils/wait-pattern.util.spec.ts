@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { matchWaitPattern } from './wait-pattern.util.ts';
 import type { WaitPattern } from '../common/server-protocol.type.ts';
+import { matchWaitPattern } from './wait-pattern.util.ts';
 
 describe('FEATURE: wait pattern', () => {
   describe('GIVEN a pattern with a named PORT group', () => {

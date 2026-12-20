@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { readPackageName } from './package-name.store.ts';
 import { fixtureDirectory } from '../../../test/utils/fixture-copy.spec.util.ts';
+import { readPackageName } from './package-name.store.ts';
 
 describe('FEATURE: package name store', (): void => {
   describe('GIVEN a package whose package.json has a name', (): void => {
