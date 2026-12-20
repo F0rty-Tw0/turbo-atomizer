@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, assert, beforeAll, describe, expect, it } from 'vitest';
 
 import { ATOMIZER_METADATA_STUB } from '../../../sync/test/stubs/atomizer-metadata.stub.ts';
 import type { FixtureCopy } from '../../../test/common/fixture-copy.type.ts';
@@ -99,8 +99,8 @@ describe('FEATURE: Playwright runner', (): void => {
         const facts = await runner.describe(packageDir, CONFIG_FILE, METADATA_ONLY);
 
         expect(facts.files).toStrictEqual([]);
-        expect(facts.metadata).toBeDefined();
-        expect(facts.metadata?.serverEnv).toBeUndefined();
+        assert(facts.metadata, 'the config reported no metadata');
+        expect(facts.metadata.serverEnv).toBeUndefined();
       },
       LIST_TIMEOUT_MS
     );
